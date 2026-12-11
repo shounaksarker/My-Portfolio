@@ -1,0 +1,295 @@
+/* ==========================================================================
+   /experience page
+   ========================================================================== */
+
+.exp-page {
+  padding-top: 48px;
+}
+
+.exp-page__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.exp-page__back:hover {
+  color: var(--green);
+}
+
+.exp-page__title {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.04em;
+  margin-top: var(--s3);
+}
+
+.exp-page__intro {
+  margin-top: var(--s3);
+  max-width: 65ch;
+  color: var(--ink-soft);
+}
+
+.timeline {
+  position: relative;
+  margin-top: var(--s5);
+  display: grid;
+  grid-template-columns: 176px 32px minmax(0, 720px);
+  align-items: start;
+}
+
+/* The vertical rule is painted on the grid so it always spans the full
+   height of the timeline. Its x-offset is the 176px date column plus
+   12px into the 32px rail column. */
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 0;
+  left: 188px;
+  width: 1px;
+  background: var(--hairline);
+  pointer-events: none;
+}
+
+.timeline__rail {
+  display: none;
+}
+
+.timeline__entry {
+  display: contents;
+}
+
+/* Each entry occupies its own row beneath the rail. */
+.timeline__date {
+  grid-column: 1;
+  grid-row: auto;
+  padding-top: 4px;
+  padding-right: var(--s4);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.timeline__dot {
+  grid-column: 2;
+  grid-row: auto;
+  justify-self: start;
+  margin-left: 7px;
+  margin-top: 8px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--green);
+  position: relative;
+  z-index: 1;
+}
+
+.timeline__content {
+  grid-column: 3;
+  grid-row: auto;
+  padding-bottom: var(--s5);
+}
+
+.role__heading {
+  font-size: 21px;
+  line-height: 28px;
+}
+
+/* The four stories of the open role read as one column under its heading. */
+.timeline__content .role__stories {
+  margin-top: var(--s3);
+}
+
+.role__company {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.role__scope {
+  margin-top: var(--s2);
+  max-width: 65ch;
+  color: var(--ink-soft);
+}
+
+.role__tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--s3);
+}
+
+.role__tech span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  padding: 2px 8px;
+  color: var(--ink-soft);
+  background: var(--green-soft);
+  border-radius: 4px;
+}
+
+.role__disclosure {
+  margin-top: var(--s3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+
+.role__disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: 48px;
+  padding: var(--s2) var(--s3);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.role__disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.role__disclosure > summary:hover {
+  background: var(--green-soft);
+}
+
+.role__chevron {
+  display: inline-block;
+  flex: none;
+  transition: transform 140ms var(--ease);
+}
+
+.role__disclosure[open] .role__chevron {
+  transform: rotate(90deg);
+}
+
+.role__stories {
+  padding: 0 var(--s3) var(--s3);
+}
+
+/* Inside an open role the stories sit directly under the heading, so they
+   share the same left edge rather than being indented a second time. */
+.timeline__content > .role__stories {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.story {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--hairline);
+}
+
+.story:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.story + .story {
+  margin-top: var(--s3);
+}
+
+.story__title {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.story__body {
+  margin-top: 6px;
+  max-width: 65ch;
+  color: var(--ink-soft);
+}
+
+.story__body + .story__body {
+  margin-top: var(--s2);
+}
+
+.story--open {
+  scroll-margin-top: 96px;
+}
+
+.exp-page__aside {
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--hairline);
+}
+
+.exp-page__aside-title {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.exp-page__aside p {
+  margin-top: var(--s2);
+  max-width: 65ch;
+  color: var(--ink-soft);
+}
+
+.exp-page__aside-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s3);
+}
+
+/* Mobile: dates above titles, rail dropped */
+
+@media (max-width: 767px) {
+  .timeline {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .timeline__rail {
+    display: none;
+  }
+
+  .timeline::before {
+    display: none;
+  }
+
+  .timeline__date {
+    grid-column: 1;
+    text-align: left;
+    padding-right: 0;
+    padding-top: 0;
+    margin-bottom: 4px;
+  }
+
+  .timeline__dot {
+    display: none;
+  }
+
+  .timeline__content {
+    grid-column: 1;
+    padding-top: var(--s2);
+    padding-bottom: var(--s5);
+  }
+}
+
+@media (max-width: 599px) {
+  .exp-page {
+    padding-top: 32px;
+  }
+
+  .exp-page__title {
+    font-size: 27px;
+    line-height: 33px;
+  }
+}

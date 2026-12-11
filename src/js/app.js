@@ -1,0 +1,316 @@
+/**
+ * App entry point.
+ *
+ * Wires the mobile menu, the headline cycle, the terminal, the workshop, the
+ * Jarvis panel, the readme disclosure, the copy-email action and the museum
+ * lightbox. Every feature degrades to a usable static page without JS.
+ */
+
+import { headlinePhrases, workshop, profile } from '../content.js';
+import { createTerminal } from './terminal.js';
+import { createJarvis } from './jarvis.js';
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ---------- Mobile menu ---------- */
+
+function initMenu() {
+  const toggle = document.querySelector('.site-header__toggle');
+  const menu = document.getElementById('site-menu');
+  if (!toggle || !menu) return;
+
+  const setOpen = (open) => {
+    menu.dataset.open = String(open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+  };
+
+  toggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setOpen(menu.dataset.open !== 'true');
+  });
+
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a')) setOpen(false);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (menu.dataset.open === 'true' && !menu.contains(event.target) && !toggle.contains(event.target)) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.dataset.open === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+}
+
+/* ---------- Headline cycle ---------- */
+
+function initHeadline() {
+  const phrase = document.querySelector('.hero__phrase');
+  const cycle = document.getElementById('cycle-headline');
+  const story = document.getElementById('hero-story');
+  if (!phrase || !cycle || !story) return;
+
+  let index = 0;
+  let timer;
+  cycle.addEventListener('click', () => {
+    index = (index + 1) % headlinePhrases.length;
+    const next = headlinePhrases[index];
+    clearTimeout(timer);
+    phrase.dataset.swapping = 'true';
+    timer = setTimeout(() => {
+      phrase.textContent = next.lines.join(' ');
+      story.href = next.story;
+      phrase.dataset.swapping = 'false';
+    }, prefersReducedMotion.matches ? 0 : 90);
+  });
+}
+
+/* ---------- Terminal ---------- */
+
+function initTerminal() {
+  const output = document.getElementById('terminal-output');
+  const input = document.getElementById('terminal-input');
+  const form = document.getElementById('terminal-form');
+  const examples = document.querySelector('.terminal__examples');
+  const toggle = document.getElementById('terminal-toggle');
+  const body = document.getElementById('terminal-body');
+  const section = document.getElementById('terminal');
+  if (!output || !input || !form || !examples) return;
+
+  const terminal = createTerminal({
+    output,
+    input,
+    form,
+    examples,
+    onAsk: (question) => jarvis.open(question),
+  });
+
+  if (toggle && body) {
+    function show(open) {
+      body.hidden = !open;
+      section.dataset.open = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '−' : '+';
+    }
+    show(!window.matchMedia('(max-width: 599px)').matches);
+    toggle.addEventListener('click', () => show(body.hidden));
+  }
+  return terminal;
+}
+
+/* ---------- Workshop ---------- */
+
+function initWorkshop() {
+  const tools = Array.from(document.querySelectorAll('.workshop__tool'));
+  const panel = document.getElementById('workshop-panel');
+  const title = document.getElementById('workshop-title');
+  const body = document.getElementById('workshop-body');
+  const link = document.getElementById('workshop-link');
+  if (!tools.length || !panel || !title || !body || !link) return;
+
+  let current = 0;
+
+  function select(next, { focus = false } = {}) {
+    const tool = workshop[next];
+    if (!tool) return;
+    current = next;
+
+    tools.forEach((button, index) => {
+      const selected = index === next;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+      if (selected && focus) button.focus();
+    });
+
+    panel.setAttribute('aria-labelledby', `tool-${tool.id}`);
+    title.textContent = tool.title;
+    body.textContent = tool.body;
+    link.textContent = `${tool.linkLabel} →`;
+    link.href = tool.link;
+  }
+
+  tools.forEach((button, index) => {
+    button.addEventListener('click', () => select(index));
+  });
+
+  tools[0].tabIndex = 0;
+
+  const list = document.querySelector('.workshop__tools');
+  list.addEventListener('keydown', (event) => {
+    let next = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      next = (current + 1) % tools.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      next = (current - 1 + tools.length) % tools.length;
+    } else if (event.key === 'Home') {
+      next = 0;
+    } else if (event.key === 'End') {
+      next = tools.length - 1;
+    }
+    if (next === null) return;
+    event.preventDefault();
+    select(next, { focus: true });
+  });
+}
+
+/* ---------- Readme deep link ---------- */
+
+function initReadme() {
+  const readme = document.getElementById('readme');
+  if (!readme) return;
+
+  function openFromHash() {
+    if (window.location.hash !== '#readme') return;
+    readme.open = true;
+  }
+
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+}
+
+/* ---------- Copy email ---------- */
+
+function initCopyEmail() {
+  const button = document.getElementById('copy-email');
+  if (!button) return;
+
+  let timer = null;
+
+  button.addEventListener('click', async () => {
+    const email = profile.email;
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(email);
+        button.textContent = 'Copied';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.textContent = 'Copy email';
+        }, 1500);
+        return;
+      } catch {
+        /* fall through to the selectable-text fallback */
+      }
+    }
+
+    // Clipboard unavailable: select the address so the visitor can copy it.
+    const target = document.querySelector('.last-call__email');
+    if (!target) return;
+    const range = document.createRange();
+    range.selectNodeContents(target);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    button.textContent = 'Select email';
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      button.textContent = 'Copy email';
+    }, 1500);
+  });
+}
+
+/* ---------- Museum lightbox ---------- */
+
+function initLightbox() {
+  const lightbox = document.getElementById('lightbox');
+  const image = document.getElementById('lightbox-image');
+  const caption = document.getElementById('lightbox-caption');
+  const closeButton = document.getElementById('lightbox-close');
+  if (!lightbox || !image || !caption || !closeButton) return;
+
+  let opener = null;
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-lightbox]');
+    if (!trigger) return;
+    const figure = trigger.querySelector('img');
+    if (!figure) return;
+    opener = trigger;
+    image.src = figure.currentSrc || figure.src;
+    image.alt = figure.alt;
+    caption.textContent = figure.alt;
+    lightbox.showModal();
+  });
+
+  closeButton.addEventListener('click', () => lightbox.close());
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox) lightbox.close();
+  });
+  lightbox.addEventListener('close', () => {
+    if (opener && typeof opener.focus === 'function') opener.focus();
+    opener = null;
+  });
+}
+
+/* ---------- Jarvis ---------- */
+
+const jarvis = createJarvis({
+  dialog: document.getElementById('jarvis'),
+  log: document.getElementById('jarvis-log'),
+  input: document.getElementById('jarvis-input'),
+  form: document.getElementById('jarvis-form'),
+  closeButton: document.getElementById('jarvis-close'),
+  listenButton: document.getElementById('jarvis-listen'),
+  speakButton: document.getElementById('jarvis-speak'),
+  stopButton: document.getElementById('jarvis-stop'),
+  status: document.getElementById('jarvis-status'),
+});
+
+function initJarvisTriggers() {
+  const trigger = document.getElementById('ask-jarvis');
+  if (trigger) trigger.addEventListener('click', () => jarvis.open());
+}
+
+/* ---------- Deep-link handling ---------- */
+
+function initDeepLinks() {
+  // A deep link such as /experience#support should reveal and scroll to it.
+  function revealFromHash() {
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) return;
+    const target = document.querySelector(hash);
+    if (!target) return;
+
+    const details = target.closest('details');
+    if (details) details.open = true;
+
+    const story = target.closest('.story');
+    if (story) {
+      const roleDetails = story.closest('details');
+      if (roleDetails) roleDetails.open = true;
+    }
+
+    target.scrollIntoView({ behavior: 'auto', block: 'start' });
+  }
+
+  revealFromHash();
+  window.addEventListener('hashchange', revealFromHash);
+}
+
+/* ---------- Boot ---------- */
+
+initMenu();
+initHeadline();
+initTerminal();
+initWorkshop();
+initReadme();
+initCopyEmail();
+initLightbox();
+initJarvisTriggers();
+initDeepLinks();
+
+const time = document.querySelector('#desk-time');
+if (time) {
+  const dhakaClock = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit'
+  });
+  const tick = () => { time.textContent = dhakaClock.format(new Date()); };
+  tick();
+  window.setInterval(tick, 15000);
+}

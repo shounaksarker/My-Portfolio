@@ -1,0 +1,21 @@
+{
+  "name": "shounak-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Portfolio site for Rajanya Sarker Shounak — static HTML, ordinary CSS and vanilla ES modules.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "serve": "node scripts/serve.mjs",
+    "start": "npm run build && npm run serve",
+    "check": "node scripts/check-links.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.35.6"
+  }
+}

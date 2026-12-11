@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Portfolio tokens + shared layout
+   Single stylesheet for / and /experience. No runtime CSS framework.
+   ========================================================================== */
+
+:root {
+  /* Colour */
+  --paper: #f7f5ef;
+  --paper-raised: #fffefa;
+  --ink: #1c2520;
+  --ink-soft: #49574e;
+  --hairline: #ccd2c7;
+  --green: #205b40;
+  --green-soft: #e5efe5;
+
+  --ground: #17241e;
+  --ground-text: #f3f1e8;
+  --ground-prompt: #a2dbac;
+  --museum-caption: #e6c994;
+
+  /* Type */
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-hand: "Bradley Hand", "Segoe Script", "Comic Sans MS", Georgia, serif;
+  --font-bangla: "Hind Siliguri", "Noto Sans Bengali", "Bangla MN", "Nirmala UI",
+    "Kalpurush", sans-serif;
+
+  /* Spacing scale */
+  --s1: 8px;
+  --s2: 12px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 32px;
+  --s6: 48px;
+  --s7: 72px;
+
+  --radius-card: 10px;
+  --radius-button: 6px;
+  --wrapper: 1120px;
+  --gutter: 48px;
+
+  --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+  color-scheme: light;
+}
+
+/* JetBrains Mono — one local variable WOFF2 covering 400–700, no third-party
+   requests. One file serves every mono weight on the page. */
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/jetbrains-mono-latin-variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 25px;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color 120ms var(--ease);
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.ground :focus-visible,
+.museum :focus-visible,
+.terminal :focus-visible {
+  outline-color: var(--ground-prompt);
+}
+
+/* ---------- Wrapper ---------- */
+
+.wrapper {
+  max-width: var(--wrapper);
+  margin: 0 auto;
+}
+
+/* At wide viewports the content span itself is 1120px, so the page gutter
+   lives outside the wrapper. Below that the gutter moves inside it. */
+@media (max-width: 1215px) {
+  .wrapper {
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+  }
+}
+
+@media (max-width: 959px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.site-header__inner {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.site-header__brand {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site-header__brand:hover {
+  color: var(--green);
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.site-header__nav--narrow {
+  display: none;
+}
+
+.site-header__nav a {
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.site-header__nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-header__toggle {
+  display: none;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.site-header__menu {
+  display: none;
+  position: absolute;
+  right: var(--gutter);
+  z-index: 40;
+  min-width: 200px;
+  padding: var(--s1);
+  background: var(--paper-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8px 24px rgba(28, 37, 32, 0.08);
+}
+
+.site-header__menu a {
+  display: block;
+  padding: 10px var(--s2);
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-button);
+}
+
+.site-header__menu a:hover {
+  background: var(--green-soft);
+}
+
+@media (max-width: 599px) {
+  .site-header__inner {
+    height: 56px;
+  }
+
+  .site-header__nav--wide {
+    display: none;
+  }
+
+  .site-header__nav--narrow {
+    display: flex;
+    gap: var(--s2);
+  }
+
+  .site-header__toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .site-header__menu[data-open="true"] {
+    display: block;
+  }
+}
+
+/* ---------- Section scaffolding ---------- */
+
+.section {
+  margin-top: 72px;
+}
+
+.section__title {
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+}
+
+.section__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+  margin-bottom: var(--s1);
+}
+
+@media (max-width: 599px) {
+  .section {
+    margin-top: 48px;
+  }
+
+  .section__title {
+    font-size: 27px;
+    line-height: 33px;
+  }
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  text-decoration: none;
+  border-radius: var(--radius-button);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease),
+    border-color 120ms var(--ease), transform 90ms var(--ease);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--primary {
+  background: var(--green);
+  color: #fdfcf7;
+}
+
+.btn--primary:hover {
+  background: #17452f;
+  color: #fdfcf7;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.btn--ghost:hover {
+  background: var(--green-soft);
+  color: var(--ink);
+}
+
+.btn--quiet {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: var(--hairline);
+}
+
+.btn--quiet:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+.btn--ground {
+  background: var(--ground-prompt);
+  color: var(--ground);
+  border-color: var(--ground-prompt);
+}
+
+.btn--ground:hover {
+  background: #bde9c5;
+  color: var(--ground);
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  background: var(--paper-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.card__title {
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.meta {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-soft);
+}
+
+.prose {
+  max-width: 65ch;
+}
+
+.text-link {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.text-link:hover {
+  text-decoration-thickness: 2px;
+}
