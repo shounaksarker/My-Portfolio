@@ -730,10 +730,14 @@ function check(name, pass, detail) {
       var links = Array.prototype.map.call(f.querySelectorAll('a'), function (a) {
         return { href: a.getAttribute('href') || '', label: a.getAttribute('aria-label') || (a.textContent || '').trim() };
       });
+      var copy = document.getElementById('footCopyright');
+      var support = document.getElementById('footSupport');
       return {
-        copyright: (document.getElementById('footCopyright') || {}).textContent || '',
+        copyright: copy ? (copy.textContent || '').trim() : '',
         links: links,
-        iconCount: f.querySelectorAll('.foot__icon svg').length,
+        iconCount: f.querySelectorAll('.foot__links .foot__icon svg').length,
+        supportText: support ? (support.textContent || '').trim() : '',
+        supportHasIcon: support ? !!support.querySelector('svg') : false,
         hasOldNote: /Built by hand with vanilla/i.test(f.innerText),
         hasOldColophon: /has not been consulted on the copy/i.test(f.innerText)
       };
@@ -753,6 +757,9 @@ function check(name, pass, detail) {
   check('footer links to the support page',
     footHrefs.some((h) => /supportkori\.com\/shounak/i.test(h)),
     footHrefs.join(' | '));
+  check('footer support has a tea-cup icon and a text label',
+    foot && foot.supportHasIcon && /support/i.test(foot.supportText),
+    foot ? `icon=${foot.supportHasIcon} text=${JSON.stringify(foot.supportText)}` : 'no footer');
   check('footer no longer shows the old note or colophon',
     foot && !foot.hasOldNote && !foot.hasOldColophon,
     foot ? `note=${foot.hasOldNote} colophon=${foot.hasOldColophon}` : 'no footer');

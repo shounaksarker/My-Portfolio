@@ -970,7 +970,13 @@
       '<path d="M11.4 16.8v-6.2M11.4 13.1c0-1.4 1-2.4 2.4-2.4s2.4 1 2.4 2.4v3.7"/></svg>',
     facebook:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M14.6 3.2h-2A3.2 3.2 0 0 0 9.4 6.4V9.6H7.2v3.1h2.2v8.1h3.2v-8.1h2.4l.5-3.1h-2.9V7.1a1 1 0 0 1 1-1h1.9z"/></svg>'
+      '<path d="M14.6 3.2h-2A3.2 3.2 0 0 0 9.4 6.4V9.6H7.2v3.1h2.2v8.1h3.2v-8.1h2.4l.5-3.1h-2.9V7.1a1 1 0 0 1 1-1h1.9z"/></svg>',
+    support:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M4.6 9.4h12.2v5.1a4 4 0 0 1-4 4H8.6a4 4 0 0 1-4-4z"/>' +
+      '<path d="M16.8 10.6h1.4a2.1 2.1 0 0 1 0 4.2h-1.5"/>' +
+      '<path d="M3.2 21h14.6"/>' +
+      '<path d="M9.4 6.4c-.9-.9-.9-1.9 0-2.8M13.2 6.4c-.9-.9-.9-1.9 0-2.8"/></svg>'
   };
 
   function renderFooter() {
@@ -1005,14 +1011,19 @@
     }
 
     /* The support page is a personal page rather than a profile, so it gets
-     * a readable label instead of an icon. */
-    var supportLi = el('li');
-    var support = el('a', 'foot__support', C.footer.supportLabel);
+     * a tea cup with a readable label beside it. */
+    var supportBox = $('footSupport');
+    clear(supportBox);
+    var support = el('a', 'foot__support');
     support.href = C.links.support;
     support.target = '_blank';
     support.rel = 'noopener noreferrer';
-    supportLi.appendChild(support);
-    list.appendChild(supportLi);
+    var supportIcon = el('span', 'foot__icon');
+    supportIcon.innerHTML = FOOT_ICONS.support;
+    supportIcon.setAttribute('aria-hidden', 'true');
+    support.appendChild(supportIcon);
+    support.appendChild(el('span', 'foot__support-label', C.footer.supportLabel));
+    supportBox.appendChild(support);
   }
 
   /* ================================================================== */
