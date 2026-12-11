@@ -382,3 +382,24 @@ certificate years are resolved for the same reason.
   description. The E-sheba intent now matches only on the project's own
   name and context, and the museum intent carries the five real certificate
   titles in English, Bangla and Banglish.
+- **Updated** when the owner asked for the same display typography the
+  reference portfolio at `portfolio.rishit.site` uses — one signature face
+  per world. Seven Google Fonts were added: Bebas Neue, Archivo Black,
+  Share Tech Mono, Caveat, Chakra Petch, Playfair Display and Permanent
+  Marker. **This is the first external request the page makes**: the fonts
+  come from the Google Fonts CDN, loaded with `preconnect` and a
+  non-blocking `preload`/`onload` swap so the first paint never waits on
+  them. Every face sits in a `font-family` stack with a plain system
+  fallback behind it, so the page still reads correctly if the CDN is
+  unreachable. `verify.js` now permits **only** `fonts.googleapis.com` and
+  `fonts.gstatic.com` and still fails on any other outbound request, so
+  the "no API calls" guarantee is intact.
+- **Updated** because the Education heading was split in two. The degree
+  was one string — "B.Sc. in Electronics & Communication Engineering" —
+  far too long for the display treatment. It is now `degree: "B.Sc."` for
+  the big marker line and `field: "Electronics & Communication Engineering"`
+  for the subject underneath, in a handwriting face. **No new claim is
+  introduced**: both halves come from the CV, and the Jarvis education
+  answers already carried the full subject unchanged. The degree and the
+  field are still read from `public-content.js`, so the CV remains the one
+  place to edit.

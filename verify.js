@@ -207,9 +207,20 @@ function check(name, pass, detail) {
   check('zero console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || 'none');
   check('zero failed network requests', failedRequests.length === 0, failedRequests.join(' | ') || 'none');
 
-  const externalReqs = requestUrls.filter((u) => !u.startsWith('http://127.0.0.1:5500') && !u.startsWith('data:'));
+  /* The site makes no API, analytics or tracking calls. The only permitted
+   * external traffic is the Google Fonts stylesheet and the font files it
+   * pulls, which carry no identifier. */
+  const FONT_ORIGINS = ['https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
+  const isFontTraffic = (u) => FONT_ORIGINS.some((o) => u.startsWith(o));
+  const externalReqs = requestUrls.filter((u) =>
+    !u.startsWith('http://127.0.0.1:5500') && !u.startsWith('data:') && !isFontTraffic(u));
   check('no external network requests (no APIs)', externalReqs.length === 0,
     externalReqs.join(', ') || 'none');
+
+  const fontReqs = requestUrls.filter(isFontTraffic);
+  check('the only external traffic is the webfont stylesheet and files',
+    fontReqs.every((u) => FONT_ORIGINS.some((o) => u.startsWith(o))),
+    `${fontReqs.length} font requests`);
 
   /* ---------------- 2. sections rendered ---------------- */
   const sectionIds = ['hero', 'experience', 'projects', 'skills', 'education',
@@ -1376,6 +1387,81 @@ function check(name, pass, detail) {
   check('the section headers are larger than the body text',
     titleSize >= 13, `${titleSize}px`);
 
+  /* Display typography: the webfonts are requested without blocking the
+   * first paint, so the checks wait for them before asserting the family. */
+  const fontsReady = await evalJS(
+    `(function(){return document.fonts ? document.fonts.check('16px "Permanent Marker"') : false;})()`
+  );
+  check('the display webfonts load', fontsReady === true, `fonts.check → ${fontsReady}`);
+
+  const eduType = JSON.parse(await evalJS(
+    `(function(){
+      var d=document.getElementById('eduDegree');
+      var f=document.getElementById('eduField');
+      var i=document.getElementById('eduInst');
+      function info(el){
+        if(!el) return null;
+        var cs=getComputedStyle(el);
+        return {text:el.innerText.trim(),
+                family:cs.fontFamily.split(',')[0].replace(/"/g,''),
+                size:parseFloat(cs.fontSize)};
+      }
+      return JSON.stringify({degree:info(d), field:info(f), inst:info(i)});
+    })()`
+  ));
+  check('the education degree uses the marker display face',
+    eduType.degree && eduType.degree.family === 'Permanent Marker',
+    JSON.stringify(eduType.degree));
+  check('the education degree is set in a large display size',
+    eduType.degree && eduType.degree.size >= 40,
+    eduType.degree ? `${eduType.degree.size}px` : 'missing');
+  check('the education degree keeps the full subject visible',
+    eduType.field && /Electronics/i.test(eduType.field.text),
+    JSON.stringify(eduType.field));
+  check('the education subject uses the handwriting face',
+    eduType.field && eduType.field.family === 'Caveat',
+    JSON.stringify(eduType.field));
+
+  /* Each world keeps its own display face. */
+  const worldFaces = JSON.parse(await evalJS(
+    `(function(){
+      var out={};
+      Array.from(document.querySelectorAll('section.world')).forEach(function(s){
+        var t=s.querySelector('.world__title');
+        if(!t) return;
+        out[s.id]=getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g,'');
+      });
+      return JSON.stringify(out);
+    })()`
+  ));
+  const faceFor = {
+    experience: 'Bebas Neue',
+    projects: 'Archivo Black',
+    skills: 'Share Tech Mono',
+    education: 'Caveat',
+    workshop: 'Chakra Petch',
+    museum: 'Playfair Display',
+    readme: 'Permanent Marker'
+  };
+  for (const [id, want] of Object.entries(faceFor)) {
+    check(`the ${id} world uses its own display face`,
+      worldFaces[id] === want, `${worldFaces[id]} (wanted ${want})`);
+  }
+
+  /* The webfonts must not widen any section past the viewport. */
+  const typeOverflow = JSON.parse(await evalJS(
+    `(function(){
+      var vw=document.documentElement.clientWidth;
+      var bad=[];
+      Array.from(document.querySelectorAll('section.world')).forEach(function(s){
+        if(s.scrollWidth > s.clientWidth + 1) bad.push(s.id+':'+s.scrollWidth+'>'+s.clientWidth);
+      });
+      return JSON.stringify({vw:vw, bad:bad});
+    })()`
+  ));
+  check('the display fonts do not widen any section',
+    typeOverflow.bad.length === 0, JSON.stringify(typeOverflow));
+
   check('all inputs are labelled', a11y.unlabeledInputs === 0, `${a11y.unlabeledInputs} unlabelled`);
   if (a11y.unlabeledInputs > 0) {
     const which = await evalJS(
@@ -1600,6 +1686,7 @@ function check(name, pass, detail) {
   /* Screenshots of the Projects and Museum sections, so the illustrations
    * can be checked by eye as well as by measure. */
   for (const [id, file] of [['projects', 'projects-section.png'],
+                            ['education', 'education-section.png'],
                             ['museum', 'museum-section.png']]) {
     const boxRaw = await evalJS(
       `(function(){
@@ -1626,6 +1713,37 @@ function check(name, pass, detail) {
       fs.existsSync(path.join(OUTDIR, file)), `${Math.round(box.h)}px tall`);
     void boxRaw;
   }
+
+  /* Capture each world's title bar, so the display faces can be compared
+   * side by side by eye and not only by computed style. */
+  const titleBars = JSON.parse(await evalJS(
+    `(function(){
+      var out=[];
+      Array.from(document.querySelectorAll('section.world')).forEach(function(s){
+        var bar=s.querySelector('.world__bar, .window__bar');
+        var t=s.querySelector('.world__title, .window__title');
+        if(!bar||!t) return;
+        var r=bar.getBoundingClientRect();
+        out.push({id:s.id,
+                  family:getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g,''),
+                  x:Math.round(r.x+window.scrollX), y:Math.round(r.y+window.scrollY),
+                  w:Math.round(r.width), h:Math.round(r.height)});
+      });
+      return JSON.stringify(out);
+    })()`
+  ));
+  for (const b of titleBars) {
+    const shot = await ws.call('Page.captureScreenshot', {
+      format: 'png',
+      clip: { x: b.x, y: b.y, width: b.w, height: b.h, scale: 1 },
+      captureBeyondViewport: true
+    });
+    fs.writeFileSync(path.join(OUTDIR, `titlebar-${b.id}.png`), Buffer.from(shot.data, 'base64'));
+  }
+  check('every world title bar was captured',
+    titleBars.length >= 7 && titleBars.every((b) =>
+      fs.existsSync(path.join(OUTDIR, `titlebar-${b.id}.png`))),
+    titleBars.map((b) => `${b.id}:${b.family}`).join(', '));
 
   /* ---------------- 9. layout: mobile ---------------- */
   await ws.call('Emulation.setDeviceMetricsOverride', {
@@ -1766,6 +1884,51 @@ function check(name, pass, detail) {
     })()`
   );
   check('mobile: no role header overflows its row', mRoleOverflow === 'none', mRoleOverflow);
+
+  /* The display fonts must also behave on a narrow screen. */
+  const mEduBoxJson = await evalJS(
+    `(function(){
+      var s=document.getElementById('education');
+      var r=s.getBoundingClientRect();
+      return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+    })()`
+  );
+  const mEduBox = JSON.parse(mEduBoxJson);
+  const mEduShot = await ws.call('Page.captureScreenshot', {
+    format: 'png',
+    clip: { x: mEduBox.x, y: mEduBox.y, width: mEduBox.w, height: Math.min(mEduBox.h, 900), scale: 1 },
+    captureBeyondViewport: true
+  });
+  fs.writeFileSync(path.join(OUTDIR, 'education-mobile.png'), Buffer.from(mEduShot.data, 'base64'));
+  check('mobile: education section screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'education-mobile.png')), `${Math.round(mEduBox.w)}px wide`);
+
+  const mEduType = JSON.parse(await evalJS(
+    `(function(){
+      var d=document.getElementById('eduDegree');
+      var f=document.getElementById('eduField');
+      var s=document.getElementById('education');
+      var vw=document.documentElement.clientWidth;
+      function info(el){
+        if(!el) return null;
+        var r=el.getBoundingClientRect();
+        return {w:Math.round(r.width), right:Math.round(r.right),
+                size:parseFloat(getComputedStyle(el).fontSize)};
+      }
+      return JSON.stringify({vw:vw,
+        sec:s.clientWidth, secScroll:s.scrollWidth,
+        degree:info(d), field:info(f)});
+    })()`
+  ));
+  check('mobile: the education degree fits the viewport',
+    mEduType.degree && mEduType.degree.right <= mEduType.vw + 1,
+    JSON.stringify(mEduType.degree));
+  check('mobile: the education subject fits the viewport',
+    mEduType.field && mEduType.field.right <= mEduType.vw + 1,
+    JSON.stringify(mEduType.field));
+  check('mobile: the education section does not widen past the viewport',
+    mEduType.secScroll <= mEduType.sec + 1,
+    `section ${mEduType.sec} / scroll ${mEduType.secScroll}`);
 
   /* The rail scrolls inside itself; it must not widen the section. */
   const mWidths = await evalJS(

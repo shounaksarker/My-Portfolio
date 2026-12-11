@@ -27,13 +27,20 @@ placeholder images, no generic card grid.
 | Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
 | Experience | Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
-| Education | Paper-style sheet, with an honest note about the year discrepancy |
+| Education | Paper-style sheet, with an honest note about the year discrepancy — the degree set in Permanent Marker, the subject in handwriting |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | The real certificates, framed as exhibits on a gallery wall, each with its own plaque |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
 on desktop and on a phone.
+
+Each world carries its own display face, the way the reference portfolio gives
+every app a signature type — Bebas Neue for Experience, Archivo Black for
+Projects, Share Tech Mono for Skills, Caveat for Education, Chakra Petch for
+Workshop, Playfair Display for the Museum, Permanent Marker for `readme.txt`.
+The fonts load from the Google Fonts CDN without blocking the first paint,
+and every face has a system fallback behind it.
 
 ---
 
@@ -52,7 +59,7 @@ placeholder rather than inventing copy when a value is missing.
 | `experience` | Roles, employers, dates, bullets |
 | `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and an illustration each |
 | `skills` | Skill groups |
-| `education` | Degree, institution, `displayYear`, `sourceNote` |
+| `education` | Degree (`B.Sc.`), field (the full subject), institution, `displayYear`, `sourceNote` |
 | `exhibits` | Museum records — the real certificates, framed with their issuer and date |
 | `workshop` | The three tool configs |
 | `todo` | The `todo.txt` lines and their labels |
@@ -130,7 +137,10 @@ A **local curated Q&A**, not a live language model. It answers from
 
 - **No `eval`, no `new Function`, no string-based `setTimeout`** anywhere in
   the public source — checked by `verify.js`.
-- **No network calls** from the page. Everything is local.
+- **No API calls from the page.** Everything is local. The only outbound
+  request is the Google Fonts stylesheet and the font files it pulls — the
+  standard webfont CDN, which sets no identifier and carries no analytics.
+  `verify.js` allows only those two origins and fails on anything else.
 - **No API keys, no paid services, no external runtime data sources.**
 - **The server serves an explicit allowlist**, not a directory listing:
   `/`, `/index.html`, `/styles.css`, `/public-content.js`, `/app.js`,
@@ -147,7 +157,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**248 checks passed. 0 failed.**
+**268 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -180,6 +190,10 @@ local server.
 | Experience — mobile section does not widen past the viewport | ✅ scrollW 388 vs 390 |
 | Experience — mobile role rail scrolls inside itself | ✅ rail 353px client / 1679px scroll |
 | Section headers are larger than the body text | ✅ 15.2px |
+| Display webfonts load, and each world has its own face | ✅ 7 worlds |
+| Education degree set in Permanent Marker at display size | ✅ 89.6px |
+| Education subject set in Caveat, full text visible | ✅ |
+| The display fonts widen no section past the viewport | ✅ desktop + mobile |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
 | Every project illustration loads and has alt text | ✅ |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
@@ -213,20 +227,29 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 26,905 | 6,189 | 23% |
-| `styles.css` | 72,301 | 15,183 | 20% |
-| `public-content.js` | 73,825 | 20,399 | 27% |
-| `app.js` | 52,299 | 13,304 | 25% |
+| `index.html` | 27,719 | 6,426 | 23% |
+| `styles.css` | 74,078 | 15,715 | 21% |
+| `public-content.js` | 74,625 | 20,604 | 27% |
+| `app.js` | 52,333 | 13,314 | 25% |
 | `terminal.js` | 15,059 | 3,904 | 25% |
-| `jarvis.js` | 29,854 | 8,828 | 29% |
-| `assets/*.jpg` (5 certificates) | 229,197 | 191,468 | 84% |
+| `jarvis.js` | 30,372 | 9,046 | 29% |
+| `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
 | `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
-| **Total** | **506,820 (494.9 KB)** | **249,124 (243.3 KB)** | **49%** |
+| **Total** | **510,763 (498.8 KB)** | **250,326 (244.5 KB)** | **49%** |
 
-No external fonts, no icon fonts, no web fonts. The three project plates are
-hand-written SVG. The five certificates are the real documents, resized to
-900px wide and re-encoded as JPEG, which is where most of the weight sits —
-JPEG does not compress like text does, so they make up the bulk of the page.
+The three project plates are hand-written SVG. The five certificates are the
+real documents, resized to 900px wide and re-encoded as JPEG, which is where
+most of the weight sits — JPEG does not compress like text does, so they make
+up the bulk of the page.
+
+Type comes from seven Google Fonts — Bebas Neue, Archivo Black, Share Tech
+Mono, Caveat, Chakra Petch, Playfair Display and Permanent Marker — loaded
+from the standard fonts CDN with `preconnect` and a non-blocking
+`preload`/`onload` swap, so the first paint never waits on them. Every face
+has a plain system fallback in the `font-family` stack, so the page still
+reads correctly if the CDN is unreachable. The fonts themselves are not in
+the transfer table above because they are fetched from the CDN rather than
+from this server.
 
 ---
 

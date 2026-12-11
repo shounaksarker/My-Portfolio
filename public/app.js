@@ -524,6 +524,7 @@
   function renderEducation() {
     var e = C.education;
     setText('eduDegree', e.degree);
+    setText('eduField', e.field);
     setText('eduInst', e.institutionFull);
     setText('eduYear', e.displayYear);
     setText('eduDetail', e.detail);

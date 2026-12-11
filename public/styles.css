@@ -59,6 +59,16 @@
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
            Georgia, "Times New Roman", serif;
 
+  /* display faces — one personality per world. Each has a plain fallback so
+     the page still reads correctly if the webfont never arrives. */
+  --font-marker: "Permanent Marker", "Comic Sans MS", cursive;
+  --font-condensed: "Bebas Neue", "Haettenschweiler", "Arial Narrow", sans-serif;
+  --font-black: "Archivo Black", "Arial Black", var(--sans);
+  --font-tech: "Share Tech Mono", var(--mono);
+  --font-scribe: "Caveat", "Segoe Script", cursive;
+  --font-sharp: "Chakra Petch", var(--sans);
+  --font-literary: "Playfair Display", Georgia, var(--serif);
+
   /* rhythm */
   --gut: clamp(1.1rem, 3.6vw, 3.4rem);
   --dur: 200ms;
@@ -505,6 +515,18 @@ button { font: inherit; color: inherit; }
   text-overflow: ellipsis;
 }
 .world__bar--paper .world__title { color: var(--ink); }
+
+/* Each world gets its own display face, the way the reference portfolio
+   gives every app a signature type. Sizes stay as the window bar set them,
+   so the bar composition is untouched. */
+.world--experience .world__title { font-family: var(--font-condensed); letter-spacing: .06em; }
+.world--projects   .world__title { font-family: var(--font-black); letter-spacing: .01em; }
+.world--skills     .world__title { font-family: var(--font-tech); letter-spacing: .04em; }
+.world--notebook   .world__title { font-family: var(--font-scribe); font-size: 1.05rem; }
+.world--workshop   .world__title { font-family: var(--font-sharp); letter-spacing: .03em; }
+.world--museum     .world__title { font-family: var(--font-literary); font-weight: 800; letter-spacing: .01em; }
+.world--cat        .world__title { font-family: var(--font-marker); font-size: 1rem; }
+.world--terminal   .world__title { font-family: var(--font-tech); }
 
 .window__title-icon { color: var(--amber); margin-right: .35rem; }
 
@@ -1473,24 +1495,34 @@ button { font: inherit; color: inherit; }
   color: var(--ink-faint);
 }
 .notebook__degree {
-  margin: 0 0 .35rem;
-  font-family: var(--serif);
-  font-size: clamp(1.4rem, 1.1rem + 1.5vw, 2.2rem);
-  font-weight: 600;
-  line-height: 1.2;
+  margin: 0 0 .25rem;
+  font-family: var(--font-marker);
+  font-size: clamp(2.6rem, 1.4rem + 5.4vw, 5.6rem);
+  font-weight: 400;
+  line-height: 1.02;
   color: var(--ink);
-  max-width: 24ch;
+}
+.notebook__field {
+  margin: 0 0 .45rem;
+  font-family: var(--font-scribe);
+  font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  max-width: 26ch;
 }
 .notebook__inst {
   margin: 0 0 .5rem;
-  font-size: 1rem;
+  font-family: var(--font-scribe);
+  font-size: clamp(1.05rem, .95rem + .5vw, 1.4rem);
+  font-weight: 500;
   color: var(--ink-soft);
 }
 .notebook__year {
   margin: 0;
   display: inline-block;
-  font-family: var(--mono);
-  font-size: 1.05rem;
+  font-family: var(--font-marker);
+  font-size: 1.25rem;
   color: #8a3f28;
   border-bottom: 1px solid rgba(138, 63, 40, .4);
   padding-bottom: .1rem;

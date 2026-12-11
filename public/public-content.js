@@ -445,7 +445,12 @@ window.PUBLIC_CONTENT = {
    * silently resolved here. `sourceNote` states it honestly on the page.
    * ===================================================================== */
   education: {
-    degree: 'B.Sc. in Electronics & Communication Engineering',
+    /* `degree` is the short form that gets the big display type, and
+     * `field` carries the full subject underneath it. Both come from the
+     * CV, so no new claim is introduced. */
+    degree: 'B.Sc.',
+    degreeFull: 'Bachelor of Science',
+    field: 'Electronics & Communication Engineering',
     institution: 'Institute of Science and Technology',
     institutionFull: 'Institute of Science & Technology (National University)',
     yearPerCv: '2023',
