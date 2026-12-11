@@ -506,23 +506,32 @@
       <button class="ask__close" id="askClose" type="button" aria-label="Close">esc</button>
     </header>
 
+    <!-- Voice is optional and collapsed by default. The title is a toggle:
+         clicking it opens the disclosure, clicking again closes it. -->
     <div class="ask__privacy" id="askPrivacy">
-      <p class="ask__privacy-title">Optional voice, disclosed up front</p>
-      <p class="ask__privacy-body" id="askPrivacyBody"></p>
-      <p class="ask__privacy-foot" id="askPrivacyFoot"></p>
-      <label class="ask__consent">
-        <input type="checkbox" id="askConsent">
-        <span>I understand. Enable the microphone and spoken replies.</span>
-      </label>
-    </div>
-
-    <div class="ask__voicebar" id="askVoiceBar" hidden>
-      <button class="ask__mic" id="askMic" type="button" aria-pressed="false">
-        <span class="ask__mic-dot" aria-hidden="true"></span>
-        <span id="askMicLabel">Start microphone</span>
+      <button class="ask__privacy-toggle" id="askPrivacyToggle"
+              type="button" aria-expanded="false" aria-controls="askPrivacyPanel">
+        <span class="ask__privacy-title">Optional voice, disclosed up front</span>
+        <span class="ask__privacy-chevron" aria-hidden="true"></span>
       </button>
-      <button class="ask__speak" id="askSpeak" type="button" aria-pressed="false">Speak replies</button>
-      <span class="ask__heard" id="askHeard" aria-live="polite"></span>
+
+      <div class="ask__privacy-panel" id="askPrivacyPanel" hidden>
+        <p class="ask__privacy-body" id="askPrivacyBody"></p>
+        <p class="ask__privacy-foot" id="askPrivacyFoot"></p>
+        <label class="ask__consent">
+          <input type="checkbox" id="askConsent">
+          <span>I understand. Enable the microphone and spoken replies.</span>
+        </label>
+
+        <div class="ask__voicebar" id="askVoiceBar" hidden>
+          <button class="ask__mic" id="askMic" type="button" aria-pressed="false">
+            <span class="ask__mic-dot" aria-hidden="true"></span>
+            <span id="askMicLabel">Start microphone</span>
+          </button>
+          <button class="ask__speak" id="askSpeak" type="button" aria-pressed="false">Speak replies</button>
+          <span class="ask__heard" id="askHeard" aria-live="polite"></span>
+        </div>
+      </div>
     </div>
 
     <div class="ask__log" id="askLog" role="log" aria-live="polite"></div>

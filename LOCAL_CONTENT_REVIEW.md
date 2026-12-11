@@ -122,9 +122,13 @@ unverified drafts, not as facts.**
   FinTracker repository or deployment was found in the public GitHub
   account (41 repos, none matching).
 - **Status:** MISLEADING. Not published.
-- **Current state:** no links at all; status reads "Not publicly linked";
-  the project card carries a note saying there is deliberately no link,
-  and Jarvis says the same.
+- **Current state:** the GitHub profile is still **not** linked as a
+  "Repository" — it does not identify FinTracker. The owner has since
+  supplied the staging deployment `https://fintrackerio-stage.vercel.app`,
+  which is now the only FinTracker link on the site (project card and
+  Jarvis answer). The card status reads "Staging deployment" so it is not
+  mistaken for production. Jarvis no longer says there is no public
+  repository or deployment.
 
 ### 2.8 Invented impact figures on the Devfirm role
 
@@ -207,7 +211,10 @@ re-read both strings together if either changes.
 | `https://eseba-shounaksarker.vercel.app` | guessed from the GitHub repo name | **404** | Not linked |
 | `https://github.com/shounaksarker/eseba` | E-sheba repo | **200** (repo exists, `main` branch readable) | Linked as "Repository" |
 | `https://github.com/shounaksarker/prizebond-checker` | Prizebond repo | **200** | Linked |
-| FinTracker repository | — | **not found** | No link published |
+| FinTracker repository | — | **not found** | No repository link published |
+| `https://fintrackerio-stage.vercel.app` | FinTracker staging build | **200** | Owner-supplied. Linked from the project card and the Jarvis answer. Staging, not production. |
+| `https://www.facebook.com/shounak.sarker.4` | Facebook | **200** | Owner-supplied. Footer icon and Jarvis contact answer. |
+| `https://www.supportkori.com/shounak` | Support page | **200** | Owner-supplied. Footer only (tea-cup icon + "support"); deliberately not in the Jarvis contact answer. |
 
 **Other old-portfolio links not carried over:** `pages.pathao.com/share-ride/...`
 (a Pathao-internal path), `netflix-snk.web.app`, `number-guess-snk.netlify.app`,
@@ -246,24 +253,22 @@ Pathao URL; none is presented as a portfolio project here.
 
 ## 6. Open items for a human
 
-1. **Education year** — 2023 (CV) or 2018–2021 (public portfolio)?
-   → `public/public-content.js` → `education.displayYear`,
-   `education.sourceNote`, and the Jarvis `education` answer.
-2. **SE II title and Jan 2026 start** — confirm against the public source,
+1. **SE II title and Jan 2026 start** — confirm against the public source,
    which still shows SE I as current.
-3. **Certificate years** — 2022 / 2023 for "Programming With JavaScript" and
+2. **Certificate years** — 2022 / 2023 for "Programming With JavaScript" and
    "React Basic"? Not in the public source.
-4. **LinkedIn reachability** — confirm `linkedin.com/in/shounaksarker/`
+3. **LinkedIn reachability** — confirm `linkedin.com/in/shounaksarker/`
    resolves for a logged-out human.
-5. **E-sheba deployment** — is there a live URL under Shounak's own domain?
+4. **E-sheba deployment** — is there a live URL under Shounak's own domain?
    If yes, add it to `projects[2].links` and drop the "deployment URL
    returned 404" note.
-6. **FinTracker** — if a repository or deployment exists, add the real URL
-   to `projects[0].links` and change `status` away from
-   "Not publicly linked".
-7. **Devfirm percentages** — keep "about 40%" / "around 30%", or drop
+5. **FinTracker production URL** — the site links the staging build only.
+   If a production deployment exists, add it as well.
+6. **Devfirm percentages** — keep "about 40%" / "around 30%", or drop
    them entirely?
-8. **Museum certificate years** — see 2.9.
+7. **Museum certificate years** — see 2.9.
+
+The education year is resolved and is no longer on this list.
 
 ---
 

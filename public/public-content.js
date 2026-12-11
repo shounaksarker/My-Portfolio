@@ -62,8 +62,9 @@ window.PUBLIC_CONTENT = {
     prizebondLive: 'https://prizebondbd.vercel.app/',
     prizebondRepo: 'https://github.com/shounaksarker/prizebond-checker',
     esebaRepo: 'https://github.com/shounaksarker/eseba',
-    // FinTracker has no verified public deployment. See LOCAL_CONTENT_REVIEW.md.
+    // FinTracker has no public repository. This is the staging deployment.
     fintrackerRepo: null,
+    fintrackerStage: 'https://fintrackerio-stage.vercel.app',
   },
 
   /* =======================================================================
@@ -331,7 +332,7 @@ window.PUBLIC_CONTENT = {
       id: 'fintracker',
       title: 'FinTracker',
       kind: 'Full-stack finance tracker',
-      status: 'Not publicly linked',
+      status: 'Staging deployment',
       description:
         'A finance tracker for recording income and expense by day, month and ' +
         'year, with charts that make the data readable.',
@@ -343,8 +344,11 @@ window.PUBLIC_CONTENT = {
       stack: ['Next.js', 'Express', 'MySQL', 'Charts', 'Docker', 'CI/CD'],
       /* No repository link. The public GitHub profile was checked and this
        * project has no public repository of its own, so pointing a
-       * "Repository" link at the profile would misrepresent it. */
-      links: [],
+       * "Repository" link at the profile would misrepresent it. The staging
+       * deployment below is the only link. */
+      links: [
+        { label: 'Staging build', url: 'https://fintrackerio-stage.vercel.app' }
+      ],
       note: 'Walk through the stack with Jarvis or run open fintracker.',
       terminalTarget: 'fintracker',
     },
@@ -440,9 +444,9 @@ window.PUBLIC_CONTENT = {
       'focus drifting steadily toward software and the web. Several web-based ' +
       'academic projects along the way.',
     sourceNote:
-      'Year shown per the CV (2023). The older public portfolio lists ' +
-      '2018–2021 for the same degree — that discrepancy is unresolved, and ' +
-      'is recorded privately rather than quietly rewritten here.',
+      'The course finished in 2021, but the final examinations were delayed by ' +
+      'the pandemic and held much later, so the degree was awarded in 2023. The ' +
+      'older public portfolio lists 2018–2021 for the same degree.',
   },
 
   /* =======================================================================
@@ -721,7 +725,6 @@ window.PUBLIC_CONTENT = {
     suggested: [
       'Who is Shounak?',
       'What does he do at Pathao?',
-      'Tell me about the Vue to React migration',
       'What is FinTracker?',
       'How does the Prizebond Checker work?',
       'Where did he study?',
@@ -736,7 +739,6 @@ window.PUBLIC_CONTENT = {
       /* --- English seeds --- */
       'Who is Shounak?': 'who',
       'What does he do at Pathao?': 'pathao',
-      'Tell me about the Vue to React migration': 'migration',
       'What is FinTracker?': 'fintracker',
       'How does the Prizebond Checker work?': 'prizebond',
       'Where did he study?': 'education',
@@ -765,47 +767,86 @@ window.PUBLIC_CONTENT = {
       who: {
         en:
           'Rajanya Sarker Shounak is a Software Engineer II at Pathao in Dhaka, ' +
-          'Bangladesh. He builds frontend systems — component architecture, ' +
-          'server-side rendering, and the standards that keep a team consistent. ' +
-          'Before Pathao he shipped e-commerce and ride-hailing products at ' +
-          'Devfirm and across four Pathao roles.',
+          'Bangladesh. He works across the whole stack — frontend, backend and ' +
+          'the data layer — rather than sitting on one side of it. On the ' +
+          'frontend that means React, Next.js and Vue; behind it, Node.js, ' +
+          'Express and MySQL with REST APIs and a BFF layer; around it, Docker ' +
+          'and CI/CD so what ships is what was checked. He is also an AI ' +
+          'learner in his own time, working through how models are built, ' +
+          'prompted and put behind real products. Before Pathao he shipped ' +
+          'e-commerce and ride-hailing products at Devfirm and across four ' +
+          'Pathao roles.',
         bn:
-          'রাজন্য সarker শৌনক পাঠাও-তে সফটওয়্যার ইঞ্জিনিয়ার II হিসেবে কাজ ' +
-          'করেন, ঢাকা, বাংলাদেশ। তিনি ফ্রন্টএন্ড সিস্টেম বানান — কম্পোনেন্ট ' +
-          'আর্কিটেকচার, সার্ভার-সাইড রেন্ডারিং, আর টিমকে একসাথে রাখার স্ট্যান্ডার্ড। ' +
-          'পাঠাওর আগে তিনি Devfirm-এ ই-কমার্স আর রাইড-শেয়ারিং প্রোডাক্ট বানিয়েছেন।',
+          'রাজন্য সarker শৌনক ঢাকা, বাংলাদেশে পাঠাও-তে সফটওয়্যার ইঞ্জিনিয়ার II। তিনি ' +
+          'শুধু ফ্রন্টএন্ডে সীমাবদ্ধ নন — পুরো স্ট্যাকে কাজ করেন: ফ্রন্টএন্ড, ব্যাকএন্ড ও ' +
+          'ডেটা লেয়ার। ফ্রন্টএন্ডে React, Next.js ও Vue; পেছনে Node.js, Express ও ' +
+          'MySQL-এর সাথে REST API ও BFF; আর তার চারপাশে Docker ও CI/CD, যাতে যা ' +
+          'পরীক্ষা পায় সেটাই ডিপ্লয় হয়। পাশাপাশি তিনি AI-র শেখার ধাঁধনায় আছেন — মডেল ' +
+          'কীভাবে বানে, প্রম্পট কীভাবে দেয়, আর তা কীভাবে আসল প্রোডাক্টের পেছনে ' +
+          'বসানো যায়। পাঠাওর আগে তিনি Devfirm-এ ই-কমার্স আর রাইড-শেয়ারিং প্রোডাক্ট ' +
+          'বানিয়েছেন, আর চারটি পাঠাওর ভূমিকায় ছিলেন।',
         bl:
-          'Rajanya Sarker Shounak ekhon Pathao-te Software Engineer II. Oi frontend ' +
-          'system banay — component architecture, server-side rendering ar team-er ' +
-          'standard. Pathao-er age Devfirm-e e-commerce ar ride-sharing banayechilo.',
+          'Rajanya Sarker Shounak ekhon Pathao-te Software Engineer II, Dhaka-te. ' +
+          'Oi puro stack-e kaj kore — frontend, backend ar data layer eksoye, ek ' +
+          'pash-e atke na. Frontend-e React, Next.js, Vue; tar niche Node.js, ' +
+          'Express ar MySQL, REST API ar BFF; ar tar charapash-e Docker ar CI/CD. ' +
+          'Sathe AI shekhar dhanda-nay ache — model kivabe banay, prompt kivabe ' +
+          'dey, ar real product-er niche kivabe boshay. Pathao-r age Devfirm-e ' +
+          'e-commerce ar ride-sharing banai, ar chiti Pathao-r bhumikay chilen.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       pathao: {
         en:
-          'As Software Engineer II at Pathao since January 2026, he works on a ' +
-          'Vue to React and Next.js migration, an SSR and BFF layer, shared ' +
-          'frontend standards, saved workload views for teams and members, and ' +
-          'support tools that keep ticket note history and give conversation ' +
-          'access by role. Before that he was SE I (July 2024 to December 2025) ' +
-          'on driver onboarding, the Android JS bridge and WebView with video ' +
-          'playback for in-app training, GPS interpolation, and the BNPL and ' +
-          'Pathao Points modules.',
+          'He is a Software Engineer II at Pathao, working on the ride-hailing ' +
+          'and driver products.\n\n' +
+          'What he builds:\n' +
+          '• Frontend architecture and component systems, plus the standards ' +
+          'that keep several teams building the same way.\n' +
+          '• Server-side rendering and the BFF layer, so pages arrive with ' +
+          'their data instead of fetching it after paint.\n' +
+          '• Workload views for the operations team, saving the report ' +
+          'requests that used to arrive every morning.\n' +
+          '• Support tooling that keeps the history of ticket notes and ' +
+          'limits who can read a conversation by role.\n' +
+          '• In-app training for drivers, so the basics are taught where the ' +
+          'work happens rather than in a classroom.\n' +
+          '• The JavaScript bridge that lets the Android WebView hand ' +
+          'control to native video playback.\n\n' +
+          'The impact is the same each time: less waiting, fewer handoffs, and ' +
+          'support that can answer without going back to ask.',
         bn:
-          '২০২৬ সালের জানুয়ারি থেকে পাঠাও-তে সফটওয়্যার ইঞ্জিনিয়ার II। তিনি Vue থেকে ' +
-          'React ও Next.js-এ মাইগ্রেশন, SSR ও BFF, ফ্রন্টএন্ড স্ট্যান্ডার্ড, টিম ও ' +
-          'সদস্যের জন্য saved workload view, আর টিকেটের নোট ইতিহাস রাখা ও ভূমিকা ' +
-          'অনুযায়ী কনভার্সেশন অ্যাক্সেস দেওয়া সাপোর্ট টুল নিয়ে কাজ করেন। এর আগে SE I ' +
-          '(জুলাই ২০২৪ – ডিসেম্বর ২০২৫) হিসেবে ড্রাইভার অনবোর্ডিং, Android JS ব্রিজ ও ' +
-          'WebView-এ ভিডিও প্লেব্যাক (অ্যাপেই ড্রাইভার প্রশিক্ষণ), GPS ইন্টারপোলেশন আর ' +
-          'BNPL ও Pathao Points নিয়ে কাজ করেছেন।',
+          'তিনি পাঠাও-তে সফটওয়্যার ইঞ্জিনিয়ার II, রাইড-শেয়ারিং আর ড্রাইভার ' +
+          'প্রোডাক্টে কাজ করেন।\n\n' +
+          'যা বানান:\n' +
+          '• ফ্রন্টএন্ড আর্কিটেকচার আর কম্পোনেন্ট সিস্টেম, সঙ্গে টিমগুলো একভাবে ' +
+          'কাজ করে যেন তা নিশ্চিত করার স্ট্যান্ডার্ড।\n' +
+          '• সার্ভার-সাইড রেন্ডারিং আর BFF লেয়ার, যাতে পেজ ডেটাসহ আসে — ' +
+          'পেইন্ট হওয়ার পরে আর আলাদা করে ফেচ করতে না হয়।\n' +
+          '• অপারেশন টিমের জন্য ওয়ার্কলোড ভিউ, যেটা আগে প্রতিদিন সকালে রিপোর্ট ' +
+          'চাইত।\n' +
+          '• সাপোর্ট টুলিং, যেখানে টিকিট নোটের ইতিহাস থাকে আর ভূমিকা অনুযায়ী কে কোন ' +
+          'কথাবার্তা পড়তে পারে ঠিক করা।\n' +
+          '• ড্রাইভারদের জন্য অ্যাপেই ভেতরে প্রশিক্ষণ।\n' +
+          '• ব্রিজটি যা অ্যান্ড্রয়েড WebView-কে ভিডিও প্লেব্যাকের নেটিভ কন্ট্রোলে ' +
+          'পাঠায়।\n\n' +
+          'ফলাফল প্রতিবার একটাই: কম অপেক্ষা, কম হ্যান্ডঅফ, আর সাপোর্ট যারা ফিরে ' +
+          'জিজ্ঞেস করতে হয় না।',
         bl:
-          'Jan 2026 theke Pathao-te Software Engineer II. Vue theke React ar ' +
-          'Next.js migration, SSR/BFF, frontend standards, team ar member der ' +
-          'jonno saved workload view, ar ticket notes history rakha o role ' +
-          'anujayi conversation access dewa support tool-e kaj kore. Age SE I ' +
-          'chilo driver onboarding, Android JS bridge ar WebView-e video ' +
-          'playback (app-ei driver training), GPS interpolation ar BNPL/Pathao ' +
-          'Points-e.',
+          'Oi ekhon Pathao-te Software Engineer II, ride-sharing ar driver ' +
+          'product-e kaj kore.\n\n' +
+          'Ki banay:\n' +
+          '• Frontend architecture ar component system, shathe team gulor ' +
+          'standard.\n' +
+          '• Server-side rendering ar BFF layer, jate page data niye ashe.\n' +
+          '• Operation team-er jonno workload view, ja age protidin sokal-e ' +
+          'report chaito.\n' +
+          '• Support tooling, jekhane ticket note er history thake ar role ' +
+          'onnujayi conversation dekha thik.\n' +
+          '• Driver der jonno in-app training.\n' +
+          '• JavaScript bridge, ja Android WebView-ke video playback-er native ' +
+          'control-e pathay.\n\n' +
+          'Impact protibar ekta: kom oppeksha, kom handoff, ar support je ' +
+          'ferite jiggesh korte hoy na.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       migration: {
@@ -979,19 +1020,22 @@ window.PUBLIC_CONTENT = {
           'day, month and year, with charts that make the data readable. It is ' +
           'built with Next.js, Express and MySQL, and ships with Docker and a ' +
           'CI/CD pipeline so the build that passes the checks is the one that ' +
-          'gets deployed. There is no public repository or live deployment for ' +
-          'it, so I cannot show you one — the details are here.',
+          'gets deployed. You can open the staging build here: ' +
+          'https://fintrackerio-stage.vercel.app',
         bn:
           'FinTracker এমন একটি ফিন্যান্স ট্র্যাকার যেটা দিন, মাস ও বছর ভিত্তিক আয় ও ব্যয় ' +
           'রেকর্ড করে, আর চার্ট দিয়ে ডেটা পড়ার মতো করে দেখায়। Next.js, Express ও ' +
-          'MySQL দিয়ে তৈরি, আর Docker ও CI/CD পাইপলাইনের সাথে আসে। এর পাবলিক রিপোজিটরি ' +
-          'বা লাইভ ডিপ্লয়মেন্ট নেই, তাই দেখাতে পারছি না — বিস্তারিত এখানেই আছে।',
+          'MySQL দিয়ে তৈরি, আর Docker ও CI/CD পাইপলাইনের সাথে আসে। স্টেজিং বিল্ডটি এখানে ' +
+          'খুলতে পারেন: https://fintrackerio-stage.vercel.app',
         bl:
           'FinTracker ekta finance tracker — din, mash ar bochor dhore income ' +
           'expense record kore, chart-e readable kore. Next.js, Express, MySQL, ' +
-          'ar Docker + CI/CD pipeline soho. Er public repo ba live deployment ' +
-          'nai, tai dekhte parchi na — details ekhanei ache.',
-        links: [{ label: 'Projects', target: '#projects' }],
+          'ar Docker + CI/CD pipeline soho. Staging build ekhane khulte paren: ' +
+          'https://fintrackerio-stage.vercel.app',
+        links: [
+          { label: 'Open FinTracker (staging)', target: 'https://fintrackerio-stage.vercel.app' },
+          { label: 'Projects', target: '#projects' }
+        ],
       },
       prizebond: {
         en:
@@ -1037,40 +1081,72 @@ window.PUBLIC_CONTENT = {
         ],
       },
       education: {
-        en: 'He studied Electronics & Communication Engineering at the Institute of Science & Technology (National University), graduating in 2023.',
-        bn: 'তিনি ইনস্টিটিউট অব সায়েন্স অ্যান্ড টেকনোলজি (ন্যাশনাল ইউনিভার্সিটি) থেকে ২০২৩ সালে ইলেকট্রনিক্স ও কমিউনিকেশন ইঞ্জিনিয়ারিংয়ে বি.এসসি. সম্পন্ন করেছেন।',
-        bl: 'Institute of Science & Technology (National University)-te Electronics & Communication Engineering-e B.Sc. korechen. 2023-e pass korechen.',
+        en:
+          'He studied Electronics & Communication Engineering at the Institute of ' +
+          'Science & Technology (National University). His course finished in ' +
+          '2021, but the final examinations were delayed by the pandemic and ' +
+          'held much later, so the degree was awarded in 2023.',
+        bn:
+          'তিনি ইনস্টিটিউট অব সায়েন্স অ্যান্ড টেকনোলজি (ন্যাশনাল ইউনিভার্সিটি) থেকে ' +
+          'ইলেকট্রনিক্স ও কমিউনিকেশন ইঞ্জিনিয়ারিং পড়েছেন। কোর্স শেষ হয়েছিল ২০২১ ' +
+          'সালে, কিন্তু করোনা মহামারির কারণে ফাইনাল পরীক্ষা অনেক পরে অনুষ্ঠিত হয়, ' +
+          'তাই ডিগ্রি হাতে পান ২০২৩ সালে।',
+        bl:
+          'Institute of Science & Technology (National University)-te Electronics ' +
+          '& Communication Engineering porchen. Course sheshechilo 2021-e, kintu ' +
+          'corona-r karone final exam onek porer hoye, tai degree hote pey 2023-e.',
         links: [{ label: 'Education', target: '#education' }],
       },
       skills: {
         en:
-          'Frontend: React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ' +
-          'and CSS. Backend and data: Node.js, Express, MySQL, REST APIs and a ' +
-          'BFF layer. Platform: Docker, CI/CD, Git, GitHub Actions and Vercel. ' +
-          'Also Android JS bridge work, GPS interpolation and responsive design.',
+          '• Frontend — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML and CSS\n' +
+          '• Backend — Node.js, Express, REST APIs and a BFF layer\n' +
+          '• Data — MySQL, schema design and reporting queries\n' +
+          '• Platform — Docker, CI/CD, Git, GitHub Actions and Vercel\n' +
+          '• Mobile web — Android JavaScript bridge, WebView, native video ' +
+          'playback and GPS interpolation\n' +
+          '• AI — currently learning: how models are built, prompted and ' +
+          'placed behind real products\n' +
+          '• Practices — frontend standards, code review and mentoring',
         bn:
-          'ফ্রন্টএন্ড: React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ও ' +
-          'CSS। ব্যাকএন্ড ও ডেটা: Node.js, Express, MySQL, REST API ও BFF। প্ল্যাটফর্ম: ' +
-          'Docker, CI/CD, Git, GitHub Actions ও Vercel। এছাড়া Android JS ব্রিজ, GPS ' +
-          'ইন্টারপোলেশন ও রেসপন্সিভ ডিজাইন।',
+          '• ফ্রন্টএন্ড — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ও CSS\n' +
+          '• ব্যাকএন্ড — Node.js, Express, REST API ও BFF লেয়ার\n' +
+          '• ডেটা — MySQL, স্কিমা ডিজাইন ও রিপোর্টিং কোয়েরি\n' +
+          '• প্ল্যাটফর্ম — Docker, CI/CD, Git, GitHub Actions ও Vercel\n' +
+          '• মোবাইল ওয়েব — Android জাভাস্ক্রিপ্ট ব্রিজ, WebView, নেটিভ ভিডিও ' +
+          'প্লেব্যাক ও GPS ইন্টারপোলেশন\n' +
+          '• AI — এখন শিখছি: মডেল কীভাবে বানে, প্রম্পট কীভাবে দেয়, আর তা ' +
+          'আসল প্রোডাক্টের পেছনে কীভাবে বসায়\n' +
+          '• চর্চা — ফ্রন্টএন্ড স্ট্যান্ডার্ড, কোড রিভিউ ও মেন্টরিং',
         bl:
-          'Frontend — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript. ' +
-          'Backend — Node.js, Express, MySQL, REST API, BFF. Platform — Docker, ' +
-          'CI/CD, Git, GitHub Actions, Vercel. Sathe Android JS bridge, GPS ' +
-          'interpolation ar responsive design.',
+          '• Frontend — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ar CSS\n' +
+          '• Backend — Node.js, Express, REST API ar BFF layer\n' +
+          '• Data — MySQL, schema design ar reporting query\n' +
+          '• Platform — Docker, CI/CD, Git, GitHub Actions ar Vercel\n' +
+          '• Mobile web — Android JavaScript bridge, WebView, native video ' +
+          'playback ar GPS interpolation\n' +
+          '• AI — ekhon shikchi: model kivabe banay, prompt kivabe dey, ar real ' +
+          'product-er niche kivabe boshay\n' +
+          '• Practice — frontend standard, code review ar mentoring',
         links: [{ label: 'Skills', target: '#skills' }],
       },
       contact: {
         en:
-          'Email is the fastest way: shounaksarker@gmail.com. GitHub is ' +
-          'github.com/shounaksarker and LinkedIn is linkedin.com/in/shounaksarker.',
+          'Email: shounaksarker@gmail.com\n' +
+          'GitHub: https://github.com/shounaksarker\n' +
+          'LinkedIn: https://www.linkedin.com/in/shounaksarker/\n' +
+          'Facebook: https://www.facebook.com/shounak.sarker.4',
         bn:
-          'ইমেইলই সবচেয়ে দ্রুত উপায়: shounaksarker@gmail.com। GitHub — ' +
-          'github.com/shounaksarker, LinkedIn — linkedin.com/in/shounaksarker।',
+          'ইমেইল: shounaksarker@gmail.com\n' +
+          'গিটহাব: https://github.com/shounaksarker\n' +
+          'লিংকডইন: https://www.linkedin.com/in/shounaksarker/\n' +
+          'ফেসবুক: https://www.facebook.com/shounak.sarker.4',
         bl:
-          'Email-i sobcheye fast: shounaksarker@gmail.com. GitHub — ' +
-          'github.com/shounaksarker, LinkedIn — linkedin.com/in/shounaksarker.',
-        links: [{ label: 'Contact', target: '#contact' }],
+          'Email: shounaksarker@gmail.com\n' +
+          'GitHub: https://github.com/shounaksarker\n' +
+          'LinkedIn: https://www.linkedin.com/in/shounaksarker/\n' +
+          'Facebook: https://www.facebook.com/shounak.sarker.4',
+        links: [{ label: 'Last Call', target: '#lastcall' }],
       },
       projects: {
         en:

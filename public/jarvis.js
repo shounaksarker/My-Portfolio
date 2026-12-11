@@ -500,6 +500,8 @@
     this.heard = document.getElementById('askHeard');
     this.voiceBar = document.getElementById('askVoiceBar');
     this.consent = document.getElementById('askConsent');
+    this.privacyToggle = document.getElementById('askPrivacyToggle');
+    this.privacyPanel = document.getElementById('askPrivacyPanel');
     this.closeBtn = document.getElementById('askClose');
     this.robot = document.getElementById('robot');
     this.lastFocused = null;
@@ -527,6 +529,13 @@
     document.getElementById('askPrivacyBody').textContent = JC.voiceDisclosure.body;
     document.getElementById('askPrivacyFoot').textContent =
       JC.voiceDisclosure.privacy + ' ' + JC.voiceDisclosure.fallback;
+
+    /* The disclosure is a toggle: click to open, click again to close. It
+     * starts closed so the panel does not take up the whole dialog. */
+    this.setPrivacyOpen(false);
+    this.privacyToggle.addEventListener('click', function () {
+      self.setPrivacyOpen(self.privacyToggle.getAttribute('aria-expanded') !== 'true');
+    });
 
     /* Consent checkbox unlocks the voice bar */
     this.consent.addEventListener('change', function () {
@@ -628,6 +637,31 @@
     } else if (!e.shiftKey && document.activeElement === last) {
       e.preventDefault();
       first.focus();
+    }
+  };
+
+  /** Open or close the voice disclosure, animating the panel. */
+  Jarvis.prototype.setPrivacyOpen = function (open) {
+    var toggle = this.privacyToggle;
+    var panel = this.privacyPanel;
+    if (!toggle || !panel) return;
+
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+    if (open) {
+      /* Remove hidden first so the height transition has something to
+       * animate, then let the class drive it open. */
+      panel.hidden = false;
+      /* Force a reflow so the browser registers the starting height. */
+      void panel.offsetHeight;
+      panel.classList.add('is-open');
+    } else {
+      panel.classList.remove('is-open');
+      /* Wait for the collapse to finish before hiding, so it does not
+       * disappear abruptly. */
+      global.setTimeout(function () {
+        if (toggle.getAttribute('aria-expanded') !== 'true') panel.hidden = true;
+      }, 260);
     }
   };
 

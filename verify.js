@@ -374,8 +374,7 @@ function check(name, pass, detail) {
   const SEED_CASES = [
     // English seeds
     { q: 'Who is Shounak?', lang: 'en', intent: 'who', expect: /Software Engineer II|Pathao/i },
-    { q: 'What does he do at Pathao?', lang: 'en', intent: 'pathao', expect: /React|Next\.js|migration/i },
-    { q: 'Tell me about the Vue to React migration', lang: 'en', intent: 'migration', expect: /Vue/i },
+    { q: 'What does he do at Pathao?', lang: 'en', intent: 'pathao', expect: /Software Engineer II|frontend|backend/i },
     { q: 'What is FinTracker?', lang: 'en', intent: 'fintracker', expect: /FinTracker|finance/i },
     { q: 'How does the Prizebond Checker work?', lang: 'en', intent: 'prizebond', expect: /prizebond|bond/i },
     { q: 'Where did he study?', lang: 'en', intent: 'education', expect: /Institute of Science|Electronics/i },
@@ -439,16 +438,96 @@ function check(name, pass, detail) {
   check('Jarvis honest unknown fallback', /do not have|public record|guess/i.test(unk),
     unk.slice(0, 70).replace(/\n/g, ' '));
 
-  const mig = await askQ('Tell me about the Vue to React migration');
-  check('Jarvis answers migration intent', /React/.test(mig) && /Vue/.test(mig),
-    mig.slice(0, 70).replace(/\n/g, ' '));
-
   const contact = await askQ('How do I contact him?');
   check('Jarvis answers contact intent', /shounaksarker@gmail\.com/.test(contact),
     contact.slice(0, 70).replace(/\n/g, ' '));
+  check('Jarvis contact answer lists each channel on its own line',
+    /Email:[^\n]*\n/.test(contact) &&
+    /GitHub:[^\n]*\n/.test(contact) &&
+    /LinkedIn:[^\n]*\n/.test(contact) &&
+    /Facebook:/.test(contact),
+    JSON.stringify(contact.slice(0, 120)));
+  check('Jarvis contact answer does not mention support',
+    !/support/i.test(contact),
+    JSON.stringify(contact.slice(0, 120)));
+
+  const skillsAnswer = await askQ('What skills does he have?');
+  check('Jarvis skills answer is point-wise with one group per line',
+    (skillsAnswer.match(/•/g) || []).length >= 5 &&
+    /•[^\n]*Frontend[^\n]*\n/.test(skillsAnswer) &&
+    /Backend[^\n]*\n/.test(skillsAnswer),
+    JSON.stringify(skillsAnswer.slice(0, 140)));
+
+  const pathaoAnswer = await askQ('What does he do at Pathao?');
+  check('Jarvis Pathao answer has no dates',
+    !/20\d\d/.test(pathaoAnswer),
+    JSON.stringify(pathaoAnswer.slice(0, 120)));
+  check('Jarvis Pathao answer covers frontend, backend and impact',
+    /frontend/i.test(pathaoAnswer) && /backend|BFF/i.test(pathaoAnswer) &&
+    /impact/i.test(pathaoAnswer),
+    JSON.stringify(pathaoAnswer.slice(0, 120)));
+
+  const whoAnswer = await askQ('Who is Shounak?');
+  check('Jarvis who answer is fullstack and AI-learner focused',
+    /fullstack|full stack|backend/i.test(whoAnswer) && /AI/i.test(whoAnswer),
+    JSON.stringify(whoAnswer.slice(0, 140)));
+
+  const eduAnswer = await askQ('Where did he study?');
+  check('Jarvis education answer explains the 2021 course and 2023 award',
+    /2021/.test(eduAnswer) && /2023/.test(eduAnswer) && /pandemic|exam/i.test(eduAnswer),
+    JSON.stringify(eduAnswer.slice(0, 160)));
+
+  const finAnswer = await askQ('What is FinTracker?');
+  check('Jarvis FinTracker answer links the staging build',
+    /fintrackerio-stage\.vercel\.app/.test(finAnswer),
+    JSON.stringify(finAnswer.slice(0, 160)));
+  check('Jarvis FinTracker answer drops the no-repository line',
+    !/no public repository|cannot show you/i.test(finAnswer),
+    JSON.stringify(finAnswer.slice(0, 160)));
 
   const deepLinks = await evalJS('document.querySelectorAll("#askLog .msg__links a").length');
   check('Jarvis provides deep links', deepLinks > 0, `${deepLinks} links rendered`);
+
+  /* ---------------- 4b. voice disclosure is a collapsed toggle -------- */
+  const disclosure = await evalJS(
+    `(function(){
+      var t=document.getElementById('askPrivacyToggle');
+      var p=document.getElementById('askPrivacyPanel');
+      if(!t||!p) return null;
+      return {
+        expanded:t.getAttribute('aria-expanded'),
+        panelHidden:p.hidden,
+        hasChevron:!!t.querySelector('.ask__privacy-chevron'),
+        bodyLength:(document.getElementById('askPrivacyBody')||{}).textContent.length||0,
+        micInsidePanel:!!p.querySelector('#askMic'),
+        label:t.textContent.replace(/\\s+/g,' ').trim()
+      };
+    })()`
+  );
+  check('voice disclosure starts collapsed',
+    disclosure && disclosure.expanded === 'false' && disclosure.panelHidden === true,
+    disclosure ? `expanded=${disclosure.expanded} hidden=${disclosure.panelHidden}` : 'missing');
+  check('voice disclosure is a toggle button with a chevron',
+    disclosure && disclosure.hasChevron && /Optional voice/i.test(disclosure.label),
+    disclosure ? disclosure.label : 'missing');
+  check('the microphone button lives inside the collapsed panel',
+    disclosure && disclosure.micInsidePanel === true,
+    disclosure ? `micInside=${disclosure.micInsidePanel}` : 'missing');
+
+  const opened = await evalJS(
+    `(function(){var t=document.getElementById('askPrivacyToggle');t.click();` +
+    `var p=document.getElementById('askPrivacyPanel');` +
+    `return t.getAttribute('aria-expanded')+'|'+p.hidden+'|'+` +
+    `getComputedStyle(p).getPropertyValue('max-height');})()`
+  );
+  check('clicking the disclosure opens it', /^true\|false\|/.test(opened), opened);
+
+  const closed = await evalJS(
+    `(function(){var t=document.getElementById('askPrivacyToggle');t.click();` +
+    `return t.getAttribute('aria-expanded')+'|'+` +
+    `document.getElementById('askPrivacyPanel').classList.contains('is-open');})()`
+  );
+  check('clicking it again closes it', /^false\|false$/.test(closed), closed);
 
   /* ---------------- 5. workshop ---------------- */
   const tabCount = await evalJS('document.querySelectorAll(".ws__tab").length');
@@ -789,8 +868,10 @@ function check(name, pass, detail) {
       return Array.from(fin.querySelectorAll('a')).map(function(a){return a.getAttribute('href');});
     })()`
   );
-  check('FinTracker shows no repository link',
-    Array.isArray(finLinks) && finLinks.length === 0,
+  check('FinTracker shows the staging build and no repository link',
+    Array.isArray(finLinks) && finLinks.length === 1 &&
+    /fintrackerio-stage\.vercel\.app/i.test(finLinks[0]) &&
+    !/github\.com/i.test(finLinks[0]),
     Array.isArray(finLinks) ? JSON.stringify(finLinks) : finLinks);
 
   /* ---------------- 7. accessibility basics ---------------- */

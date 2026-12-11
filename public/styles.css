@@ -1822,18 +1822,64 @@ button { font: inherit; color: inherit; }
 .ask__close:hover { color: var(--bone); border-color: rgba(233, 227, 214, .36); }
 
 .ask__privacy {
-  padding: .9rem 1.1rem;
   border-bottom: 1px solid var(--desk-line);
   background: rgba(200, 137, 47, .05);
 }
+
+.ask__privacy-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem;
+  width: 100%;
+  padding: .85rem 1.1rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+.ask__privacy-toggle:hover { background: rgba(233, 227, 214, .04); }
+.ask__privacy-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+
 .ask__privacy-title {
-  margin: 0 0 .35rem;
+  margin: 0;
   font-family: var(--mono);
   font-size: .68rem;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--amber);
 }
+
+/* Chevron rotates to point down when the panel is open. */
+.ask__privacy-chevron {
+  flex: 0 0 auto;
+  width: .5rem;
+  height: .5rem;
+  border-right: 1.5px solid var(--amber);
+  border-bottom: 1.5px solid var(--amber);
+  transform: rotate(-45deg);
+  transition: transform var(--dur) var(--ease);
+}
+.ask__privacy-toggle[aria-expanded="true"] .ask__privacy-chevron {
+  transform: rotate(45deg);
+}
+
+/* The panel animates open and closed instead of snapping. */
+.ask__privacy-panel {
+  overflow: hidden;
+  padding: 0 1.1rem;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height var(--dur) var(--ease), opacity var(--dur) var(--ease),
+              padding var(--dur) var(--ease);
+}
+.ask__privacy-panel.is-open {
+  max-height: 26rem;
+  opacity: 1;
+  padding: 0 1.1rem 1rem;
+}
+.ask__privacy-panel[hidden] { display: none; }
 .ask__privacy-body { margin: 0 0 .5rem; font-size: .8rem; line-height: 1.6; color: var(--bone-faint); }
 .ask__privacy-foot { margin: 0 0 .7rem; font-size: .74rem; color: var(--bone-ghost); }
 

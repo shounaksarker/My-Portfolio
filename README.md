@@ -113,6 +113,10 @@ A **local curated Q&A**, not a live language model. It answers from
 
 **Speech**
 
+- **The disclosure is a collapsed toggle.** One line reads "Optional voice,
+  disclosed up front"; clicking it expands the disclosure smoothly, clicking
+  again collapses it. The microphone and spoken-reply controls live inside
+  that panel, so nothing about voice is on screen until it is asked for.
 - **Speech synthesis is user-triggered only** — it starts from a click, never
   on page load.
 - **Microphone input is opt-in** behind an explicit consent checkbox.
@@ -143,7 +147,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**177 checks passed. 0 failed.**
+**187 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -153,6 +157,11 @@ local server.
 | Terminal — path traversal, unknown command, `eval` input, non-`readme.txt` `cat` | ✅ all refused |
 | Jarvis — English / Bangla / Banglish seed routing | ✅ exact matches return their answers |
 | Jarvis — every suggested button returns its correct answer | ✅ no unknown-fallback regressions |
+| Jarvis — contact answer lists each channel on its own line, no support | ✅ |
+| Jarvis — skills answer is point-wise, one group per line | ✅ |
+| Jarvis — Pathao answer carries no dates | ✅ |
+| Jarvis — FinTracker answer links the staging build | ✅ |
+| Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
 | `todo.txt` present under Workstation in `#todoFile` | ✅ |
 | Native `readme.txt` cat panel | ✅ |
@@ -161,7 +170,7 @@ local server.
 | Last Call — email, GitHub, LinkedIn visible | ✅ |
 | Footer — copyright with year, three social icons, support link | ✅ |
 | Footer — old note and colophon removed | ✅ |
-| Forbidden public claims absent; FinTracker has no repo link | ✅ |
+| Forbidden public claims absent; FinTracker links only the staging build | ✅ |
 | Private files not served | ✅ 404 |
 | Unsafe API scan (`eval` / `new Function` / string `setTimeout`) | ✅ clean |
 | Desktop horizontal overflow | ✅ `scrollW 1440` vs `clientW 1440` |
@@ -217,16 +226,20 @@ Terminal_portfolio/
 verified, including removed draft claims, dead links and unresolved source
 conflicts. The headline items:
 
-- **Education year** — the CV says 2023; the old public portfolio says
-  2018–2021. The page shows 2023 *and states the discrepancy*.
+- **Education year** — resolved. The course finished in 2021; the final
+  examinations were delayed by the pandemic, so the degree was awarded in 2023.
+  The page says so, and the old 2018–2021 listing is explained rather than
+  presented as a conflict.
 - **Job title** — the old public portfolio still lists Software Engineer-I as
   current.
 - **E-sheba deployment URL** — the recorded one returns 404 and points at a
   different domain, so no live link is shown.
-- **FinTracker** — no verified public repository or deployment; the page says
-  “Not publicly linked” rather than linking the GitHub profile.
+- **FinTracker** — no public repository; the page links the staging build at
+  `fintrackerio-stage.vercel.app` and nothing else.
 - **LinkedIn** — returns HTTP 999 to automated probes (bot wall); plausibly
   fine for a human, but unconfirmed.
+- **Facebook and support links** — supplied by the owner, both confirmed
+  reachable.
 
 ---
 
