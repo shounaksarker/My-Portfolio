@@ -463,7 +463,7 @@
       panel.appendChild(el('p', 'ws__desc', tab.description));
 
       var wrap = el('div', 'tool');
-      if (tab.id === 'grades') buildGrades(wrap);
+      if (tab.id === 'base64') buildBase64(wrap);
       else if (tab.id === 'json') buildJson(wrap);
       else if (tab.id === 'regex') buildRegex(wrap);
       panel.appendChild(wrap);
@@ -492,104 +492,121 @@
     if (tabs[0]) renderTab(tabs[0]);
   }
 
-  /* ------------------------- grade calculator -------------------------- */
+  /* ------------------------- base64 converter -------------------------- */
 
-  function buildGrades(wrap) {
-    var row = el('div', 'tool__row');
+  /*
+   * Two fields, both live:
+   *   plain text  ->  base64
+   *   base64      ->  plain text
+   *
+   * UTF-8 safe. The naive btoa()/atob() pair only handles Latin-1 and
+   * throws on Bangla text or emoji, so the bytes go through
+   * TextEncoder/TextDecoder first. The output is still standard Base64 of
+   * the UTF-8 bytes, so it decodes in any other tool.
+   */
+  function buildBase64(wrap) {
+    var pair = el('div', 'tool__pair');
 
-    var subjects = [
-      { label: 'Marks per course', def: '' },
-      { label: 'Number of courses', def: '6' },
-      { label: 'Credits per course', def: '3' }
-    ];
-    var inputs = [];
+    var plainField = el('div', 'field');
+    var plainLabel = el('label', null, 'plain text');
+    plainLabel.setAttribute('for', 'base64Plain');
+    plainField.appendChild(plainLabel);
+    var plain = document.createElement('textarea');
+    plain.id = 'base64Plain';
+    plain.placeholder = 'Type or paste anything — it is encoded as you type';
+    plain.spellcheck = false;
+    plainField.appendChild(plain);
+    pair.appendChild(plainField);
 
-    for (var i = 0; i < subjects.length; i++) {
-      var f = el('div', 'field');
-      var subLabel = el('label', null, subjects[i].label);
-      subLabel.setAttribute('for', 'gradeInput' + i);
-      f.appendChild(subLabel);
-      var input = document.createElement('input');
-      input.type = 'text';
-      input.value = subjects[i].def;
-      input.id = 'gradeInput' + i;
-      f.appendChild(input);
-      row.appendChild(f);
-      inputs.push(input);
+    var b64Field = el('div', 'field');
+    var b64Label = el('label', null, 'base64');
+    b64Label.setAttribute('for', 'base64Encoded');
+    b64Field.appendChild(b64Label);
+    var encoded = document.createElement('textarea');
+    encoded.id = 'base64Encoded';
+    encoded.placeholder = 'Paste Base64 here — it is decoded as you type';
+    encoded.spellcheck = false;
+    b64Field.appendChild(encoded);
+    pair.appendChild(b64Field);
+
+    wrap.appendChild(pair);
+
+    var status = el('p', 'tool__status', 'Type on the left to encode, or paste on the right to decode.');
+    wrap.appendChild(status);
+
+    /* --- encode / decode helpers --- */
+
+    function encodeText(text) {
+      var bytes = new TextEncoder().encode(text);
+      var binary = '';
+      for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
     }
 
-    var btn = el('button', 'tool__btn', 'Calculate');
-    btn.type = 'button';
-    row.appendChild(btn);
-
-    var out = el('pre', 'tool__out', 'Enter marks as a comma-separated list, e.g. 85, 78, 92, 64, 71, 88');
-
-    /* BD grading scale: letter, point, min %. */
-    var SCALE = [
-      { letter: 'A+', point: 5.00, min: 80 },
-      { letter: 'A',  point: 4.00, min: 75 },
-      { letter: 'B+', point: 3.50, min: 70 },
-      { letter: 'B',  point: 3.00, min: 65 },
-      { letter: 'C+', point: 2.50, min: 60 },
-      { letter: 'C',  point: 2.00, min: 55 },
-      { letter: 'D',  point: 1.00, min: 50 },
-      { letter: 'F',  point: 0.00, min: 0  }
-    ];
-
-    function gradeFor(pct) {
-      for (var s = 0; s < SCALE.length; s++) {
-        if (pct >= SCALE[s].min) return SCALE[s];
-      }
-      return SCALE[SCALE.length - 1];
+    function decodeText(b64) {
+      var binary = atob(b64);
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     }
 
-    btn.addEventListener('click', function () {
-      var raw = inputs[0].value.trim();
-      var marks = raw.length ? raw.split(/[,\s]+/).filter(function (x) { return x !== ''; }) : [];
-      var nums = [];
-      var bad = false;
-      for (var m = 0; m < marks.length; m++) {
-        var v = parseFloat(marks[m]);
-        if (isNaN(v) || v < 0 || v > 100) { bad = true; break; }
-        nums.push(v);
-      }
-      if (bad) {
-        out.className = 'tool__out tool__out--err';
-        out.textContent = 'Each mark must be a number between 0 and 100.';
+    /* Base64 is often pasted with whitespace and newlines; ignore those. */
+    function normalise(b64) {
+      return b64.replace(/\s+/g, '');
+    }
+
+    /* --- plain -> base64 --- */
+
+    function syncFromPlain() {
+      var text = plain.value;
+      if (!text) {
+        encoded.value = '';
+        status.className = 'tool__status';
+        status.textContent = 'Type on the left to encode, or paste on the right to decode.';
         return;
       }
-      if (!nums.length) {
-        out.className = 'tool__out tool__out--err';
-        out.textContent = 'No marks entered.';
+      try {
+        encoded.value = encodeText(text);
+        status.className = 'tool__status';
+        status.textContent = 'Encoded — ' + text.length + ' character' +
+          (text.length === 1 ? '' : 's') + ' → ' + encoded.value.length + ' Base64 characters.';
+      } catch (err) {
+        status.className = 'tool__status tool__status--err';
+        status.textContent = 'Could not encode this text: ' + String(err.message || err);
+      }
+    }
+
+    /* --- base64 -> plain --- */
+
+    function syncFromEncoded() {
+      var raw = normalise(encoded.value);
+      if (!raw) {
+        plain.value = '';
+        status.className = 'tool__status';
+        status.textContent = 'Type on the left to encode, or paste on the right to decode.';
         return;
       }
-
-      var credits = parseFloat(inputs[2].value) || 0;
-      var totalPoints = 0;
-      var totalCredits = 0;
-      var lines = [];
-      for (var i2 = 0; i2 < nums.length; i2++) {
-        var g = gradeFor(nums[i2]);
-        totalPoints += g.point * credits;
-        totalCredits += credits;
-        lines.push('  ' + String(nums[i2]).padStart(5) + '%   ' + g.letter +
-                   '   point ' + g.point.toFixed(2));
+      if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) {
+        status.className = 'tool__status tool__status--err';
+        status.textContent =
+          'That is not valid Base64 — expected only letters, numbers, "+", "/" and "=". ' +
+          'The plain text field was left unchanged.';
+        return;
       }
-      var gpa = totalCredits ? (totalPoints / totalCredits) : 0;
-      var avg = 0;
-      for (var a = 0; a < nums.length; a++) avg += nums[a];
-      avg = avg / nums.length;
+      try {
+        plain.value = decodeText(raw);
+        status.className = 'tool__status';
+        status.textContent = 'Decoded — ' + raw.length + ' Base64 characters → ' +
+          plain.value.length + ' character' + (plain.value.length === 1 ? '' : 's') + '.';
+      } catch (err) {
+        status.className = 'tool__status tool__status--err';
+        status.textContent =
+          'That is not valid Base64 for UTF-8 text. The plain text field was left unchanged.';
+      }
+    }
 
-      out.className = 'tool__out';
-      out.textContent =
-        'marks\n' + lines.join('\n') +
-        '\n\naverage     ' + avg.toFixed(2) + '%' +
-        '\nGPA (4.00)  ' + gpa.toFixed(2) +
-        '\ncredits     ' + totalCredits;
-    });
-
-    wrap.appendChild(row);
-    wrap.appendChild(out);
+    plain.addEventListener('input', syncFromPlain);
+    encoded.addEventListener('input', syncFromEncoded);
   }
 
   /* ------------------------- JSON formatter ---------------------------- */

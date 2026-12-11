@@ -515,13 +515,14 @@ window.PUBLIC_CONTENT = {
       'Small tools, each one built from something real. Open a tab and use it.',
     tabs: [
       {
-        id: 'grades',
-        label: 'Grade calculator',
-        title: 'Grade calculator',
-        kicker: 'The one thing every student writes themselves',
+        id: 'base64',
+        label: 'Base64 converter',
+        title: 'Base64 converter',
+        kicker: 'Encode and decode as you type',
         description:
-          'Enter the marks, get the grade. Bangladeshi university grading ' +
-          'scale, letter grade, and GPA out of 4.00.',
+          'Type in the plain text field and the Base64 appears straight away. ' +
+          'Paste Base64 into the other field and it decodes back to text. ' +
+          'Nothing is sent anywhere — it all runs in your browser.',
         controls: [],
       },
       {

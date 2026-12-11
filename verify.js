@@ -473,14 +473,66 @@ function check(name, pass, detail) {
   check('todo.txt states its browser-only state',
     /browser/i.test(todoStateNote), todoStateNote.slice(0, 60));
 
-  const gradeResult = await evalJS(
-    `(function(){document.getElementById('gradeInput0').value='85,78,92,64,71,88';` +
-    `var b=document.querySelectorAll('.tool__btn');` +
-    `for(var i=0;i<b.length;i++){if(b[i].textContent==='Calculate'){b[i].click();break;}}` +
-    `return document.querySelector('.tool__out').innerText;})()`
+  /* ---------------- base64 converter ---------------- */
+  const b64Labels = await evalJS(
+    `Array.prototype.map.call(document.querySelectorAll('.ws__tab'),function(n){` +
+    `return (n.textContent||'').trim();}).join('|')`
   );
-  check('grade calculator computes GPA', /GPA/.test(gradeResult) && /\d\.\d\d/.test(gradeResult),
-    gradeResult.replace(/\n/g, ' ').slice(0, 80));
+  check('workshop tabs are Base64, JSON and Regex',
+    /base64/i.test(b64Labels) && /json/i.test(b64Labels) && /regex/i.test(b64Labels),
+    b64Labels);
+  check('no grade calculator anywhere on the page',
+    !/grade calculator/i.test(await evalJS('document.body.innerText')),
+    'clean');
+
+  /* plain text -> base64, live */
+  const b64Encode = await evalJS(
+    `(function(){var p=document.getElementById('base64Plain');` +
+    `if(!p) return 'MISSING_PLAIN';` +
+    `p.value='Hello Shounak';` +
+    `p.dispatchEvent(new Event('input',{bubbles:true}));` +
+    `return document.getElementById('base64Encoded').value;})()`
+  );
+  check('base64 encodes plain text as you type',
+    b64Encode === 'SGVsbG8gU2hvdW5haw==', JSON.stringify(b64Encode));
+
+  /* base64 -> plain text, live */
+  const b64Decode = await evalJS(
+    `(function(){var e=document.getElementById('base64Encoded');` +
+    `if(!e) return 'MISSING_ENCODED';` +
+    `e.value='SGVsbG8gU2hvdW5haw==';` +
+    `e.dispatchEvent(new Event('input',{bubbles:true}));` +
+    `return document.getElementById('base64Plain').value;})()`
+  );
+  check('base64 decodes as you type', b64Decode === 'Hello Shounak', JSON.stringify(b64Decode));
+
+  /* UTF-8 safe: Bangla text must round-trip */
+  const b64Unicode = await evalJS(
+    `(function(){var p=document.getElementById('base64Plain');` +
+    `var e=document.getElementById('base64Encoded');` +
+    `p.value='\\u0986\\u09aa\\u09a8\\u09be';` +
+    `p.dispatchEvent(new Event('input',{bubbles:true}));` +
+    `var enc=e.value;` +
+    `e.value=enc;e.dispatchEvent(new Event('input',{bubbles:true}));` +
+    `return enc+'|'+p.value;})()`
+  );
+  const uniParts = String(b64Unicode).split('|');
+  check('base64 round-trips Bangla text (UTF-8 safe)',
+    uniParts.length === 2 && uniParts[1] === 'আপনা' && /^[A-Za-z0-9+/]+={0,2}$/.test(uniParts[0]),
+    JSON.stringify(b64Unicode));
+
+  /* invalid base64 must be reported, not silently garbled */
+  const b64Invalid = await evalJS(
+    `(function(){var e=document.getElementById('base64Encoded');` +
+    `var p=document.getElementById('base64Plain');` +
+    `p.value='KEEP ME';` +
+    `e.value='not valid base64!!';` +
+    `e.dispatchEvent(new Event('input',{bubbles:true}));` +
+    `var s=document.querySelector('.tool__status');` +
+    `return p.value+'|'+(s?((s.className.indexOf('err')!==-1)?'ERR':'OK'):'NOSTATUS');})()`
+  );
+  check('base64 reports invalid input and keeps the other field',
+    b64Invalid === 'KEEP ME|ERR', JSON.stringify(b64Invalid));
 
   await evalJS('document.querySelectorAll(".ws__tab")[1].click()');
   await sleep(200);

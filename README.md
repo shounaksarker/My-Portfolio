@@ -28,7 +28,7 @@ placeholder images, no generic card grid.
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
 | Experience | Pathao and Devfirm roles, in an editorial paper timeline |
 | Education | Paper-style sheet, with an honest note about the year discrepancy |
-| Workshop | Three working tools: **Grade calculator**, **JSON formatter**, **Regex tester** |
+| Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | Certificates, courses and presentations, listed by name — no unverified assets |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
 
@@ -143,7 +143,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**165 checks passed. 0 failed.**
+**171 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -153,7 +153,7 @@ local server.
 | Terminal — path traversal, unknown command, `eval` input, non-`readme.txt` `cat` | ✅ all refused |
 | Jarvis — English / Bangla / Banglish seed routing | ✅ exact matches return their answers |
 | Jarvis — every suggested button returns its correct answer | ✅ no unknown-fallback regressions |
-| Workshop — three tabs, grade / JSON / regex | ✅ |
+| Workshop — three tabs, Base64 / JSON / regex | ✅ |
 | `todo.txt` present under Workstation in `#todoFile` | ✅ |
 | Native `readme.txt` cat panel | ✅ |
 | Workstation placed above Experience | ✅ terminal @1169px, Experience @1840px |
