@@ -53,7 +53,20 @@
   --wrapper: 1120px;
   --gutter: 48px;
 
+  /* Depth. A flat border makes paper look like a wireframe; a soft shadow
+     plus a hairline highlight along the top edge makes it look like a sheet
+     lifted off the desk. Three levels: resting, raised on hover, and the
+     deeper one used by the hero panels. */
+  --shadow-1: 0 1px 2px rgb(24 18 32 / 5%), 0 2px 8px rgb(24 18 32 / 4%);
+  --shadow-2: 0 4px 10px rgb(24 18 32 / 7%), 0 12px 28px rgb(24 18 32 / 8%);
+  --shadow-3: 0 8px 20px rgb(24 18 32 / 10%), 0 28px 60px rgb(24 18 32 / 12%);
+  /* The light that catches the top edge of a lifted surface. */
+  --edge-light: rgb(255 255 255 / 62%);
+  --edge-light-soft: rgb(255 255 255 / 26%);
+
   --ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  /* A softer, springier curve for anything that lifts on hover. */
+  --ease-lift: cubic-bezier(0.22, 1, 0.36, 1);
 
   color-scheme: light;
 }
@@ -499,9 +512,52 @@ a:hover {
   transform: translate3d(0, 0, 0) scale(var(--reveal-scale, 0.965));
 }
 
+/* Per-section motion signatures.
+   Six bands, six different entrances. When every element on the page slides
+   up the same way, the motion stops being choreography and becomes a habit.
+   Each of these is built from the same two properties the reveal already
+   animates, so the cost is the same and the observer logic is unchanged. */
+
+/* A curtain: the element rises through a soft mask, like paper being lifted
+   into place. Used by the projects band, which reads as a technical sheet. */
+[data-reveal="curtain"] {
+  transform: translate3d(0, var(--reveal-y, 34px), 0);
+  clip-path: inset(0 0 100% 0);
+  transition:
+    opacity var(--reveal-duration, 720ms) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 720ms) var(--ease-out) var(--reveal-delay, 0ms),
+    clip-path var(--reveal-duration, 900ms) var(--ease-lift) var(--reveal-delay, 0ms);
+}
+
+/* A tilt: the element rotates a few degrees on its X axis and settles flat.
+   Used by the education band, whose notebook pages read as physical paper. */
+[data-reveal="tilt"] {
+  transform: perspective(900px) translate3d(0, var(--reveal-y, 26px), 0) rotateX(calc(var(--reveal-tilt, 5deg) * -1));
+  transform-origin: 50% 100%;
+}
+
+/* A lift: the element comes up from below with a longer, softer curve, so
+   the museum band feels like it is being raised to eye level. */
+[data-reveal="lift"] {
+  transform: translate3d(0, var(--reveal-y, 46px), 0) scale(var(--reveal-scale, 0.985));
+}
+
 [data-reveal].is-revealed {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* The curtain and tilt variants need their own revealed state, because the
+   generic rule above would flatten the rotation and reset the mask. */
+[data-reveal="curtain"].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  clip-path: inset(0 0 0 0);
+}
+
+[data-reveal="tilt"].is-revealed {
+  opacity: 1;
+  transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
 }
 
 /* The terminal boots in on its own, so it must not also be scroll-revealed —
@@ -524,10 +580,19 @@ a:hover {
   [data-reveal],
   [data-reveal="left"],
   [data-reveal="right"],
-  [data-reveal="scale"] {
+  [data-reveal="scale"],
+  [data-reveal="curtain"],
+  [data-reveal="tilt"],
+  [data-reveal="lift"] {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  /* The curtain variant masks its element, so the mask has to be opened too
+     or the content stays invisible when motion is turned off. */
+  [data-reveal="curtain"] {
+    clip-path: none;
   }
 
   [data-parallax] {

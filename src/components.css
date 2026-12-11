@@ -2,6 +2,32 @@
    Component styles
    ========================================================================== */
 
+/* ---------- Depth ----------
+   The shared surface treatment. Every raised panel on the page gets the same
+   three things: a resting shadow, a hairline of light along its top edge
+   where the light catches it, and a small lift when the pointer comes near.
+   Sections that need their own look override these in studio.css. */
+
+.surface {
+  box-shadow: var(--shadow-1), inset 0 1px 0 var(--edge-light-soft);
+}
+
+/* A card that lifts. The transform is small on purpose — the point is that
+   the card comes off the page, not that it flies at the reader. */
+.lift {
+  transition:
+    transform 0.32s var(--ease-lift),
+    box-shadow 0.32s var(--ease-lift),
+    border-color 0.32s var(--ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-2), inset 0 1px 0 var(--edge-light);
+  }
+}
+
 /* ---------- Terminal ---------- */
 
 .terminal {
@@ -10,6 +36,9 @@
   color: var(--ground-text);
   border-radius: var(--radius-card);
   border: 1px solid #24352c;
+  /* The terminal is the desk's centrepiece, so it sits above everything else
+     and catches a little light along its top edge. */
+  box-shadow: var(--shadow-3), inset 0 1px 0 #ffffff1f;
 }
 
 .terminal__inner {
@@ -446,6 +475,7 @@
   background: var(--paper-raised);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2), inset 0 1px 0 var(--edge-light);
 }
 
 .workshop__panel-title {
@@ -656,6 +686,7 @@
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   overflow: hidden;
+  box-shadow: var(--shadow-1), inset 0 1px 0 var(--edge-light);
 }
 
 .readme > summary {

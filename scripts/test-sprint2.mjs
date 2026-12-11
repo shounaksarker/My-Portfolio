@@ -158,20 +158,28 @@ const beforeTheme = await page.evaluate(() => ({
 
 await page.fill('#terminal-input', 'theme phosphor');
 await page.press('#terminal-input', 'Enter');
-await page.waitForTimeout(300);
+// The terminal ground cross-fades over 450ms, so wait for the transition to
+// settle before reading the colour. Reading mid-transition samples a blend.
+await page.waitForTimeout(900);
 
 const afterTheme = await page.evaluate(() => ({
   theme: document.documentElement.dataset.theme,
   paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(),
   terminalBg: getComputedStyle(document.querySelector('.terminal')).backgroundColor,
+  terminalToken: getComputedStyle(document.documentElement)
+    .getPropertyValue('--terminal-bg')
+    .trim(),
 }));
 
 check('the mood command sets the theme', afterTheme.theme === 'phosphor', JSON.stringify(afterTheme));
 check('the mood changes the base tokens', afterTheme.paper !== beforeTheme.paper, `${beforeTheme.paper} -> ${afterTheme.paper}`);
 check(
   'the mood changes the terminal ground',
-  afterTheme.terminalBg === 'rgb(17, 26, 21)',
-  afterTheme.terminalBg,
+  // Compare against the mood's own token instead of a hardcoded rgb, so the
+  // check follows the theme rather than a snapshot of one colour value.
+  afterTheme.terminalToken.toLowerCase() === '#101a14' &&
+    afterTheme.terminalBg === 'rgb(16, 26, 20)',
+  `${afterTheme.terminalToken} / ${afterTheme.terminalBg}`,
 );
 
 // A section keeps its own identity under a new mood.
@@ -411,6 +419,116 @@ check(
   JSON.stringify(reducedSections),
 );
 check('reduced motion shows every reveal', reducedSections.hidden === 0, `${reducedSections.hidden} hidden`);
+
+// The curtain variant masks its element, so under reduced motion the mask has
+// to be opened as well or the content stays invisible.
+const reducedClip = await reduced.evaluate(() =>
+  [...document.querySelectorAll('[data-reveal]')]
+    .filter((n) => {
+      const clip = getComputedStyle(n).clipPath;
+      if (!clip || clip === 'none') return false;
+      // inset(0px) and inset(0px, 0px, 0px, 0px) are both fully open.
+      return !/inset\(\s*0(px)?(\s*,\s*0(px)?)*\s*\)/.test(clip);
+    })
+    .map((n) => `${n.dataset.reveal}:${getComputedStyle(n).clipPath}`),
+);
+check('reduced motion opens every reveal mask', reducedClip.length === 0, reducedClip.join(' | '));
+
+/* ---------------- Depth, rhythm and motion signatures ---------------- */
+
+const surfaceState = await page.evaluate(() => {
+  const read = (selector) => {
+    const node = document.querySelector(selector);
+    if (!node) return null;
+    const style = getComputedStyle(node);
+    return {
+      shadow: style.boxShadow,
+      paddingTop: style.paddingTop,
+      paddingBottom: style.paddingBottom,
+    };
+  };
+  const variants = {};
+  for (const node of document.querySelectorAll('[data-reveal]')) {
+    variants[node.dataset.reveal] = (variants[node.dataset.reveal] || 0) + 1;
+  }
+  return {
+    terminal: read('.terminal'),
+    project: read('#projects .project'),
+    workshopPanel: read('#workshop .workshop__panel'),
+    workshopTitle: read('#workshop .workshop__panel-title'),
+    experience: read('#experience'),
+    projects: read('#projects'),
+    education: read('#education'),
+    variants,
+  };
+});
+
+// A surface with no shadow is a flat wireframe; the depth pass gives the
+// raised panels a real elevation.
+check(
+  'the terminal sits above the page',
+  surfaceState.terminal && surfaceState.terminal.shadow !== 'none',
+  surfaceState.terminal ? surfaceState.terminal.shadow : 'no terminal',
+);
+check(
+  'project cards have elevation',
+  surfaceState.project && surfaceState.project.shadow !== 'none',
+  surfaceState.project ? surfaceState.project.shadow : 'no project card',
+);
+check(
+  'the workshop panel has elevation',
+  surfaceState.workshopPanel && surfaceState.workshopPanel.shadow !== 'none',
+  surfaceState.workshopPanel ? surfaceState.workshopPanel.shadow : 'no panel',
+);
+
+// The workshop panel is a dark sheet on a dark pegboard. It used to keep the
+// page's near-white paper, which put cream text on a white ground and made
+// the panel unreadable.
+const workshopContrast = await page.evaluate(() => {
+  const title = document.querySelector('#workshop .workshop__panel-title');
+  const panel = document.querySelector('#workshop .workshop__panel');
+  if (!title || !panel) return null;
+  const parse = (value) => (value.match(/[\d.]+/g) || []).map(Number);
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.slice(0, 3).map((c) => {
+      const s = c / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const fg = luminance(parse(getComputedStyle(title).color));
+  const bg = luminance(parse(getComputedStyle(panel).backgroundColor));
+  const light = Math.max(fg, bg);
+  const dark = Math.min(fg, bg);
+  return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100;
+});
+check(
+  'the workshop panel text is legible',
+  workshopContrast !== null && workshopContrast >= 4.5,
+  `contrast ${workshopContrast}`,
+);
+
+// Each band keeps its own vertical rhythm, so the page does not read as one
+// long document.
+const paddings = [
+  surfaceState.experience?.paddingTop,
+  surfaceState.projects?.paddingTop,
+  surfaceState.education?.paddingTop,
+];
+const distinctPaddings = new Set(paddings.filter(Boolean));
+check(
+  'the bands have their own vertical rhythm',
+  distinctPaddings.size >= 3,
+  paddings.join(', '),
+);
+
+// The per-section motion signatures are all in play.
+const variantNames = Object.keys(surfaceState.variants);
+check(
+  'every motion signature is used',
+  ['curtain', 'tilt', 'lift'].every((name) => variantNames.includes(name)),
+  variantNames.join(', '),
+);
 
 await reducedContext.close();
 

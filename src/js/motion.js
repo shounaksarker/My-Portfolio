@@ -36,26 +36,55 @@ function prefersReducedMotion() {
  * Mark the elements that should reveal. The build script does not know which
  * elements are interesting on every page, so the selectors live here and are
  * matched against whatever the page contains.
+ *
+ * Each band has its own entrance. The projects band opens like a sheet being
+ * pulled up from the bottom, the education notebook tilts flat, the museum
+ * is lifted to eye level. Without this every element on the page slides up
+ * the same way, and the motion stops reading as choreography.
  */
 const REVEAL_TARGETS = [
   { selector: '.role-line', variant: 'up' },
   { selector: '.signature', variant: 'up' },
   { selector: '.hero__headline', variant: 'up' },
   { selector: '.hero__actions', variant: 'up' },
-  { selector: '.section__title', variant: 'up' },
-  { selector: '.section__eyebrow', variant: 'up' },
-  { selector: '.museum__title', variant: 'up' },
-  { selector: '.museum__intro', variant: 'up' },
-  { selector: '.exp-preview__company', variant: 'up' },
-  { selector: '.exp-preview__row', variant: 'up', stagger: true },
-  { selector: '.project', variant: 'up', stagger: true },
-  { selector: '.education', variant: 'up' },
-  { selector: '.workshop', variant: 'scale' },
-  { selector: '.exhibit', variant: 'up', stagger: true },
+
+  /* Experience — a measured, businesslike entrance. */
+  { selector: '#experience .section__title', variant: 'up' },
+  { selector: '#experience .section__eyebrow', variant: 'up' },
+  { selector: '#experience .exp-preview__company', variant: 'up' },
+  { selector: '#experience .exp-preview__row', variant: 'up', stagger: true },
+
+  /* Projects — the curtain. A project card is a sheet of paper being
+     pulled up, and the mask makes the whole band read as one gesture. */
+  { selector: '#projects .section__title', variant: 'curtain' },
+  { selector: '#projects .section__eyebrow', variant: 'curtain' },
+  { selector: '#projects .project', variant: 'curtain', stagger: true },
+
+  /* Education — the tilt. It is a paper notebook, so it settles flat. */
+  { selector: '#education .section__title', variant: 'tilt' },
+  { selector: '#education .section__eyebrow', variant: 'tilt' },
+  { selector: '#education .education', variant: 'tilt' },
+
+  /* Workshop — a technical drawer slides open. */
+  { selector: '#workshop .section__title', variant: 'up' },
+  { selector: '#workshop .section__eyebrow', variant: 'up' },
+  { selector: '#workshop .workshop', variant: 'scale' },
+
+  /* Museum — the lift. The exhibits are the reason for the page, so they
+     rise into view rather than sliding in sideways. */
+  { selector: '#museum .museum__title', variant: 'lift' },
+  { selector: '#museum .museum__intro', variant: 'lift' },
+  { selector: '#museum .exhibit', variant: 'lift', stagger: true },
+
+  /* Last call — plain and quiet, so the ending lands. */
   { selector: '.last-call__title', variant: 'up' },
   { selector: '.last-call__line', variant: 'up' },
   { selector: '.last-call__actions', variant: 'up' },
+
+  /* Shared components. */
   { selector: '.readme', variant: 'up' },
+
+  /* The /experience page. */
   { selector: '.role__heading', variant: 'up' },
   { selector: '.exp-page__intro', variant: 'up' },
   { selector: '.timeline__entry', variant: 'up', stagger: true },
