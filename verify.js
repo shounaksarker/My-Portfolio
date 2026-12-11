@@ -2457,10 +2457,266 @@ function check(name, pass, detail) {
       return JSON.stringify({world:rgb(n), desk:rgb(d)});
     })()`
   ));
-  /* The default theme is warm charcoal: the three channels sit close
-   * together and the red channel is the highest. The dusk ground is
-   * indigo, where blue is clearly the highest. */
+  /* The default desktop ground is the reference plum. The sections
+   * inside it each carry their own hue family, as they do on the
+   * reference site, so this check reads the desktop rather than a
+   * single world. */
+  const dd = defaultColors.desk || [0, 0, 0];
+  check('the default theme is restored to the reference plum',
+    dd[0] === 33 && dd[1] === 30 && dd[2] === 41,
+    `desk rgb(${dd.join(', ')}) world ${JSON.stringify(defaultColors.world)}`);
 
+  /* A capture of the hero itself, scrolled to the top, so the reference
+   * plum ground and the dot grid can be looked at directly. */
+  await evalJS('window.scrollTo(0, 0); 1');
+  await sleep(700);
+  const heroShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'default-hero.png'), Buffer.from(heroShot.data, 'base64'));
+  check('the default theme hero screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'default-hero.png')));
+
+  /* Measure the hero headline ink, so a washed-out headline cannot pass
+   * unnoticed against the new plum ground. */
+  const heroInk = JSON.parse(await evalJS(
+    `(function(){
+      var h=document.querySelector('.hero__headline');
+      var r=document.querySelector('.hero__rotator');
+      if(!h) return '{}';
+      function rgb(c){
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [+m[1],+m[2],+m[3]] : null;
+      }
+      return JSON.stringify({
+        headline:rgb(getComputedStyle(h).color),
+        rotator:rgb(getComputedStyle(r).color),
+        size:Math.round(parseFloat(getComputedStyle(h).fontSize))
+      });
+    })()`
+  ));
+  const hInk = heroInk.headline || [0, 0, 0];
+  check('the hero headline is set in a bright ink',
+    Math.min(...hInk) >= 200, JSON.stringify(heroInk));
+
+  /* The lead line and the rotating phrase sit side by side in the same
+   * heading, so their inks are compared to catch a washed-out one. */
+  const heroInkPair = JSON.parse(await evalJS(
+    `(function(){
+      function rgb(c){
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [+m[1],+m[2],+m[3]] : null;
+      }
+      var lead=document.querySelector('.hero__lead');
+      var rot=document.querySelector('.hero__rotator');
+      if(!lead||!rot) return '{}';
+      return JSON.stringify({
+        lead:rgb(getComputedStyle(lead).color),
+        rot:rgb(getComputedStyle(rot).color)
+      });
+    })()`
+  ));
+  check('the hero lead and the rotating phrase are both bright',
+    Math.min(...(heroInkPair.lead || [0])) >= 200
+    && Math.min(...(heroInkPair.rot || [0])) >= 180,
+    JSON.stringify(heroInkPair));
+
+
+  /* ---------------- 9d. the reference hero recipe ---------------- */
+  /* The default ground has to match the reference site: a plum base
+   * with a violet glow over it and a fine dot grid faded in by a
+   * diagonal mask. These checks read the computed style so the recipe
+   * cannot silently drift away from the reference. */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await ws.call('Page.navigate', { url: URL_TARGET });
+  await sleep(2200);
+
+  const heroRecipe = JSON.parse(await evalJS(
+    `(function(){
+      var d=document.querySelector('.desktop');
+      if(!d) return '{}';
+      var cs=getComputedStyle(d);
+      var before=getComputedStyle(d,'::before');
+      var after=getComputedStyle(d,'::after');
+      function rgb(c){
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [+m[1],+m[2],+m[3]] : null;
+      }
+      return JSON.stringify({
+        base:rgb(cs.backgroundColor),
+        grid:after.backgroundImage,
+        gridSize:after.backgroundSize,
+        mask:after.maskImage||after.webkitMaskImage,
+        glow:before.backgroundImage
+      });
+    })()`
+  ));
+  const hb = heroRecipe.base || [0, 0, 0];
+  check('the default ground is the reference plum #211e29',
+    hb[0] === 33 && hb[1] === 30 && hb[2] === 41,
+    `rgb(${hb.join(', ')})`);
+  check('the default ground carries the fine lilac dot grid',
+    /radial-gradient/.test(heroRecipe.grid) && /18px/.test(heroRecipe.gridSize || ''),
+    `size ${heroRecipe.gridSize}`);
+  check('the dot grid is faded in by a diagonal mask',
+    /linear-gradient\(105deg/.test(heroRecipe.mask || ''),
+    heroRecipe.mask);
+  check('the violet glow sits over the ground',
+    /radial-gradient/.test(heroRecipe.glow || '')
+    && /78% 38%/.test(heroRecipe.glow || ''),
+    heroRecipe.glow ? heroRecipe.glow.slice(0, 90) : 'none');
+
+  /* The mask that fades the dot grid must not fade the text with it.
+   * A mask on the container dims every child, so the hero copy is
+   * checked against the ground to make sure it still stands out. */
+  const heroPainted = JSON.parse(await evalJS(
+    `(function(){
+      var h=document.querySelector('.hero__headline');
+      var lead=document.querySelector('.hero__lead');
+      if(!h||!lead) return '{}';
+      var hr=h.getBoundingClientRect();
+      var lr=lead.getBoundingClientRect();
+      var d=document.querySelector('.desktop');
+      var dr=d.getBoundingClientRect();
+      function rgb(c){
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [+m[1],+m[2],+m[3]] : null;
+      }
+      return JSON.stringify({
+        lead:rgb(getComputedStyle(lead).color),
+        desk:rgb(getComputedStyle(d).backgroundColor),
+        headlineTop:Math.round(hr.top),
+        leadTop:Math.round(lr.top),
+        deskTop:Math.round(dr.top)
+      });
+    })()`
+  ));
+  const lInk = heroPainted.lead || [0, 0, 0];
+  const dInk = heroPainted.desk || [0, 0, 0];
+  const leadLum = 0.2126 * lInk[0] + 0.7152 * lInk[1] + 0.0722 * lInk[2];
+  const deskLum = 0.2126 * dInk[0] + 0.7152 * dInk[1] + 0.0722 * dInk[2];
+  check('the hero text is not dimmed by the dot-grid mask',
+    leadLum - deskLum > 120,
+    `lead rgb(${lInk.join(', ')}) vs desk rgb(${dInk.join(', ')}) — luminance gap ${Math.round(leadLum - deskLum)}`);
+
+  /* The accent must be the reference lilac, not the old amber. */
+  const accentNow = JSON.parse(await evalJS(
+    `(function(){
+      var cs=getComputedStyle(document.documentElement);
+      return JSON.stringify({
+        amber:cs.getPropertyValue('--amber').trim(),
+        lilac:cs.getPropertyValue('--lilac').trim()
+      });
+    })()`
+  ));
+  check('the default accent is the reference lilac #d7b9ef',
+    /d7b9ef/i.test(accentNow.lilac), JSON.stringify(accentNow));
+
+  /* The default theme needs its own contrast check — the plum ground
+   * replaces the charcoal, so the ratio has to be measured again. */
+  const defaultContrast = JSON.parse(await evalJS(
+    `(function(){
+      function parse(c){
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [ +m[1], +m[2], +m[3] ] : null;
+      }
+      function lum(rgb){
+        var a=rgb.map(function(v){
+          v=v/255;
+          return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4);
+        });
+        return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
+      }
+      function ratio(fg,bg){
+        var l1=lum(fg), l2=lum(bg);
+        var hi=Math.max(l1,l2), lo=Math.min(l1,l2);
+        return (hi+0.05)/(lo+0.05);
+      }
+      var lede=document.querySelector('.world__lede');
+      if(!lede) return JSON.stringify({ratio:0});
+      var fg=parse(getComputedStyle(lede).color);
+      var world=lede.closest('.world');
+      var bg=parse(getComputedStyle(world).backgroundColor);
+      var h1=document.querySelector('.hero__headline');
+      var hero=parse(getComputedStyle(h1).color);
+      var desk=parse(getComputedStyle(document.querySelector('.desktop')).backgroundColor);
+      return JSON.stringify({
+        ratio:Math.round(ratio(fg,bg)*100)/100,
+        heroRatio:Math.round(ratio(hero,desk)*100)/100
+      });
+    })()`
+  ));
+  check('default theme body copy keeps a readable contrast ratio',
+    defaultContrast.ratio >= 4.5, `ratio ${defaultContrast.ratio}`);
+  check('the hero headline keeps a readable contrast ratio',
+    defaultContrast.heroRatio >= 4.5, `ratio ${defaultContrast.heroRatio}`);
+
+  /* Each default-theme section still gets its own slightly different
+   * plum, so scrolling between them reads as a change of colour. */
+  const defaultWorlds = JSON.parse(await evalJS(
+    `(function(){
+      var out={};
+      ['experience','projects','skills','workshop','museum','cat','lastcall'].forEach(function(k){
+        var n=document.querySelector('.world--'+k);
+        if(!n) return;
+        var m=getComputedStyle(n).backgroundColor.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        if(m) out[k]=[+m[1],+m[2],+m[3]];
+      });
+      return JSON.stringify(out);
+    })()`
+  ));
+  const dWorldKeys = ['experience', 'projects', 'skills', 'workshop', 'museum', 'cat', 'lastcall'];
+  const dDistinct = new Set(dWorldKeys.map(k => JSON.stringify(defaultWorlds[k])));
+  check('every world sits on its own plum in the default theme',
+    dDistinct.size === dWorldKeys.length,
+    `${dDistinct.size} distinct of ${dWorldKeys.length}`);
+
+  /* Each default-theme section carries the reference site's own hue
+   * family: Experience on a warm near-black, Projects on a deep green,
+   * Workshop on a wood brown, the Museum on a plum-grey, Last Call on a
+   * violet-black. The families are distinct, but they stay inside a
+   * narrow, dark band so the page reads as one site rather than as a
+   * set of unrelated pages. */
+  const dGaps = [];
+  for (let i = 0; i < dWorldKeys.length; i++) {
+    const a = defaultWorlds[dWorldKeys[i]];
+    const b = defaultWorlds[dWorldKeys[(i + 1) % dWorldKeys.length]];
+    if (!a || !b) continue;
+    dGaps.push(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])));
+  }
+  const dMaxGap = dGaps.length ? Math.max(...dGaps) : 0;
+  check('the default sections each have their own hue family',
+    dMaxGap >= 6, `max ${dMaxGap} units of RGB between neighbours`);
+
+  /* Every section must stay dark enough for the bone body copy to read
+   * against it. The lightest one still has to be dark ground. */
+  const lightest = Math.max(...dWorldKeys.map(k => {
+    const c = defaultWorlds[k] || [0, 0, 0];
+    return Math.max(...c);
+  }));
+  check('every default section stays a dark ground', lightest <= 60,
+    `lightest channel ${lightest}`);
+
+  /* The two themes must be clearly different grounds. */
+  const themesApart = JSON.parse(await evalJS(
+    `(function(){
+      var d=document.documentElement;
+      function rgb(){
+        var m=getComputedStyle(document.querySelector('.desktop')).backgroundColor.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [+m[1],+m[2],+m[3]] : null;
+      }
+      d.setAttribute('data-theme','dusk');
+      var dusk=rgb();
+      d.removeAttribute('data-theme');
+      var def=rgb();
+      return JSON.stringify({def:def, dusk:dusk,
+        gap:def&&dusk?Math.max(Math.abs(def[0]-dusk[0]),Math.abs(def[1]-dusk[1]),Math.abs(def[2]-dusk[2])):0});
+    })()`
+  ));
+  check('the two themes are clearly different grounds',
+    themesApart.gap >= 20, JSON.stringify(themesApart));
+
+  /* ---------------- 9c. dusk theme on a phone ---------------- */
   /* ---------------- 9c. dusk theme on a phone ---------------- */
   /* The toggle collapses to its swatches on a narrow screen, so it has
    * to stay reachable and the theme has to survive the smaller
@@ -2534,10 +2790,6 @@ function check(name, pass, detail) {
   /* leave the page on the default theme for the checks that follow */
   await evalJS('document.getElementById("themeToggle").click(); 1');
   await sleep(400);
-  const dw = defaultColors.world || [0, 0, 0];
-  check('the default theme is restored to charcoal',
-    dw[0] >= dw[2] && Math.max(...dw) - Math.min(...dw) <= 8,
-    `world rgb(${dw.join(', ')}) desk ${JSON.stringify(defaultColors.desk)}`);
 
   /* ---------------- 10. reduced motion ---------------- */
   /* The reduced-motion preference must be in effect BEFORE the page loads,

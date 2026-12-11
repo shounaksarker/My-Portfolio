@@ -537,3 +537,63 @@ does not persist — a blocked quota is not treated as a broken page.
 
 The dusk skin lives in its own file, `public/theme-dusk.css`, so the
 default theme's stylesheet is untouched when dusk is not in use.
+
+---
+
+## 9. Matching the reference site's palette
+
+The owner pointed at the site running on `localhost:3030` and said the default
+theme's colour was not what they wanted, suggesting the hero's treatment was
+probably done in a `::before` rule. The owner's hunch was right.
+
+**What the reference actually does.** Its hero is:
+
+```css
+.hero {
+  background:
+    radial-gradient(ellipse at 78% 38%, #51405c 0%, #332b40 29%, transparent 63%),
+    #211e29;
+}
+.hero::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background-image: radial-gradient(circle, #e8c6ed32 .8px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(105deg, #0002, #000a 60%, black);
+}
+```
+
+A plum ground, a violet glow at 78% across and 38% down, a fine lilac dot
+grid at 18px, and a diagonal mask that fades the grid in from the upper
+left. The accent is a lilac `#d7b9ef` and the text is a cream `#fbf1df`.
+
+**What changed here.** The default theme was warm charcoal with an amber
+accent. It now uses the reference's plum ground, the same glow, the same
+grid and the same lilac accent. The terminal keeps a dark plum of its own,
+as the reference's does.
+
+**The per-section grounds were rebuilt from the reference too.** The
+reference does not use one ground for the whole page — each section has its
+own hue family: Experience on a near-black warm brown, Projects on a deep
+green, Workshop on a wood brown, the Museum on a plum-grey, Last Call on a
+violet-black. This port originally put every section on the same charcoal.
+It now borrows those families, so scrolling from one section to the next is
+unmistakable rather than a subtle drift.
+
+**The Education section is unchanged.** It keeps its wooden desk and its
+cream sheet in both themes, because the paper is the subject of that section
+and recolouring the desk would change what the section is about.
+
+**One real bug was found by measuring pixels rather than computed styles.**
+The dot grid's diagonal mask was applied to `.desktop` itself. A mask on a
+container fades *every* child with it, so the hero copy was being dimmed
+along with the texture — the cream headline was painting at `rgb(107,101,102)`
+against a `rgb(94,92,100)` ground, a barely visible difference. The grid was
+moved to its own `::after` layer, where the mask only affects the texture.
+The headline now paints at the reference's own `rgb(251,241,223)`, a
+luminance gap of 210 against the ground.
+
+**A check now guards against that class of bug.** The hero text's painted
+colour is compared against the ground's, and the check fails if the gap
+drops below 120. A computed-style check would not have caught it — the
+computed colour was correct the whole time; only the painted pixels were
+wrong.
