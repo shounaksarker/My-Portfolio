@@ -316,6 +316,13 @@ The education year is resolved and is no longer on this list.
   rule, and opening a record moves the rail mark to the same role — the dot
   fills with the accent colour and the line below it thickens. **No copy
   was changed**, only how it is drawn.
+- **Updated** when the owner asked for the short job timeline to stay fixed
+  while the section scrolls. The rail is now `position: sticky` inside the
+  Experience section, so it stays pinned while the records scroll past it.
+  This required changing `.window, .world` from `overflow: hidden` to
+  `overflow: clip` — `hidden` made the section a scroll container, which
+  silently stopped every sticky child inside it from sticking. **No copy
+  was changed.**
 - **Updated** when the owner confirmed the FinTracker deployment is live.
   The card now reads **Live** with a **Live app** link, and every mention of
   a "staging build" was removed from the copy, including the Jarvis answers

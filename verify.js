@@ -1385,6 +1385,63 @@ function check(name, pass, detail) {
   check('experience section screenshot captured (collapsed)',
     fs.existsSync(path.join(OUTDIR, 'experience-collapsed.png')), `${Math.round(expClip.height)}px tall`);
 
+  /* The rail must stay on screen while the records scroll past it.
+   * Each scroll is a separate step so the page can settle before it is
+   * measured. */
+  const expTop = await evalJS(
+    `Math.round(document.getElementById('experience').getBoundingClientRect().top + window.scrollY)`
+  );
+  const stickyProbe = [];
+  for (const off of [0, 200, 400, 600]) {
+    await evalJS(`window.scrollTo(0, ${expTop + off}); 1`);
+    await sleep(450);
+    const probe = await evalJS(
+      `(function(){
+        var rail = document.querySelector('.exp__sticky');
+        var intro = document.querySelector('.exp__intro');
+        var recs = document.querySelector('.exp__records');
+        var r = rail.getBoundingClientRect();
+        var i = intro.getBoundingClientRect();
+        var c = recs.getBoundingClientRect();
+        return JSON.stringify({
+          offset: ${off},
+          railTop: Math.round(r.top),
+          railBottom: Math.round(r.bottom),
+          introBottom: Math.round(i.bottom),
+          recsBottom: Math.round(c.bottom),
+          vh: window.innerHeight,
+          position: getComputedStyle(rail).position
+        });
+      })()`
+    );
+    stickyProbe.push(JSON.parse(probe));
+  }
+  await evalJS('window.scrollTo(0, 0); 1');
+  await sleep(300);
+
+  /* A shot taken part way down the section, so the pinned timeline can
+   * be seen next to the records that have scrolled past it. */
+  await evalJS(`window.scrollTo(0, ${expTop + 420}); 1`);
+  await sleep(600);
+  const stickyShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'experience-scrolled.png'), Buffer.from(stickyShot.data, 'base64'));
+  check('experience scrolled screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'experience-scrolled.png')), 'viewport shot');
+  await evalJS('window.scrollTo(0, 0); 1');
+  await sleep(300);
+  check('the job timeline is sticky',
+    stickyProbe.every((s) => s.position === 'sticky'),
+    JSON.stringify(stickyProbe.map((s) => s.position)));
+  check('the job timeline stays on screen while the section scrolls',
+    stickyProbe.every((s) => s.railTop > 0 && s.railBottom <= s.vh),
+    JSON.stringify(stickyProbe.map((s) => [s.railTop, s.railBottom])));
+  /* Once the reader has scrolled into the section, the rail must hold a
+   * fixed position rather than travelling with the records. */
+  const stickySettled = stickyProbe.filter((s) => s.offset > 0);
+  check('the job timeline holds still while the records scroll past',
+    stickySettled.length > 0 && new Set(stickySettled.map((s) => s.railTop)).size === 1,
+    JSON.stringify(stickySettled.map((s) => s.railTop)));
+
   /* A shot with a mid-list role open, so the rail mark moving is
    * visible in the picture and not only in the measurements. */
   await evalJS(

@@ -468,7 +468,10 @@ button { font: inherit; color: inherit; }
   box-shadow:
     0 1px 0 rgba(233, 227, 214, .06) inset,
     0 26px 60px rgba(0, 0, 0, .5);
-  overflow: hidden;
+  /* clip, not hidden: it still rounds the corners for the window chrome
+   * but it does not become a scroll container, which would stop the
+   * sticky job timeline from working inside the section. */
+  overflow: clip;
 }
 
 .window__bar, .world__bar {
@@ -861,6 +864,22 @@ button { font: inherit; color: inherit; }
   align-items: start;
 }
 
+/* The job timeline stays put while the records scroll past it, so the
+ * short list of roles is always on screen. The outer box stretches to
+ * the full height of the row, which gives the inner sticky box room to
+ * travel — a sticky item cannot move outside its own box. */
+.exp__intro {
+  align-self: stretch;
+  min-height: 0;
+}
+.exp__sticky {
+  position: sticky;
+  top: calc(var(--menubar-h) + 1.6rem);
+  max-height: calc(100vh - var(--menubar-h) - 3.4rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 /* The rail mirrors the records: a dot on a line for each role. The
  * item for whichever record is open is marked, and its line grows. */
 .exp__rail {
@@ -1169,6 +1188,13 @@ button { font: inherit; color: inherit; }
    * auto-sized track would widen to the rail's content width instead of
    * letting it scroll. */
   .world--experience .world__body { grid-template-columns: minmax(0, 1fr); }
+  /* On narrow screens the rail is a strip above the records, so it
+   * scrolls away with them rather than sticking. */
+  .exp__sticky {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
   /* On narrow screens the rail becomes a compact index strip so it does
    * not compete with the collapsible records below it. */
   .exp__rail {
