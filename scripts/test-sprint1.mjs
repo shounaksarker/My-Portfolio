@@ -93,9 +93,11 @@ check(
   /Caveat/.test(fontState.deskTitle || ''),
   fontState.deskTitle,
 );
+// Sprint 2 gave each section its own type voice; the Projects section speaks
+// in the terminal's mono face rather than the shared display serif.
 check(
-  'project titles use the display serif',
-  /Instrument Serif/.test(fontState.projectTitle || ''),
+  'project titles use a self-hosted face',
+  /Instrument Serif|JetBrains Mono/.test(fontState.projectTitle || ''),
   fontState.projectTitle,
 );
 check(

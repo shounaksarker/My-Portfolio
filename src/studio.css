@@ -12,6 +12,132 @@
   --amber: #f4ca88;
   --ground-prompt: #bfe1c3;
 }
+
+/* ==========================================================================
+   Section themes
+   Every section is a world with its own palette, its own display face and its
+   own motion. Scoping the shared tokens per section means a page mood can
+   rewrite the base tokens without flattening the identities below.
+   ========================================================================== */
+
+/* ---- Experience: slate and amber, the working record ---- */
+
+#experience {
+  --accent: #b4762c;
+  --accent-soft: #f6ebda;
+  --paper: #f4f2ee;
+  --paper-raised: #fbfaf7;
+  --ink: #1f2733;
+  --ink-soft: #56616f;
+  --hairline: #d3d6db;
+  --section-face: var(--font-serif);
+  background:linear-gradient(180deg,#f4f2ee,#eceef0);
+  border-bottom:1px solid #d9dce0;
+}
+#experience .section__title { font-family:var(--section-face); }
+#experience .exp-preview__company { color:#8a6528; }
+#experience .exp-preview__row { transition:background-color .25s var(--ease),padding-left .25s var(--ease); }
+#experience .exp-preview__row:hover { background:#ffffff8c; padding-left:12px; }
+#experience .exp-preview__row-title { font-family:var(--section-face); font-size:25px; letter-spacing:-.012em; }
+#experience .text-link { color:#8a6528; }
+#experience .section__eyebrow { color:#7a8492; }
+
+/* ---- Projects: terminal phosphor, code and data ---- */
+
+#projects {
+  --accent: #7fd39a;
+  --accent-soft: #dff0e4;
+  --paper: #16211b;
+  --paper-raised: #1e2b23;
+  --ink: #dceade;
+  --ink-soft: #9db3a4;
+  --hairline: #33463a;
+  --section-face: var(--font-mono);
+  background:#16211b;
+  border-block:1px solid #2b3a31;
+  color:var(--ink);
+}
+#projects .section__title { font-family:var(--section-face); font-size:clamp(26px,3.2vw,42px); letter-spacing:-.03em; font-weight:500; }
+#projects .section__eyebrow { color:#7fd39a; }
+#projects .project { border-color:#33463a; background:var(--paper-raised); box-shadow:0 4px 0 #0006,0 0 0 1px #7fd39a14 inset; transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease); }
+#projects .project:hover { transform:translateY(-5px); border-color:#7fd39a6b; box-shadow:0 12px 26px #0007,0 0 22px #7fd39a1f; }
+#projects .project__title { font-family:var(--section-face); font-size:21px; letter-spacing:-.01em; font-weight:500; }
+#projects .project__block-label { color:#7fd39a; letter-spacing:.14em; text-transform:uppercase; font:600 11px/1.5 var(--font-tech); }
+#projects .project__tag { color:#9db3a4; border-color:#3c5043; }
+#projects .project p { color:#c2d6c7; }
+#projects .text-link { color:#7fd39a; }
+#projects .section__title + p { color:#9db3a4; }
+
+/* ---- Education: warm paper, a notebook on a desk ---- */
+
+#education {
+  --accent: #9a5a1c;
+  --accent-soft: #f4e8d4;
+  --paper: #efe6d6;
+  --paper-raised: #fdf8ec;
+  --ink: #33302a;
+  --ink-soft: #6c6659;
+  --hairline: #d3c3aa;
+  --section-face: var(--font-serif);
+  background:#efe6d6;
+  border-bottom:1px solid #ddd0ba;
+}
+#education .section__eyebrow { color:#8a5a25; }
+#education .section__title { font-family:var(--section-face); font-style:italic; }
+#education .education__title { font-family:var(--section-face); font-style:italic; }
+
+/* ---- Workshop: copper pegboard, tools on a board ---- */
+
+#workshop {
+  --accent: #e88b4a;
+  --accent-soft: #f7e3d3;
+  --section-face: var(--font-tech);
+  background:#2c2018;
+  border-bottom:1px solid #46332a;
+  padding-top:36px;
+}
+#workshop .section__title { font-family:var(--font-serif); color:#f6e6d4; }
+#workshop .section__eyebrow { color:#e88b4a; }
+#workshop .workshop { background:radial-gradient(#e88b4a30 1px,transparent 1px),#3a2a1e; background-size:9px 9px; box-shadow:inset 0 0 0 1px #e88b4a26; }
+#workshop .workshop__tool { background:#4a3524; color:#f4e2cf; border-color:#6d4e35; transition:transform .18s var(--ease),background-color .18s var(--ease); }
+#workshop .workshop__tool:hover { transform:translateX(4px); background:#5a4130; }
+#workshop .workshop__tool[aria-selected=true] { background:#e88b4a; border-color:#f0a068; color:#2c1a0f; }
+#workshop .workshop__panel-title { font-family:var(--section-face); letter-spacing:-.015em; color:#f6e6d4; }
+#workshop .workshop__panel-body { color:#d6c2ae; }
+#workshop .workshop__panel .text-link { color:#f0a068; }
+
+/* ---- Museum: charcoal and gold, a gallery at night ---- */
+
+#museum {
+  --accent: #e6c994;
+  --accent-soft: #3a3140;
+  --paper: #241e28;
+  --paper-raised: #322936;
+  --ink: #f7e5c6;
+  --ink-soft: #d1c2d4;
+  --hairline: #634e61;
+  --section-face: var(--font-serif);
+  background:radial-gradient(ellipse at 15% 15%,#453645,transparent 64%),#241e28;
+  color:var(--ink);
+}
+#museum .section__title,.museum__title { font-family:var(--section-face); color:#f7e5c6; }
+#museum .exhibit { border-radius:2px; background:#322936; border-color:#634e61; transition:transform .3s var(--ease),box-shadow .3s var(--ease); }
+#museum .exhibit:hover { transform:translateY(-4px); box-shadow:0 16px 34px #0008; }
+#museum .exhibit__figure { background:#cbbca6; box-shadow:inset 0 0 0 3px #806c56; }
+#museum .exhibit__title { font-family:var(--section-face); }
+#museum .text-link { color:#e6c994; }
+#museum .museum__intro { color:#d1c2d4; }
+
+/* ---- Last call: the desk under the lamp ---- */
+
+#contact {
+  --accent: #7a4f96;
+  --accent-soft: #eae0ef;
+  --section-face: var(--font-serif);
+}
+#contact .section__title { font-family:var(--section-face); }
+#contact .last-call__title { color:var(--accent); }
+
 .site-header { position:relative; z-index:3; background:#211e29; color:#f5ecdf; border-bottom:1px solid #ffffff1c; }
 .site-header__brand, .site-header__brand:hover { display:flex; align-items:center; color:#f5ecdf; letter-spacing:-.055em; }
 .brand-key { display:grid; place-items:center; width:30px; height:30px; margin-right:10px; color:#261e31; background:#d3b9e4; border-radius:8px; font:22px/1 system-ui; box-shadow:inset 0 -2px #9d80b5; }
@@ -61,7 +187,7 @@
 .companion:hover .companion__label { transform:rotate(0); }
 .companion__label b { color:var(--amber); }
 .desk-tools { margin-top:24px; display:grid; grid-template-columns:minmax(0,2.3fr) minmax(210px,1fr); gap:clamp(30px,6vw,92px); align-items:center; }
-.terminal { margin:0; border:1px solid #706673; border-radius:12px; background:#19171f; overflow:hidden; box-shadow:0 13px 26px #130f1c55; }
+.terminal { margin:0; border:1px solid #706673; border-radius:12px; background:var(--terminal-bg); overflow:hidden; box-shadow:0 13px 26px #130f1c55; transition:background-color .45s var(--ease),border-color .45s var(--ease); }
 .terminal__bar { height:37px; display:grid; grid-template-columns:60px 1fr 60px; padding:0 13px; gap:0; background:linear-gradient(#655d69,#514b56); border:0; }
 .lights { display:flex; gap:6px; }
 .lights i { width:10px; height:10px; border-radius:50%; background:#f5847c; box-shadow:inset 0 0 0 1px #0002; }
@@ -74,17 +200,18 @@
 .terminal__body[hidden] { display:none!important; }
 .terminal__hint { font:12px/1.6 var(--font-mono); color:#c5b7ca; margin-bottom:5px; }
 .terminal__hint strong { color:#f2d5a8; }
-.terminal__prompt-label { color:#dbc0ed; font-weight:500; }
+.terminal__prompt-label { color:var(--terminal-accent); font-weight:500; }
 .terminal__prompt-label span { color:#b1a0b6; }
 .terminal__prompt-label b { color:#e3c891; }
-.terminal__input { border:0; padding:3px 0; color:white; caret-color:var(--amber); }
+.terminal__input { border:0; padding:3px 0; color:var(--terminal-text); caret-color:var(--amber); }
 .terminal__input:focus-visible { outline:1px dashed #806c8c; outline-offset:1px; }
 .terminal__input::placeholder { color:#a99bad; }
 .terminal__examples { gap:6px; margin-top:6px; }
+.terminal__examples--full { margin-top:4px; }
 .terminal__example { min-height:27px; font-size:11px; background:#302a36; color:#e6d7ed; border:1px solid #4f4655; border-radius:5px; }
 .terminal__output:empty { display:none; }
 .terminal__output:not(:empty) { padding:8px 0; margin:4px 0; max-height:205px; overflow:auto; }
-.terminal__output a { color:#edc7ff; }
+.terminal__output a { color:var(--terminal-accent); }
 
 /* Reserve the boot's height so the desk below does not jump when the
    terminal starts typing. The boot output is taken out of flow and laid over
@@ -103,11 +230,34 @@
 
 /* ---------- Boot sequence ---------- */
 
-.terminal__line { margin:0; color:#e8dfec; }
+.terminal__line { margin:0; color:var(--terminal-text); }
 .terminal__line--muted { color:#9b8fa6; }
 .terminal__line--ok { color:#a2dbac; }
 .terminal__line--warn { color:#f4ca88; }
 .terminal__line--err { color:#f5847c; }
+.terminal__line--echo { color:var(--terminal-text); }
+.terminal__line--list { padding-left:14px; border-left:1px solid #ffffff1f; margin:4px 0 2px; }
+
+/* Each list entry sits on its own line so a directory listing reads like a
+   directory listing. */
+.terminal__list { list-style:none; margin:0; padding:0 0 0 14px; border-left:1px solid #ffffff1f; }
+.terminal__list li { line-height:1.75; color:var(--terminal-text); }
+.terminal__list li + li { margin-top:1px; }
+.terminal__list a { color:var(--terminal-accent); }
+
+/* The crash. The panel flickers and shifts before the reboot. */
+.terminal[data-crashed="true"] { animation:terminal-crash .42s steps(4,end) both; }
+@keyframes terminal-crash {
+  0% { transform:translate(0,0); filter:none; }
+  20% { transform:translate(-3px,1px); filter:invert(8%) hue-rotate(18deg); }
+  45% { transform:translate(4px,-2px); filter:invert(4%); }
+  70% { transform:translate(-2px,2px); filter:none; }
+  100% { transform:translate(0,0); filter:none; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .terminal[data-crashed="true"] { animation:none; }
+}
 
 /* The caret trails the typed text so the line reads as being written. */
 .terminal__caret {
@@ -163,9 +313,9 @@
 .exp-preview__row-title { font-size:22px; letter-spacing:-.04em; }
 .exp-preview__row p { margin:6px 0; }
 .exp-preview__row .text-link,.exp-preview__more { font-size:13px; }
-#projects { background:#e9e2ed; border-block:1px solid #d5cddb; }
+#projects { background:#16211b; border-block:1px solid #2b3a31; }
 .projects { margin-top:26px; }
-.project { overflow:hidden; border-color:#c6bdc9; background:var(--paper-raised); box-shadow:0 4px 0 #30273811; }
+.project { overflow:hidden; border-color:#33463a; background:var(--paper-raised); box-shadow:0 4px 0 #0006; }
 .project-art { height:158px; margin:calc(-1 * var(--s4)) calc(-1 * var(--s4)) 20px; display:grid; place-items:center; overflow:hidden; }
 .project-art--prizebond { background:repeating-radial-gradient(ellipse at 10% 110%,transparent 0 12px,#f4dbb21c 13px,transparent 14px),#4a3546; }
 .paper-bond { width:202px; height:105px; display:grid; grid-template-columns:1fr auto; align-content:center; gap:7px; padding:12px 16px; color:#5b3b32; background:#edd1aa; border:5px double #9b755e; outline:3px solid #e2bc93; transform:rotate(-8deg); box-shadow:5px 6px #ae8a71,11px 14px 18px #0004; transition:transform .3s; }
@@ -265,6 +415,8 @@
   .hero__lead { min-width:0; }
   .hero__actions { column-gap:10px; }
   .hero__actions .btn { font-size:12px; padding-inline:10px; }
+  /* Every Sprint 2 command stays reachable as a tap target on a phone. */
+  .terminal__examples--full .terminal__example { min-height:32px; padding:0 10px; }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .ledger-chart { transition:transform .3s var(--ease); }

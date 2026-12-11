@@ -42,6 +42,7 @@ const {
   readme,
   lastCall,
   terminalExamples,
+  terminalCommands,
 } = contentModule;
 
 const CSS = ['styles.css', 'components.css', 'experience.css', 'studio.css']
@@ -130,6 +131,7 @@ function terminalMarkup() {
         <input class="terminal__input" id="terminal-input" name="command" type="text" maxlength="300" aria-label="Terminal command" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="enter command">
       </form>
       <div class="terminal__examples">${terminalExamples.map(cmd => `<button class="terminal__example" type="button" data-command="${esc(cmd)}">${esc(cmd)}</button>`).join('')}</div>
+      <div class="terminal__examples terminal__examples--full">${terminalCommands.map(cmd => `<button class="terminal__example" type="button" data-command="${esc(cmd)}">${esc(cmd)}</button>`).join('')}</div>
       <noscript><a href="/experience">Experience</a> · <a href="#projects">Projects</a> · <a href="#museum">Museum</a> · <a href="#education">Education</a></noscript>
     </div>
   </section>`;

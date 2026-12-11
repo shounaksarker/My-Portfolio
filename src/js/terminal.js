@@ -13,19 +13,70 @@ import {
   exhibits,
   headlinePhrases,
 } from '../content.js';
+import { THEMES, applyTheme, currentTheme } from './themes.js';
 
 const HELP = [
   ['help', 'list commands with one-line descriptions'],
-  ['whoami', 'name, current title and Dhaka'],
+  ['whoami [--verbose]', 'name, title, Dhaka — verbose adds the full profile'],
+  ['ls / tree', 'list what is on this site / show it as a tree'],
+  ['pwd', 'print the working directory'],
   ['work / work workload', 'show experience links / open the workload story'],
   ['projects', 'list both personal projects with links'],
-  ['open prizebond', 'go to the Prizebond project card'],
+  ['open <target>', 'go to a project, a section or a story'],
   ['skills mysql', 'show a skill example and its project link'],
   ['education / museum', 'navigate to the named section'],
   ['cat readme.txt', 'expand and focus the readme'],
   ['cv / contact', 'output usable links'],
+  ['theme [name]', 'switch the desk mood — lilac, phosphor, amber, noir'],
   ['ask <question>', 'open Jarvis with the question and answer'],
   ['clear', 'clear terminal output'],
+];
+
+/** The command names the terminal knows, for completion and suggestions. */
+const COMMAND_NAMES = [
+  'help',
+  'whoami',
+  'ls',
+  'pwd',
+  'tree',
+  'work',
+  'projects',
+  'open',
+  'skills',
+  'education',
+  'museum',
+  'cat',
+  'cv',
+  'contact',
+  'theme',
+  'ask',
+  'clear',
+];
+
+/**
+ * Words the terminal completes after a command name. These are the arguments
+ * that make sense to type by hand.
+ */
+const ARGUMENT_TARGETS = [
+  'prizebond',
+  'fintracker',
+  'projects',
+  'experience',
+  'education',
+  'museum',
+  'readme.txt',
+  'workload',
+  'support',
+  'architecture',
+  'review',
+  'mysql',
+  'react',
+  'apis',
+  'lilac',
+  'phosphor',
+  'amber',
+  'noir',
+  '--verbose',
 ];
 
 /**
@@ -80,6 +131,10 @@ function linkLine(prefix, href, label, suffix = '') {
   return p;
 }
 
+/**
+ * A bulleted list inside the terminal. Each entry is either a plain string
+ * or an object with an optional prefix, label, link and suffix.
+ */
 function listLine(items) {
   const ul = el('ul', 'terminal__list');
   for (const item of items) {
@@ -88,9 +143,13 @@ function listLine(items) {
       li.textContent = item;
     } else {
       if (item.prefix) li.append(document.createTextNode(item.prefix));
-      const a = el('a', null, item.label);
-      a.href = item.href;
-      li.append(a);
+      if (item.href) {
+        const a = el('a', null, item.label);
+        a.href = item.href;
+        li.append(a);
+      } else {
+        li.append(document.createTextNode(item.label));
+      }
       if (item.suffix) li.append(document.createTextNode(item.suffix));
     }
     ul.append(li);
@@ -127,22 +186,6 @@ function distance(a, b) {
   }
   return rows[a.length][b.length];
 }
-
-const COMMANDS = [
-  'help',
-  'whoami',
-  'work',
-  'projects',
-  'open',
-  'skills',
-  'education',
-  'museum',
-  'cat',
-  'cv',
-  'contact',
-  'ask',
-  'clear',
-];
 
 export function createTerminal({ output, input, form, examples, onAsk }) {
   const history = [];
@@ -234,7 +277,7 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
   function nearestCommand(input) {
     let best = null;
     let bestScore = Infinity;
-    for (const command of COMMANDS) {
+    for (const command of COMMAND_NAMES) {
       const score = distance(input, command);
       if (score < bestScore) {
         bestScore = score;
@@ -252,11 +295,87 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
       ]);
     },
 
-    whoami() {
+    whoami(argument) {
+      if (argument && argument.toLowerCase() === '--verbose') {
+        render([
+          line(`${profile.name} — ${profile.title}`),
+          listLine([
+            `company — ${profile.companyFull}`,
+            `location — ${profile.location}`,
+            `email — ${profile.email}`,
+            `focus — frontend architecture and code review`,
+            `stack — React, Next.js, MySQL, Express, Node.js`,
+            `since — ${education.year} (B.Sc. Electronics and Communication Engineering)`,
+          ]),
+          linkLine('Résumé: ', profile.cv, 'open the CV'),
+        ]);
+        return;
+      }
       render([
         line(`${profile.name} — ${profile.title} at ${profile.companyFull}, ${profile.location}.`),
         linkLine('Résumé: ', profile.cv, 'open the CV'),
+        line('Try: whoami --verbose'),
       ]);
+    },
+
+    pwd() {
+      render([line('/home/shounak/portfolio')]);
+    },
+
+    ls() {
+      render([
+        el('p', 'terminal__line terminal__line--muted', 'Contents of the portfolio:'),
+        listLine([
+          { prefix: 'drwxr-xr-x  experience/', label: 'the full role history', href: '/experience' },
+          { prefix: 'drwxr-xr-x  projects/', label: 'two personal projects', href: '/#projects' },
+          { prefix: 'drwxr-xr-x  education/', label: 'B.Sc. and earlier', href: '/#education' },
+          { prefix: 'drwxr-xr-x  workshop/', label: 'skills, one at a time', href: '/#workshop' },
+          { prefix: 'drwxr-xr-x  museum/', label: 'certificates and the presentation', href: '/#museum' },
+          { prefix: '-rw-r--r--  readme.txt', label: 'the short version', href: '/#readme' },
+        ]),
+      ]);
+    },
+
+    tree() {
+      render([
+        el('p', 'terminal__line terminal__line--muted', 'portfolio/'),
+        listLine([
+          '├── experience/  4 roles, 4 stories',
+          '├── projects/     prizebond, fintracker',
+          '├── education/    B.Sc., HSC, SSC',
+          '├── workshop/     react, mysql, apis, review',
+          '├── museum/       3 exhibits',
+          '└── readme.txt',
+        ]),
+      ]);
+    },
+
+    theme(argument) {
+      if (!argument) {
+        const active = currentTheme();
+        render([
+          el('p', 'terminal__line terminal__line--muted', 'Desk moods:'),
+          listLine(
+            THEMES.map((theme) => ({
+              prefix: theme.id === active ? '● ' : '  ',
+              label: `${theme.name} — ${theme.note}`,
+            })),
+          ),
+          line(`Active: ${active}. Try: theme phosphor.`),
+        ]);
+        return;
+      }
+      const id = argument.toLowerCase();
+      const theme = THEMES.find((item) => item.id === id || item.name.toLowerCase() === id);
+      if (!theme) {
+        render([
+          line(`No mood called “${argument}”.`),
+          line(`Available: ${THEMES.map((item) => item.id).join(', ')}.`),
+        ]);
+        return;
+      }
+      applyTheme(theme.id);
+      render([line(`Mood set to ${theme.name} — ${theme.note}.`)]);
     },
 
     work(argument) {
@@ -305,16 +424,50 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     },
 
     open(argument) {
-      const project = projects.find((item) => item.id === argument.toLowerCase());
-      if (!project) {
-        render([line(`No project called “${argument}”. Try: open prizebond.`)]);
+      const target = argument.toLowerCase();
+
+      // A project card.
+      const project = projects.find((item) => item.id === target);
+      if (project) {
+        render([
+          line(`${project.title} — ${project.summary}`),
+          linkLine('Jump to the card: ', `/#${project.id}`, project.title),
+        ]);
+        window.location.hash = project.id;
         return;
       }
-      render([
-        line(`${project.title} — ${project.summary}`),
-        linkLine('Jump to the card: ', `/#${project.id}`, project.title),
-      ]);
-      window.location.hash = project.id;
+
+      // A section of the site.
+      const sections = {
+        projects: '/#projects',
+        experience: '/experience',
+        education: '/#education',
+        workshop: '/#workshop',
+        museum: '/#museum',
+        contact: '/#contact',
+        readme: '/#readme',
+        'readme.txt': '/#readme',
+      };
+      if (sections[target]) {
+        render([linkLine('Opening: ', sections[target], target)]);
+        window.location.href = sections[target];
+        return;
+      }
+
+      // A case story on the experience page.
+      const stories = {
+        workload: '/experience#workload',
+        support: '/experience#support',
+        architecture: '/experience#architecture',
+        review: '/experience#review',
+      };
+      if (stories[target]) {
+        render([linkLine('Opening the story: ', stories[target], `${target} story`)]);
+        window.location.href = stories[target];
+        return;
+      }
+
+      render([line(`No project or section called “${argument}”. Try: open prizebond.`)]);
     },
 
     skills(argument) {
@@ -427,6 +580,45 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     },
   };
 
+  /**
+   * Crash the terminal on purpose.
+   *
+   * `kill -9 1` kills the init process, so the panel flickers, prints a
+   * kernel-style panic and reboots itself. It is the one easter egg that
+   * proves the terminal is a real interface and not a canned animation.
+   */
+  async function crash() {
+    const section = output.closest('.terminal');
+    if (section) section.dataset.crashed = 'true';
+    render([
+      el('p', 'terminal__line terminal__line--err', 'Killed process 1 (init)'),
+      el('p', 'terminal__line terminal__line--err', 'shounak_os: panic — core dumped'),
+    ]);
+
+    // The input stays locked while the machine is down, so a command typed
+    // during the panic is not silently deleted by the reboot below.
+    input.disabled = true;
+    await sleep(420);
+
+    output.replaceChildren();
+    if (section) section.dataset.crashed = 'false';
+
+    // Reboot through the normal boot sequence so it feels like a real restart.
+    booted = false;
+    output.dataset.booted = '';
+    output.dataset.booting = 'true';
+    input.disabled = true;
+    for (const bootLine of BOOT_LINES) {
+      if (output.dataset.booted === 'cancelled') break;
+      // eslint-disable-next-line no-await-in-loop
+      await typeLine(bootLine.text, bootLine.variant);
+    }
+    output.dataset.booting = 'false';
+    if (output.dataset.booted !== 'cancelled') output.dataset.booted = 'true';
+    input.disabled = false;
+    input.focus();
+  }
+
   function run(raw) {
     const text = String(raw || '').trim();
     if (!text) return;
@@ -435,6 +627,13 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     cursor = history.length;
     draft = '';
     render([echo(text)]);
+
+    // The crash easter egg. It is checked before the command table so the
+    // shell-looking command never reaches a handler.
+    if (/^kill\s+-9\s+1$/.test(text) || text === 'kill -9') {
+      crash();
+      return;
+    }
 
     const { command, argument } = parse(text);
     const handler = handlers[command];
@@ -452,6 +651,86 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     ]);
   }
 
+  /**
+   * Tab completion.
+   *
+   * The first Tab completes to the first match; a second Tab cycles through
+   * the remaining matches. This is the behaviour a shell has, and it is the
+   * difference between a terminal that feels real and one that does not.
+   *
+   * The cycle state is tracked separately from the input value. The value has
+   * already been rewritten to a completed word by the time the next Tab
+   * arrives, so the fragment the visitor originally typed has to be kept.
+   */
+  let completionState = { fragment: '', index: 0, active: false };
+
+  function complete() {
+    const value = input.value;
+    const parts = value.split(/\s+/);
+    const last = parts[parts.length - 1] ?? '';
+
+    // While a cycle is running, the last word is the completion itself, so
+    // the fragment to match on is the one the visitor originally typed.
+    // The cycle only stays alive while the input still holds the word we
+    // completed to; if the visitor edits the line by any other means the
+    // stale fragment must not hijack the next match.
+    const cycleLive =
+      completionState.active && last.toLowerCase() === completionState.completed.toLowerCase();
+    const fragment = cycleLive ? completionState.fragment : last.toLowerCase();
+
+    // Complete the command name only when the caret is in the first word.
+    const pool = parts.length === 1 ? COMMAND_NAMES : ARGUMENT_TARGETS;
+
+    const matches = pool.filter((item) => item.toLowerCase().startsWith(fragment));
+    if (!matches.length) {
+      completionState = { fragment: '', completed: '', index: 0, active: false };
+      return;
+    }
+
+    if (matches.length === 1) {
+      parts[parts.length - 1] = matches[0];
+      input.value = parts.join(' ');
+      input.setSelectionRange(input.value.length, input.value.length);
+      completionState = { fragment: '', completed: '', index: 0, active: false };
+      return;
+    }
+
+    // Cycle through the matches on repeated Tab presses.
+    let index;
+    if (!cycleLive || completionState.fragment !== fragment) {
+      index = 0;
+    } else {
+      index = (completionState.index + 1) % matches.length;
+    }
+    completionState = { fragment, completed: matches[index], index, active: true };
+
+    parts[parts.length - 1] = matches[index];
+    input.value = parts.join(' ');
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+
+  /**
+   * Ctrl+R — search the command history.
+   *
+   * Each press looks further back through the history for the next entry
+   * that contains what has been typed so far.
+   */
+  function searchHistory() {
+    const fragment = input.value.toLowerCase();
+    if (!fragment) return;
+
+    // Start looking from the end of the history, then walk backwards.
+    for (let index = history.length - 1; index >= 0; index -= 1) {
+      const entry = history[index];
+      if (entry.toLowerCase().includes(fragment)) {
+        input.value = entry;
+        input.setSelectionRange(input.value.length, input.value.length);
+        cursor = index + 1;
+        return;
+      }
+    }
+  }
+
   input.addEventListener('keydown', (event) => {
     // Any key while booting drops straight to the prompt.
     skipBoot();
@@ -459,6 +738,20 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
       event.preventDefault();
       handlers.clear();
       return;
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'r') {
+      event.preventDefault();
+      searchHistory();
+      return;
+    }
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      complete();
+      return;
+    }
+    // Typing anything other than Tab ends the completion cycle.
+    if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      completionState = { fragment: '', completed: '', index: 0, active: false };
     }
     if (!['ArrowUp', 'ArrowDown'].includes(event.key) || !history.length) return;
     event.preventDefault();
@@ -470,6 +763,9 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
+    // The machine is down while it boots or reboots. Commands typed in that
+    // window are refused rather than run against a half-started shell.
+    if (input.disabled) return;
     run(input.value);
     input.value = '';
   });

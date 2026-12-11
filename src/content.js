@@ -370,4 +370,19 @@ export const lastCall = {
   line: 'Want to talk about a platform problem?',
 };
 
+/** The three quick commands shown on a wide screen. */
 export const terminalExamples = ['help', 'work', 'projects'];
+
+/**
+ * The full Sprint 2 command set, offered as tap targets. A phone has no Tab
+ * key and no Ctrl+R, so every command has to be reachable by tapping.
+ */
+export const terminalCommands = [
+  'ls',
+  'pwd',
+  'tree',
+  'whoami --verbose',
+  'open museum',
+  'theme',
+  'clear',
+];

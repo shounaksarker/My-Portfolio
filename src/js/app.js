@@ -10,6 +10,7 @@ import { headlinePhrases, workshop, profile } from '../content.js';
 import { createTerminal } from './terminal.js';
 import { createJarvis } from './jarvis.js';
 import { initMotion } from './motion.js';
+import { restoreTheme } from './themes.js';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -309,6 +310,7 @@ function initDeepLinks() {
 
 initMenu();
 initHeadline();
+restoreTheme();
 initTerminal();
 initWorkshop();
 initReadme();

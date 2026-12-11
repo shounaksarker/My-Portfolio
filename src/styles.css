@@ -4,14 +4,26 @@
    ========================================================================== */
 
 :root {
-  /* Colour */
-  --paper: #f7f5ef;
-  --paper-raised: #fffefa;
-  --ink: #1c2520;
-  --ink-soft: #49574e;
-  --hairline: #ccd2c7;
+  /* Colour — the base tokens. A page mood (set from the terminal) rewrites
+     these on the root element at runtime; every section overrides the ones
+     it owns. */
+  --paper: #f7f3ec;
+  --paper-raised: #fffcf6;
+  --ink: #28232d;
+  --ink-soft: #5f5864;
+  --hairline: #d8ced7;
   --green: #205b40;
   --green-soft: #e5efe5;
+
+  /* The accent a section uses for its own highlights. */
+  --accent: #7a4f96;
+  --accent-soft: #eae0ef;
+
+  /* The terminal keeps its own palette: a terminal should look like a
+     terminal, whatever mood the rest of the desk is in. */
+  --terminal-bg: #2a2033;
+  --terminal-text: #f0e8f4;
+  --terminal-accent: #e7ccef;
 
   --ground: #17241e;
   --ground-text: #f3f1e8;
