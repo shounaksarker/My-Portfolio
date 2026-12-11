@@ -60,6 +60,11 @@ export function createGlobe({ canvas, pinButtons }) {
   let raf = 0;
   let cleanup = () => {};
 
+  // The rotation of the planet, so a test can tell whether a drag turned it.
+  // The drawing buffer is not preserved, so the picture cannot be read back
+  // to check.
+  let spin = { x: 0, y: 0 };
+
   // The pin list works even when the globe cannot be drawn, so the buttons are
   // wired before three is even asked for.
   const pins = new Map();
@@ -267,6 +272,8 @@ export function createGlobe({ canvas, pinButtons }) {
       // The rings turn to face the viewer, and the stem runs from the centre
       // of the planet out to the marker, so a pin on the far side still shows
       // where it is.
+      spin = { x: globeGroup.rotation.x, y: globeGroup.rotation.y };
+
       for (const item of markers) {
         item.ring.quaternion.copy(camera.quaternion);
         item.marker.scale.setScalar(1 + Math.sin(performance.now() / 420) * 0.08);
@@ -297,6 +304,9 @@ export function createGlobe({ canvas, pinButtons }) {
       disposed = true;
       cancelAnimationFrame(raf);
       cleanup();
+    },
+    get rotation() {
+      return { ...spin };
     },
   };
 }

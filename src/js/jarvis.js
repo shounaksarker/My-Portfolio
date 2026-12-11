@@ -76,7 +76,7 @@ export function createJarvis({ dialog, log, input, form, closeButton, listenButt
       bubble('Ask me anything about Shounak’s work. I answer from what is on this site.', 'bot', 'en');
       addStarters();
     }
-    input.focus();
+    input.focus({ preventScroll: true });
   }
 
   function close() {
@@ -172,7 +172,7 @@ export function createJarvis({ dialog, log, input, form, closeButton, listenButt
     recognition.addEventListener('result', (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript || '';
       if (transcript) input.value = transcript;
-      input.focus();
+      input.focus({ preventScroll: true });
       setStatus('Transcript added. Press Send when ready.');
     });
 

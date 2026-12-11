@@ -44,11 +44,12 @@ new build.
 | `npm run check` | verify every internal and external link resolves |
 | `npm run test` | 79 interaction acceptance checks in headless Chromium |
 | `npm run test:sprint1` | 39 Sprint 1 checks (fonts, motion, boot, Bangla) |
+| `npm run test:sprint2` | 61 Sprint 2 checks (section themes, terminal, mobile) |
+| `npm run test:sprint5` | 76 Sprint 5 checks (shell, dock, wipe, worlds, arcade, globe) |
+| `npm run test:live` | 111 live-Chrome checks (shell, worlds, arcade, globe, phone, reduced motion) |
 | `npm run images` | regenerate the AVIF/WebP exhibit thumbnails |
 | `npm run fonts` | download the self-hosted woff2 faces |
 | `npm run shoot` | screenshots at every breakpoint into `screenshots/` |
-| `node scripts/test-sprint2.mjs` | 61 Sprint 2 checks (section themes, terminal, mobile) |
-| `node scripts/test-sprint5.mjs` | 76 Sprint 5 checks (shell, dock, wipe, worlds, arcade, globe) |
 | `node scripts/measure.mjs` | transfer size, LCP, CLS, FCP |
 
 The test scripts need the server running. Start it in one terminal, then run
@@ -61,6 +62,11 @@ BASE_URL=http://localhost:3030 node scripts/test-sprint2.mjs
 
 `BASE_URL` defaults to `http://localhost:4321`, so if you serve on the default
 port you can omit it.
+
+`npm run test:live` drives the real Google Chrome binary rather than the
+bundled Chromium. It needs no extra install — the browser is already on the
+machine. It covers what the headless suites cannot: the globe's WebGL drag,
+the arcade's canvas, and the phone's touch targets.
 
 ---
 
@@ -96,6 +102,7 @@ scripts/
   get-fonts.mjs       downloads the self-hosted woff2 faces
   check-links.mjs     link verification
   test-interactions.mjs, test-sprint1.mjs, test-sprint2.mjs, test-sprint5.mjs
+  test-live-chrome.mjs  live Google Chrome checks
   measure.mjs, shoot.mjs
 assets-source/        original exhibit images (not published)
 public/               build output — this is what you deploy
@@ -172,6 +179,14 @@ URL follows it, so a reload lands back in the same world.
 
 Scrolling by hand keeps the dock honest: the world whose band you are reading
 is the one that lights up.
+
+Two things can move the page out from under the reader, and the shell handles
+both. A world above the one you are reading can change its size — the terminal
+in the desk finishes its boot and grows, a lazy font arrives and reflows a
+heading — and the browser keeps you anchored to the text you were looking at,
+so the world you chose drifts down and lands off screen. The shell watches for
+that and puts the world back. And the terminal's input is focused without
+scrolling, so the caret appearing never drags the page back to the desk.
 
 ### The arcade
 

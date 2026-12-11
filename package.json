@@ -13,6 +13,9 @@
     "check": "node scripts/check-links.mjs",
     "test": "node scripts/test-interactions.mjs",
     "test:sprint1": "node scripts/test-sprint1.mjs",
+    "test:sprint2": "node scripts/test-sprint2.mjs",
+    "test:sprint5": "node scripts/test-sprint5.mjs",
+    "test:live": "node scripts/test-live-chrome.mjs",
     "shoot": "node scripts/shoot.mjs"
   },
   "engines": {

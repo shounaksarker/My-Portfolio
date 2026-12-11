@@ -202,6 +202,18 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
   }
 
   /**
+   * Put the caret in the prompt without moving the page.
+   *
+   * A plain focus() scrolls the input into view, and the terminal lives in the
+   * first world. When the boot finished at the moment a world was opening,
+   * that scroll pulled the page straight back to the desk and the world the
+   * reader had just chosen landed off screen.
+   */
+  function focusInput() {
+    input.focus({ preventScroll: true });
+  }
+
+  /**
    * Type a single line character by character. A blinking caret trails the
    * text so it reads as something being written, not revealed.
    */
@@ -236,7 +248,7 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
       for (const bootLine of BOOT_LINES) render([line(bootLine.text, bootLine.variant)]);
       output.dataset.booted = 'true';
       input.disabled = false;
-      input.focus();
+      focusInput();
       return;
     }
 
@@ -253,7 +265,7 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     // A cancelled boot stays cancelled; the visitor already skipped it.
     if (output.dataset.booted !== 'cancelled') output.dataset.booted = 'true';
     input.disabled = false;
-    input.focus();
+    focusInput();
   }
 
   /** Skip the boot animation on any early interaction. */
@@ -266,7 +278,7 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     }
     if (input.disabled) {
       input.disabled = false;
-      input.focus();
+      focusInput();
     }
   }
 
@@ -632,7 +644,7 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     output.dataset.booting = 'false';
     if (output.dataset.booted !== 'cancelled') output.dataset.booted = 'true';
     input.disabled = false;
-    input.focus();
+    focusInput();
   }
 
   function run(raw) {
@@ -793,8 +805,8 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     const button = event.target.closest('[data-command]');
     if (!button) return;
     run(button.dataset.command);
-    input.focus();
+    focusInput();
   });
 
-  return { run, boot, focus: () => input.focus() };
+  return { run, boot, focus: () => focusInput() };
 }
