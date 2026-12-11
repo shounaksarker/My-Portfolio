@@ -255,9 +255,17 @@ Pathao URL; none is presented as a portfolio project here.
 - **Third-party project attribution.** The E-sheba deployment URL belongs to
   a different domain and is excluded rather than republished.
 - **Museum assets.** The presentation and courses are listed on the public
-  portfolio, but authentic photos/certificate scans were not bundled and no
-  verifiable public-safe asset was available. The Museum therefore lists
-  names and descriptions only — no placeholder images.
+  portfolio, but authentic photos and certificate scans were not bundled and
+  no verifiable public-safe asset was available. The Museum therefore lists
+  names and descriptions only.
+- **Illustrations are original, not scans.** The owner asked for an image on
+  each project card and on each certificate. The six bundled SVGs
+  (`public/assets/`) are **original drawings made for this portfolio** — they
+  are stylised app views and certificate frames, not photographs of the real
+  certificates or the real apps. Every one carries alt text that says
+  "An illustration of …" so nobody mistakes it for a screenshot. If genuine
+  certificate scans ever become available, they should replace these and the
+  alt text should be updated to describe the real document.
 
 ---
 
@@ -303,3 +311,10 @@ The education year is resolved and is no longer on this list.
 - **Updated** when the owner asked for the local server to run on port
   5500 instead of 3030. The default in `serve.py` and the target in
   `verify.js` were both changed.
+- **Updated** when the owner confirmed the FinTracker deployment is live.
+  The card now reads **Live** with a **Live app** link, and every mention of
+  a "staging build" was removed from the copy, including the Jarvis answers
+  in English, Bangla and Banglish. The URL itself is unchanged —
+  `fintrackerio-stage.vercel.app` — so the hostname still says "stage" even
+  though the owner says the deployment is live. Worth renaming when the
+  production domain exists.

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="pbTitle pbDesc">
+  <title id="pbTitle">Prizebond Checker — a search form and a result sheet</title>
+  <desc id="pbDesc">A stylised app window with a bond number field, a draw date selector, a search button, and a results sheet listing bond numbers with a matched row.</desc>
+
+  <rect width="320" height="240" fill="#f3efe4"/>
+  <rect x="0.5" y="0.5" width="319" height="239" fill="none" stroke="#d8d0bd"/>
+
+  <rect x="16" y="16" width="288" height="208" fill="#fbf9f3" stroke="#cfc6b1"/>
+  <rect x="16" y="16" width="288" height="20" fill="#ebe5d6"/>
+  <circle cx="28" cy="26" r="3" fill="#b8ae99"/>
+  <circle cx="38" cy="26" r="3" fill="#c6bda9"/>
+  <rect x="52" y="23" width="40" height="6" fill="#d9d1bf"/>
+
+  <!-- search fields -->
+  <rect x="28" y="48" width="130" height="26" fill="#f2eee2" stroke="#cfc6b1"/>
+  <rect x="36" y="58" width="62" height="6" fill="#9a907c"/>
+
+  <rect x="166" y="48" width="118" height="26" fill="#f2eee2" stroke="#cfc6b1"/>
+  <rect x="174" y="58" width="52" height="6" fill="#9a907c"/>
+  <path d="M270 58 l5 5 5 -5" fill="none" stroke="#9a907c" stroke-width="1.4"/>
+
+  <!-- search button -->
+  <rect x="28" y="84" width="66" height="20" fill="#3f3a32"/>
+  <rect x="40" y="92" width="42" height="5" fill="#f3efe4"/>
+
+  <!-- results sheet -->
+  <rect x="28" y="116" width="256" height="92" fill="#f7f4ea" stroke="#ddd5c2"/>
+  <rect x="38" y="126" width="58" height="6" fill="#9a907c"/>
+
+  <line x1="38" y1="142" x2="274" y2="142" stroke="#e2dbca"/>
+  <rect x="38" y="150" width="54" height="5" fill="#a9a08d"/>
+  <rect x="110" y="150" width="40" height="5" fill="#a9a08d"/>
+  <rect x="38" y="162" width="54" height="5" fill="#a9a08d"/>
+  <rect x="110" y="162" width="32" height="5" fill="#a9a08d"/>
+
+  <!-- the matched row, highlighted -->
+  <rect x="34" y="174" width="244" height="18" fill="#e6ecdf"/>
+  <rect x="42" y="180" width="54" height="5" fill="#3f3a32"/>
+  <rect x="110" y="180" width="46" height="5" fill="#3f3a32"/>
+  <circle cx="258" cy="183" r="5" fill="#6b7f6b"/>
+  <path d="M255.5 183 l1.8 1.8 3.4 -3.6" fill="none" stroke="#f3efe4" stroke-width="1.3"/>
+</svg>

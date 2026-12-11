@@ -29,7 +29,7 @@ placeholder images, no generic card grid.
 | Experience | Pathao and Devfirm roles as collapsible records — click a role title to open it |
 | Education | Paper-style sheet, with an honest note about the year discrepancy |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
-| Museum | Certificates, courses and presentations, listed by name — no unverified assets |
+| Museum | Certificates, courses and presentations — each certificate carries its own illustration |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
@@ -50,7 +50,7 @@ placeholder rather than inventing copy when a value is missing.
 | `identity` | Name, role, tagline, headline rotator, summary, `whoami` |
 | `contact` | Email, GitHub, LinkedIn, location, availability |
 | `experience` | Roles, employers, dates, bullets |
-| `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values |
+| `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and an illustration each |
 | `skills` | Skill groups |
 | `education` | Degree, institution, `displayYear`, `sourceNote` |
 | `exhibits` | Museum records — certificates, courses, presentations |
@@ -147,7 +147,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**208 checks passed. 0 failed.**
+**220 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -160,7 +160,7 @@ local server.
 | Jarvis — contact answer lists each channel on its own line, no support | ✅ |
 | Jarvis — skills answer is point-wise, one group per line | ✅ |
 | Jarvis — Pathao answer carries no dates | ✅ |
-| Jarvis — FinTracker answer links the staging build | ✅ |
+| Jarvis — FinTracker answer links the live app, no staging wording | ✅ |
 | Last Call — email shown as the bare address, click still opens the mail client | ✅ |
 | Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
 | Pathao role dated from Dec 2023 in the hero facts | ✅ |
@@ -171,6 +171,11 @@ local server.
 | Experience — collapsing the roles shortens the section | ✅ 1240px collapsed vs 3198px expanded |
 | Experience — mobile section does not widen past the viewport | ✅ scrollW 388 vs 390 |
 | Experience — mobile role rail scrolls inside itself | ✅ rail 353px client / 1679px scroll |
+| Section headers are larger than the body text | ✅ 15.2px |
+| Every project card carries an illustration, on the right | ✅ 3 of 3 |
+| Every project illustration loads and has alt text | ✅ |
+| Every certificate carries its own image, and it loads | ✅ 3 of 3 |
+| FinTracker card reads as Live, with a "Live app" link | ✅ no staging wording |
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
 | `todo.txt` present under Workstation in `#todoFile` | ✅ |
@@ -180,7 +185,7 @@ local server.
 | Last Call — email, GitHub, LinkedIn visible | ✅ |
 | Footer — copyright with year, three social icons, support link | ✅ |
 | Footer — old note and colophon removed | ✅ |
-| Forbidden public claims absent; FinTracker links only the staging build | ✅ |
+| Forbidden public claims absent; FinTracker links only the live app | ✅ |
 | Private files not served | ✅ 404 |
 | Unsafe API scan (`eval` / `new Function` / string `setTimeout`) | ✅ clean |
 | Desktop horizontal overflow | ✅ `scrollW 1440` vs `clientW 1440` |
@@ -197,16 +202,18 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 16,825 | 4,265 | 25% |
-| `styles.css` | 37,178 | 7,299 | 19% |
-| `public-content.js` | 66,815 | 18,414 | 27% |
-| `app.js` | 38,270 | 9,930 | 25% |
-| `terminal.js` | 12,977 | 3,457 | 26% |
-| `jarvis.js` | 28,465 | 8,442 | 29% |
-| **Total** | **200,530 (195.8 KB)** | **51,807 (50.6 KB)** | **25%** |
+| `index.html` | 26,854 | 6,179 | 23% |
+| `styles.css` | 66,635 | 13,783 | 20% |
+| `public-content.js` | 72,547 | 20,061 | 27% |
+| `app.js` | 50,403 | 12,757 | 25% |
+| `terminal.js` | 15,059 | 3,904 | 25% |
+| `jarvis.js` | 29,854 | 8,828 | 29% |
+| `assets/*.svg` (6 files) | 11,536 | 4,040 | 35% |
+| **Total** | **272,888 (266.5 KB)** | **69,552 (67.9 KB)** | **25%** |
 
-No external fonts, no icon fonts, no images beyond the inline SVG robot — which
-is why the whole site is 50.6 KB over the wire.
+No external fonts, no icon fonts, no raster images. The six illustrations are
+hand-written SVG — the project plates and the certificate frames — which cost
+4 KB gzipped in total, so the whole site is 67.9 KB over the wire.
 
 ---
 
@@ -225,7 +232,14 @@ Terminal_portfolio/
     ├── public-content.js
     ├── app.js
     ├── terminal.js
-    └── jarvis.js
+    ├── jarvis.js
+    └── assets/                ← original SVG illustrations
+        ├── project-fintracker.svg
+        ├── project-prizebond.svg
+        ├── project-eseba.svg
+        ├── cert-javascript.svg
+        ├── cert-react.svg
+        └── cert-frontend.svg
 ```
 
 ---
@@ -244,8 +258,9 @@ conflicts. The headline items:
   current.
 - **E-sheba deployment URL** — the recorded one returns 404 and points at a
   different domain, so no live link is shown.
-- **FinTracker** — no public repository; the page links the staging build at
-  `fintrackerio-stage.vercel.app` and nothing else.
+- **FinTracker** — no public repository; the page links the live app at
+  `fintrackerio-stage.vercel.app` and nothing else. The owner confirmed the
+  deployment is live, so the card reads **Live** rather than staging.
 - **LinkedIn** — returns HTTP 999 to automated probes (bot wall); plausibly
   fine for a human, but unconfirmed.
 - **Facebook and support links** — supplied by the owner, both confirmed

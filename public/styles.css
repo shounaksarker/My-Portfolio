@@ -493,7 +493,7 @@ button { font: inherit; color: inherit; }
   flex: 1 1 auto;
   text-align: center;
   font-family: var(--mono);
-  font-size: .78rem;
+  font-size: .95rem;
   font-weight: 600;
   letter-spacing: .01em;
   color: var(--bone);
@@ -1104,6 +1104,10 @@ button { font: inherit; color: inherit; }
 
 .proj {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(150px, 24%, 260px);
+  gap: clamp(1.1rem, 2.6vw, 2.2rem);
+  align-items: start;
   padding: clamp(1.2rem, 2.6vw, 1.9rem) clamp(1.2rem, 2.6vw, 2rem);
   border: 1px solid var(--desk-line);
   border-left: 3px solid var(--amber-deep);
@@ -1112,6 +1116,24 @@ button { font: inherit; color: inherit; }
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .proj:hover { border-left-color: var(--amber); transform: translateX(2px); }
+
+.proj__main { min-width: 0; }
+
+/* The illustration sits on the right, framed like a plate in a casebook. */
+.proj__figure {
+  margin: 0;
+  border: 1px solid var(--desk-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--desk-lift);
+}
+.proj__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
 
 .proj__kind {
   display: flex;
@@ -1253,6 +1275,10 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 900px) {
   .skill { grid-template-columns: 1fr; gap: .7rem; }
+  /* On narrow screens the project illustration moves under the text
+   * rather than squeezing it into a column. */
+  .proj { grid-template-columns: minmax(0, 1fr); }
+  .proj__figure { max-width: 320px; }
 }
 
 /* ======================================================================
@@ -1528,19 +1554,50 @@ button { font: inherit; color: inherit; }
 
 .cert {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: clamp(1rem, 2.4vw, 2.4rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) clamp(130px, 19%, 210px);
+  gap: clamp(1rem, 2.2vw, 2rem);
   padding: 1rem 0;
   border-top: 1px dashed var(--desk-line);
-  align-items: baseline;
+  align-items: center;
 }
 .cert:first-of-type { border-top: 0; }
 .cert__title { margin: 0 0 .25rem; font-size: 1.02rem; color: var(--bone); font-weight: 600; }
 .cert__issuer { margin: 0; font-family: var(--mono); font-size: .72rem; color: var(--bone-faint); }
 .cert__note { margin: 0 0 .4rem; font-size: .88rem; line-height: 1.55; color: var(--bone-ghost); }
 
+/* The certificate image sits on the right of each row. */
+.cert__figure {
+  margin: 0;
+  border: 1px solid var(--desk-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--desk-lift);
+}
+.cert__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
 @media (max-width: 760px) {
-  .cert { grid-template-columns: 1fr; gap: .4rem; }
+  .cert { grid-template-columns: 1fr; gap: .6rem; }
+  .cert__figure { max-width: 220px; }
+}
+
+/* A recognition entry has no image, so it keeps the two-column text
+ * layout without the third track. */
+.recog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: clamp(1rem, 2.4vw, 2.4rem);
+  padding: 1rem 0;
+  border-top: 1px dashed var(--desk-line);
+  align-items: baseline;
+}
+@media (max-width: 760px) {
+  .recog { grid-template-columns: 1fr; gap: .4rem; }
 }
 
 /* ======================================================================

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="ftTitle ftDesc">
+  <title id="ftTitle">FinTracker — a finance tracker with charts</title>
+  <desc id="ftDesc">A stylised app window showing a summary row and two charts: a bar chart of monthly totals and a line chart of a balance over time.</desc>
+
+  <rect width="320" height="240" fill="#f3efe4"/>
+  <rect x="0.5" y="0.5" width="319" height="239" fill="none" stroke="#d8d0bd"/>
+
+  <!-- window chrome -->
+  <rect x="16" y="16" width="288" height="208" fill="#fbf9f3" stroke="#cfc6b1"/>
+  <rect x="16" y="16" width="288" height="20" fill="#ebe5d6"/>
+  <circle cx="28" cy="26" r="3" fill="#b8ae99"/>
+  <circle cx="38" cy="26" r="3" fill="#c6bda9"/>
+  <rect x="52" y="23" width="46" height="6" fill="#d9d1bf"/>
+
+  <!-- summary row -->
+  <rect x="28" y="48" width="80" height="30" fill="#f2eee2" stroke="#ddd5c2"/>
+  <rect x="36" y="56" width="34" height="5" fill="#9a907c"/>
+  <rect x="36" y="66" width="52" height="7" fill="#3f3a32"/>
+
+  <rect x="116" y="48" width="80" height="30" fill="#f2eee2" stroke="#ddd5c2"/>
+  <rect x="124" y="56" width="28" height="5" fill="#9a907c"/>
+  <rect x="124" y="66" width="44" height="7" fill="#3f3a32"/>
+
+  <rect x="204" y="48" width="80" height="30" fill="#f2eee2" stroke="#ddd5c2"/>
+  <rect x="212" y="56" width="22" height="5" fill="#9a907c"/>
+  <rect x="212" y="66" width="38" height="7" fill="#6b7f6b"/>
+
+  <!-- bar chart -->
+  <rect x="28" y="92" width="126" height="112" fill="#f7f4ea" stroke="#ddd5c2"/>
+  <rect x="38" y="102" width="46" height="6" fill="#9a907c"/>
+  <line x1="38" y1="192" x2="144" y2="192" stroke="#cfc6b1"/>
+  <rect x="44" y="150" width="14" height="42" fill="#6b7f6b"/>
+  <rect x="66" y="130" width="14" height="62" fill="#6b7f6b"/>
+  <rect x="88" y="160" width="14" height="32" fill="#8a9c8a"/>
+  <rect x="110" y="118" width="14" height="74" fill="#3f3a32"/>
+  <rect x="132" y="144" width="14" height="48" fill="#8a9c8a"/>
+
+  <!-- line chart -->
+  <rect x="166" y="92" width="126" height="112" fill="#f7f4ea" stroke="#ddd5c2"/>
+  <rect x="176" y="102" width="38" height="6" fill="#9a907c"/>
+  <line x1="176" y1="192" x2="282" y2="192" stroke="#cfc6b1"/>
+  <polyline points="180,178 200,160 220,166 240,132 260,120 278,104"
+            fill="none" stroke="#3f3a32" stroke-width="2"/>
+  <circle cx="180" cy="178" r="3" fill="#fbf9f3" stroke="#3f3a32" stroke-width="1.6"/>
+  <circle cx="220" cy="166" r="3" fill="#fbf9f3" stroke="#3f3a32" stroke-width="1.6"/>
+  <circle cx="260" cy="120" r="3" fill="#fbf9f3" stroke="#3f3a32" stroke-width="1.6"/>
+  <circle cx="278" cy="104" r="3" fill="#6b7f6b"/>
+</svg>

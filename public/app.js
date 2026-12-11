@@ -408,21 +408,24 @@
       var p = C.projects[i];
       var card = el('article', 'proj');
 
+      /* The text sits on the left and the illustration on the right. */
+      var main = el('div', 'proj__main');
+
       var kind = el('p', 'proj__kind');
       kind.appendChild(document.createTextNode(p.kind));
       var live = (p.status || '').toLowerCase().indexOf('live') === 0;
       kind.appendChild(el('span', 'proj__status' + (live ? ' is-live' : ''), p.status));
-      card.appendChild(kind);
+      main.appendChild(kind);
 
-      card.appendChild(el('h3', 'proj__title', p.title));
-      card.appendChild(el('p', 'proj__desc', p.description));
-      card.appendChild(el('p', 'proj__detail', p.detail));
+      main.appendChild(el('h3', 'proj__title', p.title));
+      main.appendChild(el('p', 'proj__desc', p.description));
+      main.appendChild(el('p', 'proj__detail', p.detail));
 
       var stack = el('ul', 'proj__stack');
       for (var s = 0; s < p.stack.length; s++) {
         stack.appendChild(el('li', null, p.stack[s]));
       }
-      card.appendChild(stack);
+      main.appendChild(stack);
 
       var links = el('div', 'proj__links');
       for (var l = 0; l < p.links.length; l++) {
@@ -432,9 +435,23 @@
         a.rel = 'noopener noreferrer';
         links.appendChild(a);
       }
-      card.appendChild(links);
+      main.appendChild(links);
 
-      if (p.note) card.appendChild(el('p', 'proj__note', p.note));
+      if (p.note) main.appendChild(el('p', 'proj__note', p.note));
+      card.appendChild(main);
+
+      if (p.image) {
+        var fig = el('figure', 'proj__figure');
+        var img = document.createElement('img');
+        img.className = 'proj__img';
+        img.src = p.image;
+        img.alt = p.imageAlt || '';
+        img.loading = 'lazy';
+        img.width = 320;
+        img.height = 240;
+        fig.appendChild(img);
+        card.appendChild(fig);
+      }
 
       list.appendChild(card);
     }
@@ -821,6 +838,19 @@
       var right = el('div');
       right.appendChild(el('p', 'cert__note', c.note));
       row.appendChild(right);
+      /* Each certificate carries its own image. */
+      if (c.image) {
+        var cfig = el('figure', 'cert__figure');
+        var cimg = document.createElement('img');
+        cimg.className = 'cert__img';
+        cimg.src = c.image;
+        cimg.alt = c.imageAlt || '';
+        cimg.loading = 'lazy';
+        cimg.width = 200;
+        cimg.height = 150;
+        cfig.appendChild(cimg);
+        row.appendChild(cfig);
+      }
       certBlock.appendChild(row);
     }
     body.appendChild(certBlock);
@@ -829,7 +859,7 @@
     recBlock.appendChild(el('p', 'museum__label', 'recognition'));
     for (var r = 0; r < C.museum.recognition.length; r++) {
       var rec = C.museum.recognition[r];
-      var rrow = el('div', 'cert');
+      var rrow = el('div', 'recog');
       var rl = el('div');
       rl.appendChild(el('p', 'cert__title', rec.title));
       rl.appendChild(el('p', 'cert__issuer', rec.organization || rec.detail));

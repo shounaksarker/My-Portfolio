@@ -45,6 +45,13 @@ ALLOWED_FILES = {
     "/terminal.js",
     "/jarvis.js",
     "/favicon.ico",
+    # Original illustrations for the project cards and certificates.
+    "/assets/project-fintracker.svg",
+    "/assets/project-prizebond.svg",
+    "/assets/project-eseba.svg",
+    "/assets/cert-javascript.svg",
+    "/assets/cert-react.svg",
+    "/assets/cert-frontend.svg",
 }
 
 CONTENT_TYPES = {

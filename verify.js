@@ -478,11 +478,14 @@ function check(name, pass, detail) {
     JSON.stringify(eduAnswer.slice(0, 160)));
 
   const finAnswer = await askQ('What is FinTracker?');
-  check('Jarvis FinTracker answer links the staging build',
+  check('Jarvis FinTracker answer links the live app',
     /fintrackerio-stage\.vercel\.app/.test(finAnswer),
     JSON.stringify(finAnswer.slice(0, 160)));
   check('Jarvis FinTracker answer drops the no-repository line',
     !/no public repository|cannot show you/i.test(finAnswer),
+    JSON.stringify(finAnswer.slice(0, 160)));
+  check('Jarvis FinTracker answer no longer calls the build a staging build',
+    !/staging build|staging deployment/i.test(finAnswer),
     JSON.stringify(finAnswer.slice(0, 160)));
 
   const deepLinks = await evalJS('document.querySelectorAll("#askLog .msg__links a").length');
@@ -645,7 +648,10 @@ function check(name, pass, detail) {
     reRes.replace(/\n/g, ' ').slice(0, 70));
 
   /* ---------------- 6. museum + cat panel ---------------- */
-  const certCount = await evalJS('document.querySelectorAll(".museum .cert").length');
+  const certCount = await evalJS(
+    'document.querySelectorAll(".museum .cert").length + ' +
+    'document.querySelectorAll(".museum .recog").length'
+  );
   check('museum shows certificates + recognition', certCount >= 4, `${certCount} entries`);
 
   /* The cat readme.txt panel must be visible on the page, not only
@@ -868,11 +874,39 @@ function check(name, pass, detail) {
       return Array.from(fin.querySelectorAll('a')).map(function(a){return a.getAttribute('href');});
     })()`
   );
-  check('FinTracker shows the staging build and no repository link',
+  check('FinTracker shows the live app and no repository link',
     Array.isArray(finLinks) && finLinks.length === 1 &&
     /fintrackerio-stage\.vercel\.app/i.test(finLinks[0]) &&
     !/github\.com/i.test(finLinks[0]),
     Array.isArray(finLinks) ? JSON.stringify(finLinks) : finLinks);
+
+  /* The FinTracker card must read as live, with a "Live app" link and no
+   * staging wording anywhere in the card. */
+  const finCard = await evalJS(
+    `(function(){
+      var cards = Array.from(document.querySelectorAll('.proj'));
+      var fin = cards.filter(function(c){return /FinTracker/i.test(c.textContent);})[0];
+      if(!fin) return null;
+      var status = fin.querySelector('.proj__status');
+      var link = fin.querySelector('.proj__link');
+      return {
+        status: status ? status.textContent.trim() : '',
+        isLive: status ? status.classList.contains('is-live') : false,
+        linkText: link ? link.textContent.trim() : '',
+        text: fin.textContent
+      };
+    })()`
+  );
+  check('the FinTracker card is marked Live',
+    !!finCard && finCard.status === 'Live' && finCard.isLive === true,
+    finCard ? JSON.stringify({ status: finCard.status, isLive: finCard.isLive }) : 'no card');
+  check('the FinTracker link reads as a live app',
+    !!finCard && /live app/i.test(finCard.linkText) &&
+    !/staging/i.test(finCard.linkText),
+    finCard ? JSON.stringify(finCard.linkText) : 'no card');
+  check('no staging wording is left on the FinTracker card',
+    !!finCard && !/staging/i.test(finCard.text),
+    finCard ? (finCard.text.match(/staging/gi) || []).join(',') : 'no card');
 
   /* ---------------- 4c. experience roles are collapsible ---------------- */
   const roles = await evalJS(
@@ -1022,6 +1056,95 @@ function check(name, pass, detail) {
     })()`
   );
   check('all images have alt text', a11y.noAlt === 0, `${a11y.noAlt} missing`);
+
+  /* ---------------- 8b. project and certificate illustrations ------- */
+  /* The images are lazy-loaded, so scroll each one into view before
+   * checking that it actually decoded. */
+  await evalJS(
+    `(function(){
+      document.querySelectorAll('.proj__img, .cert__img').forEach(function(i){
+        i.loading = 'eager';
+        i.scrollIntoView();
+      });
+      return 1;
+    })()`
+  );
+  await sleep(1200);
+
+  /* Every project card must carry an image, and it must actually load. */
+  const projImgs = await evalJS(
+    `(function(){
+      return Array.from(document.querySelectorAll('.proj')).map(function(c){
+        var img = c.querySelector('.proj__img');
+        return {
+          title: (c.querySelector('.proj__title')||{}).textContent || '',
+          src: img ? img.getAttribute('src') : null,
+          ok: img ? img.complete && img.naturalWidth > 0 : false,
+          alt: img ? img.alt : null
+        };
+      });
+    })()`
+  );
+  check('every project card has an illustration',
+    Array.isArray(projImgs) && projImgs.length > 0 &&
+    projImgs.every((p) => !!p.src && /^assets\/project-[a-z]+\.svg$/.test(p.src)),
+    Array.isArray(projImgs) ? JSON.stringify(projImgs.map((p) => p.src)) : 'none');
+  check('every project illustration loads and has alt text',
+    Array.isArray(projImgs) && projImgs.length > 0 &&
+    projImgs.every((p) => p.ok && !!p.alt && p.alt.length > 10),
+    Array.isArray(projImgs) ? JSON.stringify(projImgs.map((p) => p.ok)) : 'none');
+
+  /* The image must sit to the right of the text on a wide screen. */
+  const projSide = await evalJS(
+    `(function(){
+      var c = document.querySelector('.proj');
+      if(!c) return 'no card';
+      var main = c.querySelector('.proj__main');
+      var fig = c.querySelector('.proj__figure');
+      if(!main || !fig) return 'missing parts';
+      var m = main.getBoundingClientRect(), f = fig.getBoundingClientRect();
+      return JSON.stringify({mainRight: Math.round(m.right), figLeft: Math.round(f.left),
+                             figWidth: Math.round(f.width)});
+    })()`
+  );
+  const ps = JSON.parse(projSide);
+  check('the project illustration sits to the right of the text',
+    ps.figLeft >= ps.mainRight - 2 && ps.figWidth > 80, projSide);
+
+  /* Every certificate must carry its own image. */
+  const certImgs = await evalJS(
+    `(function(){
+      return Array.from(document.querySelectorAll('.cert')).map(function(c){
+        var img = c.querySelector('.cert__img');
+        return {
+          title: (c.querySelector('.cert__title')||{}).textContent || '',
+          src: img ? img.getAttribute('src') : null,
+          ok: img ? img.complete && img.naturalWidth > 0 : false,
+          alt: img ? img.alt : null
+        };
+      });
+    })()`
+  );
+  check('every certificate has its own image',
+    Array.isArray(certImgs) && certImgs.length > 0 &&
+    certImgs.every((c) => !!c.src && /^assets\/cert-[a-z]+\.svg$/.test(c.src)),
+    Array.isArray(certImgs) ? JSON.stringify(certImgs.map((c) => c.src)) : 'none');
+  check('every certificate image loads and has alt text',
+    Array.isArray(certImgs) && certImgs.length > 0 &&
+    certImgs.every((c) => c.ok && !!c.alt && c.alt.length > 10),
+    Array.isArray(certImgs) ? JSON.stringify(certImgs.map((c) => c.ok)) : 'none');
+
+  /* The section headers must be readable, not hairlines. */
+  const titleSize = await evalJS(
+    `(function(){
+      var t = document.querySelector('.world__title');
+      if(!t) return 0;
+      return parseFloat(getComputedStyle(t).fontSize);
+    })()`
+  );
+  check('the section headers are larger than the body text',
+    titleSize >= 13, `${titleSize}px`);
+
   check('all inputs are labelled', a11y.unlabeledInputs === 0, `${a11y.unlabeledInputs} unlabelled`);
   if (a11y.unlabeledInputs > 0) {
     const which = await evalJS(
@@ -1141,6 +1264,36 @@ function check(name, pass, detail) {
     `if(i!==0&&h.getAttribute('aria-expanded')==='true')h.click();}); 1`
   );
   await sleep(400);
+
+  /* Screenshots of the Projects and Museum sections, so the illustrations
+   * can be checked by eye as well as by measure. */
+  for (const [id, file] of [['projects', 'projects-section.png'],
+                            ['museum', 'museum-section.png']]) {
+    const boxRaw = await evalJS(
+      `(function(){
+        var s=document.getElementById('${id}');
+        s.scrollIntoView();
+        var r=s.getBoundingClientRect();
+        return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+      })()`
+    );
+    await sleep(600);
+    const box = JSON.parse(await evalJS(
+      `(function(){
+        var r=document.getElementById('${id}').getBoundingClientRect();
+        return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+      })()`
+    ));
+    const shot = await ws.call('Page.captureScreenshot', {
+      format: 'png',
+      clip: { x: box.x, y: box.y, width: box.w, height: Math.min(box.h, 1500), scale: 1 },
+      captureBeyondViewport: true
+    });
+    fs.writeFileSync(path.join(OUTDIR, file), Buffer.from(shot.data, 'base64'));
+    check(`${id} section screenshot captured`,
+      fs.existsSync(path.join(OUTDIR, file)), `${Math.round(box.h)}px tall`);
+    void boxRaw;
+  }
 
   /* ---------------- 9. layout: mobile ---------------- */
   await ws.call('Emulation.setDeviceMetricsOverride', {

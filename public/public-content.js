@@ -62,9 +62,9 @@ window.PUBLIC_CONTENT = {
     prizebondLive: 'https://prizebondbd.vercel.app/',
     prizebondRepo: 'https://github.com/shounaksarker/prizebond-checker',
     esebaRepo: 'https://github.com/shounaksarker/eseba',
-    // FinTracker has no public repository. This is the staging deployment.
+    // FinTracker has no public repository. This is the live deployment.
     fintrackerRepo: null,
-    fintrackerStage: 'https://fintrackerio-stage.vercel.app',
+    fintrackerLive: 'https://fintrackerio-stage.vercel.app',
   },
 
   /* =======================================================================
@@ -332,7 +332,7 @@ window.PUBLIC_CONTENT = {
       id: 'fintracker',
       title: 'FinTracker',
       kind: 'Full-stack finance tracker',
-      status: 'Staging deployment',
+      status: 'Live',
       description:
         'A finance tracker for recording income and expense by day, month and ' +
         'year, with charts that make the data readable.',
@@ -342,12 +342,16 @@ window.PUBLIC_CONTENT = {
         'at a glance. The app ships with Docker and a CI/CD pipeline so the ' +
         'same build that passes the checks is the one that gets deployed.',
       stack: ['Next.js', 'Express', 'MySQL', 'Charts', 'Docker', 'CI/CD'],
+      image: 'assets/project-fintracker.svg',
+      imageAlt:
+        'An illustration of the FinTracker app: a summary row above a bar ' +
+        'chart of monthly totals and a line chart of a balance over time.',
       /* No repository link. The public GitHub profile was checked and this
        * project has no public repository of its own, so pointing a
-       * "Repository" link at the profile would misrepresent it. The staging
+       * "Repository" link at the profile would misrepresent it. The live
        * deployment below is the only link. */
       links: [
-        { label: 'Staging build', url: 'https://fintrackerio-stage.vercel.app' }
+        { label: 'Live app', url: 'https://fintrackerio-stage.vercel.app', kind: 'live' }
       ],
       note: 'Walk through the stack with Jarvis or run open fintracker.',
       terminalTarget: 'fintracker',
@@ -366,6 +370,10 @@ window.PUBLIC_CONTENT = {
         'the browser. The app handles bulk entry, winning history and CSV ' +
         'export, and switches between English and Bengali.',
       stack: ['Next.js 15', 'React 19', 'MySQL', 'Tailwind v4', 'JWT', 'Firebase Auth'],
+      image: 'assets/project-prizebond.svg',
+      imageAlt:
+        'An illustration of the Prizebond Checker app: a bond number field ' +
+        'and a draw date selector above a results sheet with one matched row.',
       links: [
         { label: 'Live app', url: 'https://prizebondbd.vercel.app/', kind: 'live' },
         { label: 'Repository', url: 'https://github.com/shounaksarker/prizebond-checker', kind: 'github' },
@@ -386,6 +394,10 @@ window.PUBLIC_CONTENT = {
         'an MP and a Councilor. The Next.js and MySQL application handles the ' +
         'public application flow and the councillor dashboard.',
       stack: ['Next.js', 'MySQL', 'Laravel', 'Tailwind CSS'],
+      image: 'assets/project-eseba.svg',
+      imageAlt:
+        'An illustration of the E-sheba app: a certificate card beside a ' +
+        'councillor dashboard listing applications with approval marks.',
       links: [
         { label: 'Repository', url: 'https://github.com/shounaksarker/eseba', kind: 'github' },
       ],
@@ -463,16 +475,23 @@ window.PUBLIC_CONTENT = {
         title: 'Programming With JavaScript',
         issuer: 'Course certificate',
         note: 'Listed on the public profile under certificates.',
+        image: 'assets/cert-javascript.svg',
+        imageAlt: 'An illustration of the Programming With JavaScript certificate.',
       },
       {
         title: 'React Basic',
         issuer: 'Course certificate',
         note: 'Listed on the public profile under certificates.',
+        image: 'assets/cert-react.svg',
+        imageAlt: 'An illustration of the React Basic certificate.',
       },
       {
         title: 'Introduction of Frontend Development',
         issuer: 'Course certificate',
         note: 'Listed on the public profile under certificates.',
+        image: 'assets/cert-frontend.svg',
+        imageAlt:
+          'An illustration of the Introduction of Frontend Development certificate.',
       },
     ],
     recognition: [
@@ -481,7 +500,7 @@ window.PUBLIC_CONTENT = {
         detail:
           'Presented in front of the Mayor of Dhaka South City Corporation, an MP ' +
           'and a Councilor.',
-        note: 'Recorded on the public profile. No image asset is bundled here.',
+        note: 'Recorded on the public profile. No photograph of the event is bundled here.',
       },
     ],
   },
@@ -1019,20 +1038,20 @@ window.PUBLIC_CONTENT = {
           'day, month and year, with charts that make the data readable. It is ' +
           'built with Next.js, Express and MySQL, and ships with Docker and a ' +
           'CI/CD pipeline so the build that passes the checks is the one that ' +
-          'gets deployed. You can open the staging build here: ' +
+          'gets deployed. It is live here: ' +
           'https://fintrackerio-stage.vercel.app',
         bn:
           'FinTracker এমন একটি ফিন্যান্স ট্র্যাকার যেটা দিন, মাস ও বছর ভিত্তিক আয় ও ব্যয় ' +
           'রেকর্ড করে, আর চার্ট দিয়ে ডেটা পড়ার মতো করে দেখায়। Next.js, Express ও ' +
-          'MySQL দিয়ে তৈরি, আর Docker ও CI/CD পাইপলাইনের সাথে আসে। স্টেজিং বিল্ডটি এখানে ' +
+          'MySQL দিয়ে তৈরি, আর Docker ও CI/CD পাইপলাইনের সাথে আসে। এটি লাইভ, এখানে ' +
           'খুলতে পারেন: https://fintrackerio-stage.vercel.app',
         bl:
           'FinTracker ekta finance tracker — din, mash ar bochor dhore income ' +
           'expense record kore, chart-e readable kore. Next.js, Express, MySQL, ' +
-          'ar Docker + CI/CD pipeline soho. Staging build ekhane khulte paren: ' +
+          'ar Docker + CI/CD pipeline soho. Eta live, ekhane khulte paren: ' +
           'https://fintrackerio-stage.vercel.app',
         links: [
-          { label: 'Open FinTracker (staging)', target: 'https://fintrackerio-stage.vercel.app' },
+          { label: 'Open FinTracker', target: 'https://fintrackerio-stage.vercel.app' },
           { label: 'Projects', target: '#projects' }
         ],
       },
@@ -1151,7 +1170,7 @@ window.PUBLIC_CONTENT = {
         en:
           'Three projects. FinTracker is a finance tracker built with ' +
           'Next.js, Express and MySQL, with charts and a Docker and CI/CD ' +
-          'pipeline — the staging build is at ' +
+          'pipeline — the live app is at ' +
           'fintrackerio-stage.vercel.app. Prizebond Checker is a live Next.js ' +
           'and MySQL app for checking Bangladesh prize bond results with ' +
           'server-side indexed matching. E-sheba is a ward certificate ' +
@@ -1166,7 +1185,7 @@ window.PUBLIC_CONTENT = {
           'পাবলিক, আর এটা সিটি কর্পোরেশনের কর্মকর্তাদের সামনে উপস্থাপিত হয়েছিল।',
         bl:
           'Tin project. FinTracker — Next.js, Express, MySQL, chart ar ' +
-          'Docker/CI/CD — staging build fintrackerio-stage.vercel.app e ' +
+          'Docker/CI/CD — live app fintrackerio-stage.vercel.app e ' +
           'ache. Prizebond Checker — live Next.js + MySQL app, server-side ' +
           'indexed matching. E-sheba — ward certificate system, er repo public, ' +
           'ar city corporation er karmathor shamne present hoyechilo.',
