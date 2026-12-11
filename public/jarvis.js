@@ -137,9 +137,9 @@
     {
       id: 'eseba',
       groups: [
-        ['eseba', 'e-sheba', 'ই-শেবা', 'certificate', 'certificates', 'সার্টিফিকেট'],
+        ['eseba', 'e-sheba', 'ই-শেবা', 'e sheba'],
         ['councillor', 'councilor', 'ward', 'mayor', 'certificate system', 'কাউন্সিলর', 'ওয়ার্ড'],
-        ['museum', 'presentation', 'মিউজিয়াম', 'উপস্থাপন']
+        ['what is eseba', 'what is e-sheba', 'eseba kivabe', 'what did he show', 'what was shown']
       ]
     },
     {
@@ -191,8 +191,12 @@
     {
       id: 'museum',
       groups: [
-        ['museum', 'certificate', 'certificates', 'award', 'awards', 'recognition', 'মিউজিয়াম', 'পুরস্কার'],
-        ['javascript certificate', 'react basic', 'frontend development', 'presentation']
+        ['museum', 'gallery', 'exhibit', 'মিউজিয়াম', 'গ্যালারি', 'প্রদর্শনী'],
+        ['certificate', 'certificates', 'সার্টিফিকেট', 'cert'],
+        ['javascript', 'react basics', 'front-end', 'frontend development', 'git and github',
+         'programming for everybody', 'python', 'award', 'awards', 'recognition',
+         'পুরস্কার', 'স্বীকৃতি', 'কী আছে', 'কি আছে', 'ki ache', 'ki ki ache',
+         'kemon', 'কেমন']
       ]
     },
     {
@@ -272,7 +276,10 @@
   function normalise(text) {
     return String(text || '')
       .toLowerCase()
-      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      /* \p{M} keeps Bangla vowel signs and the nukta, which are combining
+       * marks rather than letters. Dropping them would turn "মিউজিয়াম"
+       * into "মউজযম", so no Bangla keyword could ever match. */
+      .replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }

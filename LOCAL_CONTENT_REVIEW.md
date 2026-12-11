@@ -141,15 +141,31 @@ unverified drafts, not as facts.**
   the original percentages have no stated baseline or measurement method.
   Flagged here in case the exact figures are wrong and should be dropped.
 
-### 2.9 Certificate years
+### 2.9 Certificate years — resolved
 
-- **Drafted as:** "Programming With JavaScript (2022)" and "React Basic
-  (2023)" in the Jarvis `museum` answer.
-- **Status:** the **years are not in the public source**. The public source
-  lists the three certificate *names* only. The years came from the brief,
-  which groups them as "Programming With JavaScript 2022, React Basic 2023".
-  Currently the museum UI shows names without years, and the Jarvis answer
-  mentions the years. **Verify the years before publishing.**
+- **Originally drafted as:** "Programming With JavaScript (2022)" and "React
+  Basic (2023)" in the Jarvis `museum` answer.
+- **Then:** the years were **not in the public source**, which listed the
+  certificate *names* only, so they were carried over from the brief and
+  flagged here as unverified.
+- **Now resolved.** The owner supplied the five real certificate images, and
+  each date is read off the certificate itself (see section 5, "Museum
+  assets"). The brief's pairing was wrong for React Basics: it is
+  **Nov 1, 2022**, not 2023.
+
+  | Certificate | Date on the document |
+  |---|---|
+  | Programming with JavaScript | Oct 24, 2022 |
+  | React Basics | Nov 1, 2022 |
+  | Introduction to Front-End Development | Oct 20, 2022 |
+  | Master Git and Github — Beginner to Expert | Jun 19, 2023 |
+  | Programming for Everybody — Getting Started with Python | Jun 10, 2020 |
+
+- **Published wording:** the Museum plaque shows the full date, and the Jarvis
+  `museum` answer now lists all five certificates with their years in
+  English, Bangla and Banglish.
+- **Note:** "React Basic" in the brief is the same document as **React
+  Basics** on the certificate; the certificate's own title is used.
 
 ---
 
@@ -254,18 +270,28 @@ Pathao URL; none is presented as a portfolio project here.
 - **SSH / Ache attribution.** None published.
 - **Third-party project attribution.** The E-sheba deployment URL belongs to
   a different domain and is excluded rather than republished.
-- **Museum assets.** The presentation and courses are listed on the public
-  portfolio, but authentic photos and certificate scans were not bundled and
-  no verifiable public-safe asset was available. The Museum therefore lists
-  names and descriptions only.
-- **Illustrations are original, not scans.** The owner asked for an image on
-  each project card and on each certificate. The six bundled SVGs
-  (`public/assets/`) are **original drawings made for this portfolio** — they
-  are stylised app views and certificate frames, not photographs of the real
-  certificates or the real apps. Every one carries alt text that says
-  "An illustration of …" so nobody mistakes it for a screenshot. If genuine
-  certificate scans ever become available, they should replace these and the
-  alt text should be updated to describe the real document.
+- **Museum assets.** The owner supplied the five real certificate images
+  (`public/assets/cert-*.jpg`). They are the actual documents, resized to
+  900px wide and re-encoded as JPEG, and each one carries the name
+  "Rajanya Sarker Shounak" on it. The titles, issuers and dates below were
+  read off the certificates themselves, not from the public profile:
+
+  | File | Certificate | Issuer | Date |
+  |---|---|---|---|
+  | `cert-javascript.jpg` | Programming with JavaScript | Meta · Coursera | Oct 24, 2022 |
+  | `cert-react.jpg` | React Basics | Meta · Coursera | Nov 1, 2022 |
+  | `cert-frontend.jpg` | Introduction to Front-End Development | Meta · Coursera | Oct 20, 2022 |
+  | `cert-git.jpg` | Master Git and Github — Beginner to Expert | Udemy | Jun 19, 2023 |
+  | `cert-python.jpg` | Programming for Everybody — Getting Started with Python | University of Michigan · Coursera | Jun 10, 2020 |
+
+  The three Meta certificates are non-credit courses authorised by Meta and
+  offered through Coursera. The Museum shows them as framed exhibits on a
+  gallery wall, each with a plaque giving the issuer and the date.
+- **Illustrations for the project cards are original.** The three project
+  plates (`project-*.svg`) are **original drawings made for this portfolio**
+  — stylised app views, not screenshots of the real apps. Each one carries
+  alt text that says "An illustration of …" so nobody mistakes it for a
+  photograph.
 
 ---
 
@@ -274,8 +300,9 @@ Pathao URL; none is presented as a portfolio project here.
 1. **SE II title and Dec 2023 start** — the owner supplied Dec 2023 and it
    is published. Still open: the public source shows SE I from Jul 2024 as
    current, and the earlier-role dates overlap (see 3.2).
-2. **Certificate years** — 2022 / 2023 for "Programming With JavaScript" and
-   "React Basic"? Not in the public source.
+2. ~~**Certificate years**~~ — **resolved.** The five real certificates carry
+   their own printed dates; see 2.9 and section 5. "React Basic" is
+   **Nov 1, 2022**, not 2023.
 3. **LinkedIn reachability** — confirm `linkedin.com/in/shounaksarker/`
    resolves for a logged-out human.
 4. **E-sheba deployment** — is there a live URL under Shounak's own domain?
@@ -285,9 +312,11 @@ Pathao URL; none is presented as a portfolio project here.
    If a production deployment exists, add it as well.
 6. **Devfirm percentages** — keep "about 40%" / "around 30%", or drop
    them entirely?
-7. **Museum certificate years** — see 2.9.
+7. ~~**Museum certificate years**~~ — **resolved.** The Museum now shows the
+   owner's five real certificates with the dates printed on them; see 2.9.
 
-The education year is resolved and is no longer on this list.
+The education year is resolved and is no longer on this list. The
+certificate years are resolved for the same reason.
 
 ---
 
@@ -330,3 +359,26 @@ The education year is resolved and is no longer on this list.
   `fintrackerio-stage.vercel.app` — so the hostname still says "stage" even
   though the owner says the deployment is live. Worth renaming when the
   production domain exists.
+- **Updated** when the owner supplied the five real certificate images and
+  asked for the Museum to look like framed exhibits hanging on a wall. The
+  three old illustrative certificate SVGs were removed and replaced with the
+  owner's own documents, each carrying an **EXHIBIT NN** plaque, its exact
+  title, issuer, date and a note. The dates are read off the documents
+  themselves, so **2.9 and open items 2 and 7 are now closed**. The Jarvis
+  `museum` answer was rewritten in English, Bangla and Banglish to match:
+  it had still been saying "three certificates" and "React Basic (2023)".
+- **Updated** after fixing a **Bangla keyword-matching bug** found while
+  adding the museum coverage. `normalise()` in `public/jarvis.js` filtered
+  text with `[^\p{L}\p{N}\s]`, which discarded Bangla vowel signs and the
+  nukta — those are Unicode category `\p{M}` (combining marks), not `\p{L}`
+  (letters). "মিউজিয়াম" was therefore normalised to "মউজযম" and could never
+  match a Bangla keyword. The filter now keeps `\p{M}`. **This affected
+  every Bangla intent, not just the museum one**; the seeded Bangla
+  questions happened to use keywords whose vowel signs were recoverable
+  from the surrounding consonants, so the bug was not visible before.
+- **Updated** after separating two Jarvis intents that overlapped. The
+  E-sheba project intent claimed the words `certificate`, `certificates`
+  and `museum`, so museum questions were answered with the E-sheba project
+  description. The E-sheba intent now matches only on the project's own
+  name and context, and the museum intent carries the five real certificate
+  titles in English, Bangla and Banglish.

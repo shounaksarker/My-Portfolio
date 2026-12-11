@@ -488,6 +488,67 @@ function check(name, pass, detail) {
     !/staging build|staging deployment/i.test(finAnswer),
     JSON.stringify(finAnswer.slice(0, 160)));
 
+  const museumEn = await askQ('What is in the museum?');
+  check('Jarvis museum answer lists all five certificates',
+    /Programming with JavaScript/i.test(museumEn) &&
+    /React Basics/i.test(museumEn) &&
+    /Front-End Development/i.test(museumEn) &&
+    /Master Git and Github/i.test(museumEn) &&
+    /Programming for Everybody/i.test(museumEn),
+    JSON.stringify(museumEn.slice(0, 200)));
+  check('Jarvis museum answer no longer says three certificates',
+    !/three certificates/i.test(museumEn),
+    JSON.stringify(museumEn.slice(0, 160)));
+  check('Jarvis museum answer carries the verified certificate dates',
+    /2022/.test(museumEn) && /2023/.test(museumEn) && /2020/.test(museumEn),
+    JSON.stringify(museumEn.slice(0, 200)));
+  check('Jarvis museum answer does not call React Basics a 2023 certificate',
+    !/React Basics\s*\([^)]*2023/i.test(museumEn) &&
+    !/2023[^.]*React Basics/i.test(museumEn),
+    JSON.stringify(museumEn.slice(0, 200)));
+
+  const museumBn = await askQ('মিউজিয়ামে কী কী আছে?');
+  check('Jarvis museum Bangla answer lists all five certificates',
+    /Programming with JavaScript/i.test(museumBn) &&
+    /React Basics/i.test(museumBn) &&
+    /Front-End Development/i.test(museumBn) &&
+    /Master Git and Github/i.test(museumBn) &&
+    /Programming for Everybody/i.test(museumBn),
+    JSON.stringify(museumBn.slice(0, 200)));
+  check('Jarvis museum Bangla answer says five certificates',
+    /পাঁচটি/.test(museumBn) && !/তিনটি/.test(museumBn),
+    JSON.stringify(museumBn.slice(0, 160)));
+
+  const museumBl = await askQ('museum e ki ki ache');
+  check('Jarvis museum Banglish answer lists all five certificates',
+    /Programming with JavaScript/i.test(museumBl) &&
+    /React Basics/i.test(museumBl) &&
+    /Front-End Development/i.test(museumBl) &&
+    /Master Git and Github/i.test(museumBl) &&
+    /Programming for Everybody/i.test(museumBl),
+    JSON.stringify(museumBl.slice(0, 200)));
+  check('Jarvis museum Banglish answer says five certificates',
+    /pich/i.test(museumBl) && !/tin certificate/i.test(museumBl),
+    JSON.stringify(museumBl.slice(0, 160)));
+
+  /* The museum intent must not be shadowed by the E-sheba project intent,
+   * and must route in all three languages. */
+  const museumIntents = [
+    ['What is in the museum?', 'museum'],
+    ['What certificates does he have?', 'museum'],
+    ['মিউজিয়ামে কী কী আছে?', 'museum'],
+    ['museum e ki ki ache', 'museum'],
+    ['What is E-sheba?', 'eseba'],
+    ['What is E-sheba and what did he show?', 'eseba']
+  ];
+  for (const [q, want] of museumIntents) {
+    const got = await evalJS(
+      `JSON.stringify(window.Jarvis._matchIntent(${JSON.stringify(q)}))`
+    );
+    const gotId = got && got !== 'null' ? JSON.parse(got).id : null;
+    check(`intent routing: "${q}" → ${want}`, gotId === want, `got ${gotId}`);
+  }
+
   const deepLinks = await evalJS('document.querySelectorAll("#askLog .msg__links a").length');
   check('Jarvis provides deep links', deepLinks > 0, `${deepLinks} links rendered`);
 
@@ -649,7 +710,7 @@ function check(name, pass, detail) {
 
   /* ---------------- 6. museum + cat panel ---------------- */
   const certCount = await evalJS(
-    'document.querySelectorAll(".museum .cert").length + ' +
+    'document.querySelectorAll(".museum .exhibit").length + ' +
     'document.querySelectorAll(".museum .recog").length'
   );
   check('museum shows certificates + recognition', certCount >= 4, `${certCount} entries`);
@@ -1221,7 +1282,7 @@ function check(name, pass, detail) {
    * checking that it actually decoded. */
   await evalJS(
     `(function(){
-      document.querySelectorAll('.proj__img, .cert__img').forEach(function(i){
+      document.querySelectorAll('.proj__img, .exhibit__img').forEach(function(i){
         i.loading = 'eager';
         i.scrollIntoView();
       });
@@ -1273,10 +1334,12 @@ function check(name, pass, detail) {
   /* Every certificate must carry its own image. */
   const certImgs = await evalJS(
     `(function(){
-      return Array.from(document.querySelectorAll('.cert')).map(function(c){
-        var img = c.querySelector('.cert__img');
+      return Array.from(document.querySelectorAll('.exhibit')).map(function(c){
+        var img = c.querySelector('.exhibit__img');
         return {
-          title: (c.querySelector('.cert__title')||{}).textContent || '',
+          title: (c.querySelector('.exhibit__title')||{}).textContent || '',
+          num: (c.querySelector('.exhibit__num')||{}).textContent || '',
+          issuer: (c.querySelector('.exhibit__issuer')||{}).textContent || '',
           src: img ? img.getAttribute('src') : null,
           ok: img ? img.complete && img.naturalWidth > 0 : false,
           alt: img ? img.alt : null
@@ -1284,14 +1347,23 @@ function check(name, pass, detail) {
       });
     })()`
   );
-  check('every certificate has its own image',
+  check('every certificate is framed as an exhibit with its own image',
     Array.isArray(certImgs) && certImgs.length > 0 &&
-    certImgs.every((c) => !!c.src && /^assets\/cert-[a-z]+\.svg$/.test(c.src)),
+    certImgs.every((c) => !!c.src && /^assets\/cert-[a-z]+\.jpg$/.test(c.src)),
     Array.isArray(certImgs) ? JSON.stringify(certImgs.map((c) => c.src)) : 'none');
   check('every certificate image loads and has alt text',
     Array.isArray(certImgs) && certImgs.length > 0 &&
-    certImgs.every((c) => c.ok && !!c.alt && c.alt.length > 10),
+    certImgs.every((c) => c.ok && !!c.alt && c.alt.length > 20),
     Array.isArray(certImgs) ? JSON.stringify(certImgs.map((c) => c.ok)) : 'none');
+  check('each exhibit is numbered and names its issuer',
+    Array.isArray(certImgs) && certImgs.length > 0 &&
+    certImgs.every((c, i) =>
+      c.num === 'Exhibit ' + String(i + 1).padStart(2, '0') && !!c.issuer),
+    Array.isArray(certImgs)
+      ? JSON.stringify(certImgs.map((c) => c.num + '/' + c.issuer)) : 'none');
+  check('the gallery shows all five certificates',
+    Array.isArray(certImgs) && certImgs.length === 5,
+    Array.isArray(certImgs) ? `${certImgs.length} exhibits` : 'none');
 
   /* The section headers must be readable, not hairlines. */
   const titleSize = await evalJS(

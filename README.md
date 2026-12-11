@@ -29,7 +29,7 @@ placeholder images, no generic card grid.
 | Experience | Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
 | Education | Paper-style sheet, with an honest note about the year discrepancy |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
-| Museum | Certificates, courses and presentations — each certificate carries its own illustration |
+| Museum | The real certificates, framed as exhibits on a gallery wall, each with its own plaque |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
@@ -53,7 +53,7 @@ placeholder rather than inventing copy when a value is missing.
 | `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and an illustration each |
 | `skills` | Skill groups |
 | `education` | Degree, institution, `displayYear`, `sourceNote` |
-| `exhibits` | Museum records — certificates, courses, presentations |
+| `exhibits` | Museum records — the real certificates, framed with their issuer and date |
 | `workshop` | The three tool configs |
 | `todo` | The `todo.txt` lines and their labels |
 | `readme` | The cat panel body |
@@ -147,7 +147,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**232 checks passed. 0 failed.**
+**248 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -161,6 +161,8 @@ local server.
 | Jarvis — skills answer is point-wise, one group per line | ✅ |
 | Jarvis — Pathao answer carries no dates | ✅ |
 | Jarvis — FinTracker answer links the live app, no staging wording | ✅ |
+| Jarvis — museum answer lists all five real certificates with their dates | ✅ English, Bangla, Banglish |
+| Jarvis — museum intent is not shadowed by the E-sheba intent | ✅ routed in all three languages |
 | Last Call — email shown as the bare address, click still opens the mail client | ✅ |
 | Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
 | Pathao role dated from Dec 2023 in the hero facts | ✅ |
@@ -180,7 +182,10 @@ local server.
 | Section headers are larger than the body text | ✅ 15.2px |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
 | Every project illustration loads and has alt text | ✅ |
-| Every certificate carries its own image, and it loads | ✅ 3 of 3 |
+| Every project card carries an illustration, on the right | ✅ 3 of 3 |
+| Museum — every certificate is a framed exhibit with a real photo | ✅ 5 of 5 |
+| Museum — each exhibit is numbered and names its issuer | ✅ Exhibit 01–05 |
+| Museum — the gallery shows all five certificates | ✅ |
 | FinTracker card reads as Live, with a "Live app" link | ✅ no staging wording |
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
@@ -208,18 +213,20 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 26,854 | 6,179 | 23% |
-| `styles.css` | 66,635 | 13,783 | 20% |
-| `public-content.js` | 72,547 | 20,061 | 27% |
-| `app.js` | 50,403 | 12,757 | 25% |
+| `index.html` | 26,905 | 6,189 | 23% |
+| `styles.css` | 72,301 | 15,183 | 20% |
+| `public-content.js` | 73,825 | 20,399 | 27% |
+| `app.js` | 52,299 | 13,304 | 25% |
 | `terminal.js` | 15,059 | 3,904 | 25% |
 | `jarvis.js` | 29,854 | 8,828 | 29% |
-| `assets/*.svg` (6 files) | 11,536 | 4,040 | 35% |
-| **Total** | **272,888 (266.5 KB)** | **69,552 (67.9 KB)** | **25%** |
+| `assets/*.jpg` (5 certificates) | 229,197 | 191,468 | 84% |
+| `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
+| **Total** | **506,820 (494.9 KB)** | **249,124 (243.3 KB)** | **49%** |
 
-No external fonts, no icon fonts, no raster images. The six illustrations are
-hand-written SVG — the project plates and the certificate frames — which cost
-4 KB gzipped in total, so the whole site is 67.9 KB over the wire.
+No external fonts, no icon fonts, no web fonts. The three project plates are
+hand-written SVG. The five certificates are the real documents, resized to
+900px wide and re-encoded as JPEG, which is where most of the weight sits —
+JPEG does not compress like text does, so they make up the bulk of the page.
 
 ---
 
@@ -239,13 +246,15 @@ Terminal_portfolio/
     ├── app.js
     ├── terminal.js
     ├── jarvis.js
-    └── assets/                ← original SVG illustrations
-        ├── project-fintracker.svg
-        ├── project-prizebond.svg
-        ├── project-eseba.svg
-        ├── cert-javascript.svg
-        ├── cert-react.svg
-        └── cert-frontend.svg
+    └── assets/                ← images
+        ├── project-fintracker.svg   ← original SVG plate
+        ├── project-prizebond.svg    ← original SVG plate
+        ├── project-eseba.svg        ← original SVG plate
+        ├── cert-javascript.jpg      ← the real certificate
+        ├── cert-react.jpg           ← the real certificate
+        ├── cert-frontend.jpg        ← the real certificate
+        ├── cert-git.jpg             ← the real certificate
+        └── cert-python.jpg          ← the real certificate
 ```
 
 ---
