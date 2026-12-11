@@ -874,6 +874,55 @@ function check(name, pass, detail) {
     !/github\.com/i.test(finLinks[0]),
     Array.isArray(finLinks) ? JSON.stringify(finLinks) : finLinks);
 
+  /* The visible email text must be the bare address, never a mailto: URL.
+   * The href stays a mailto: so clicking still opens the mail client. */
+  const mailRows = await evalJS(
+    `(function(){
+      var rows = Array.from(document.querySelectorAll('#lastCallLinks li'));
+      return rows.map(function(li){
+        var a = li.querySelector('a');
+        return a ? {label: li.textContent.trim(), href: a.getAttribute('href'), text: a.textContent.trim()} : null;
+      }).filter(Boolean);
+    })()`
+  );
+  const emailRow = Array.isArray(mailRows)
+    ? mailRows.find((r) => /email/i.test(r.label))
+    : null;
+  check('last call shows the bare email address as text',
+    !!emailRow && emailRow.text === 'shounaksarker@gmail.com' &&
+    !/^mailto:/i.test(emailRow.text),
+    emailRow ? JSON.stringify(emailRow) : 'no email row');
+  check('last call email still opens the mail client',
+    !!emailRow && /^mailto:shounaksarker@gmail\.com$/i.test(emailRow.href || ''),
+    emailRow ? emailRow.href : 'no email row');
+
+  /* The privacy boilerplate was removed from the public copy on request.
+   * None of these phrases may appear anywhere in the rendered page. */
+  const bannedPrivacy = [
+    /no analytics/i,
+    /no cookies/i,
+    /no tracking/i,
+    /nothing on this site is sent anywhere/i,
+    /it is a static page/i,
+    /sent anywhere/i
+  ];
+  for (const pat of bannedPrivacy) {
+    check(`public copy does not contain ${pat.source}`,
+      !pat.test(pageText), pat.test(pageText) ? 'FOUND' : 'clean');
+  }
+
+  /* The Pathao role starts Dec 2023 — the owner-corrected date. */
+  const pathaoPeriod = await evalJS(
+    `(function(){
+      var el = document.querySelector('#heroFacts');
+      var dt = el ? Array.from(el.querySelectorAll('dt')).filter(function(d){return /since/i.test(d.textContent);})[0] : null;
+      return dt && dt.nextElementSibling ? dt.nextElementSibling.textContent.trim() : '';
+    })()`
+  );
+  check('the Pathao role is dated from Dec 2023',
+    /Dec 2023/i.test(pathaoPeriod) && !/2026/i.test(pathaoPeriod),
+    JSON.stringify(pathaoPeriod));
+
   /* ---------------- 7. accessibility basics ---------------- */
   const a11y = await evalJS(
     `(function(){

@@ -921,7 +921,7 @@
     var links = $('lastCallLinks');
     clear(links);
     var rows = [
-      ['Email', C.links.email, C.links.email],
+      ['Email', C.identity.email, C.links.email],
       ['GitHub', C.links.github, C.links.github],
       ['LinkedIn', C.links.linkedin, C.links.linkedin]
     ];

@@ -107,8 +107,8 @@ window.PUBLIC_CONTENT = {
       position: 'Software Engineer II',
       company: 'Pathao',
       companyFull: 'Pathao Ltd.',
-      period: 'Jan 2026 — Present',
-      periodShort: 'Jan 2026 – Present',
+      period: 'Dec 2023 — Present',
+      periodShort: 'Dec 2023 – Present',
       current: true,
       summary:
         'Frontend platform work on a Vue-to-React/Next.js migration, server-side ' +
@@ -491,7 +491,7 @@ window.PUBLIC_CONTENT = {
    * ---------------------------------------------------------------------
    * A SAMPLE list. The items are neutral personal chores or work that is
    * publicly documented — this is not a list of real internal tasks.
-   * Edits live in the browser tab only and are never sent anywhere.
+   * Edits live in the browser tab only.
    * ===================================================================== */
   todo: {
     fileName: 'todo.txt',
@@ -501,8 +501,8 @@ window.PUBLIC_CONTENT = {
       'and a leading "x" to mark something done. Edit it, add to it, tick ' +
       'items off.',
     stateNote:
-      'Sample list. Edits stay in this browser tab and are never sent ' +
-      'anywhere — reloading the page resets it.',
+      'Sample list. Edits stay in this browser tab — reloading the page ' +
+      'resets it.',
     initialTasks: [
       'x Put driver training in-app',
       'x Build a prize bond checker',
@@ -527,8 +527,7 @@ window.PUBLIC_CONTENT = {
         kicker: 'Encode and decode as you type',
         description:
           'Type in the plain text field and the Base64 appears straight away. ' +
-          'Paste Base64 into the other field and it decodes back to text. ' +
-          'Nothing is sent anywhere — it all runs in your browser.',
+          'Paste Base64 into the other field and it decodes back to text.',
         controls: [],
       },
       {
@@ -568,8 +567,8 @@ window.PUBLIC_CONTENT = {
     secondaryCta: 'See the repositories',
     secondaryCtaUrl: 'https://github.com/shounaksarker',
     footnote:
-      'This site is a static page with no analytics, no cookies and no ' +
-      'tracking. Everything you type here runs in your own browser.',
+      'Usually replies within a day. If the email does not reach me, try ' +
+      'LinkedIn — I read those messages too.',
   },
 
   /* =======================================================================
@@ -1152,25 +1151,25 @@ window.PUBLIC_CONTENT = {
         en:
           'Three projects. FinTracker is a finance tracker built with ' +
           'Next.js, Express and MySQL, with charts and a Docker and CI/CD ' +
-          'pipeline — it has no public repository or deployment, so there is ' +
-          'no link to it. Prizebond Checker is a live Next.js and MySQL app ' +
-          'for checking Bangladesh prize bond results with server-side ' +
-          'indexed matching. E-sheba is a ward certificate system whose ' +
-          'repository is public, and it was presented to city corporation ' +
-          'officials.',
+          'pipeline — the staging build is at ' +
+          'fintrackerio-stage.vercel.app. Prizebond Checker is a live Next.js ' +
+          'and MySQL app for checking Bangladesh prize bond results with ' +
+          'server-side indexed matching. E-sheba is a ward certificate ' +
+          'system whose repository is public, and it was presented to city ' +
+          'corporation officials.',
         bn:
           'তিনটি প্রজেক্ট। FinTracker — Next.js, Express ও MySQL দিয়ে তৈরি ' +
-          'ফিন্যান্স ট্র্যাকার, চার্ট ও Docker/CI/CD পাইপলাইন সহ — এর পাবলিক ' +
-          'রিপোজিটরি বা ডিপ্লয়মেন্ট নেই, তাই লিংক নেই। Prizebond Checker — ' +
+          'ফিন্যান্স ট্র্যাকার, চার্ট ও Docker/CI/CD পাইপলাইন সহ — স্টেজিং বিল্ড ' +
+          'fintrackerio-stage.vercel.app ঠিকানায় আছে। Prizebond Checker — ' +
           'বাংলাদেশের প্রাইজ বন্ড ফলাফল দেখার লাইভ Next.js ও MySQL অ্যাপ, সার্ভার-সাইড ' +
           'ইনডেক্সড ম্যাচিং সহ। E-sheba — একটি ওয়ার্ড সার্টিফিকেট সিস্টেম, এর রিপোজিটরি ' +
           'পাবলিক, আর এটা সিটি কর্পোরেশনের কর্মকর্তাদের সামনে উপস্থাপিত হয়েছিল।',
         bl:
           'Tin project. FinTracker — Next.js, Express, MySQL, chart ar ' +
-          'Docker/CI/CD — er public repo ba deployment nai, tai link nai. ' +
-          'Prizebond Checker — live Next.js + MySQL app, server-side indexed ' +
-          'matching. E-sheba — ward certificate system, er repo public, ar city ' +
-          'corporation er karmathor shamne present hoyechilo.',
+          'Docker/CI/CD — staging build fintrackerio-stage.vercel.app e ' +
+          'ache. Prizebond Checker — live Next.js + MySQL app, server-side ' +
+          'indexed matching. E-sheba — ward certificate system, er repo public, ' +
+          'ar city corporation er karmathor shamne present hoyechilo.',
         links: [{ label: 'Projects', target: '#projects' }],
       },
       terminal: {
@@ -1276,8 +1275,8 @@ window.PUBLIC_CONTENT = {
         'anywhere by this site. Your browser may still use a network service ' +
         'for its own speech features, which is outside this site\'s control.',
       privacy:
-        'Everything on this page runs locally in your browser. There are no ' +
-        'analytics, no cookies and no tracking.',
+        'The microphone starts off. You turn it on yourself, and you can ' +
+        'turn it off again at any time.',
       fallback:
         'You can type instead — the microphone is never required.',
     },

@@ -161,6 +161,9 @@ local server.
 | Jarvis — skills answer is point-wise, one group per line | ✅ |
 | Jarvis — Pathao answer carries no dates | ✅ |
 | Jarvis — FinTracker answer links the staging build | ✅ |
+| Last Call — email shown as the bare address, click still opens the mail client | ✅ |
+| Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
+| Pathao role dated from Dec 2023 in the hero facts | ✅ |
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
 | `todo.txt` present under Workstation in `#todoFile` | ✅ |

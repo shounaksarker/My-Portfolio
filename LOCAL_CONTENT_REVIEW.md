@@ -178,13 +178,23 @@ Jarvis `education` answer in the same file.
 ### 3.2 Job title vs. the public source
 
 The public source lists the top Pathao role as **"Software Engineer-I"**,
-`startDate: "Jul, 2024"`, `endDate: null`. The brief specifies **Software
-Engineer II, Jan 2026 — present**, with SE I running Jul 2024 – Dec 2025.
+`startDate: "Jul, 2024"`, `endDate: null`. The brief originally specified
+**Software Engineer II, Jan 2026 — present**, with SE I running Jul 2024 –
+Dec 2025. The owner has since corrected the start date to **Dec 2023**.
 
-**Handling:** the brief's version is published. The public source is
-treated as an older snapshot. **Action needed:** confirm that the SE II
-promotion in Jan 2026 happened as described, since the public source still
-shows SE I as current.
+**Handling:** the owner's version is published — SE II is dated
+**Dec 2023 — Present**. The public source is treated as an older snapshot.
+
+**Note on the chronology:** the published role list now shows SE II from
+Dec 2023, SE I from Jul 2024 – Dec 2025, and Associate SE from Apr – Jun
+2024. These overlap, because the earlier roles are the promotion trail
+inside the same Pathao tenure rather than separate periods of
+employment. The dates for SE I and Associate SE were **not** changed —
+they come from the public source, not from the owner's correction.
+
+**Action needed:** confirm that the SE II title applies from Dec 2023 and
+not only from the later promotion, and that the overlapping earlier-role
+dates are intended to read as a promotion trail.
 
 ### 3.3 "Five roles" vs. "four Pathao roles"
 
@@ -253,8 +263,9 @@ Pathao URL; none is presented as a portfolio project here.
 
 ## 6. Open items for a human
 
-1. **SE II title and Jan 2026 start** — confirm against the public source,
-   which still shows SE I as current.
+1. **SE II title and Dec 2023 start** — the owner supplied Dec 2023 and it
+   is published. Still open: the public source shows SE I from Jul 2024 as
+   current, and the earlier-role dates overlap (see 3.2).
 2. **Certificate years** — 2022 / 2023 for "Programming With JavaScript" and
    "React Basic"? Not in the public source.
 3. **LinkedIn reachability** — confirm `linkedin.com/in/shounaksarker/`
@@ -279,3 +290,8 @@ The education year is resolved and is no longer on this list.
 - Section 2.8 records a claim that was **kept but softened**, not removed.
 - Section 3 records an inconsistency that is **published as an
   inconsistency** on the page, rather than resolved silently.
+- **Updated** when the owner supplied a corrected Pathao start date of
+  Dec 2023 and asked for the privacy boilerplate (analytics / cookies /
+  tracking / "static page") to be removed from the public copy. The
+  removal is a presentation decision, not a claim about the site's
+  behaviour.
