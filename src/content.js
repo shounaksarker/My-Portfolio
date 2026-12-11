@@ -246,6 +246,10 @@ export const roles = [
 
 export const education = {
   heading: 'Education',
+  // The marker-pen line. Written by hand, in capitals, the way someone
+  // writes the degree they are proud of on the top of a page.
+  marker: 'B.Sc. ECE',
+  markerNote: 'electronics & communication',
   degree: 'B.Sc. in Electronics and Communication Engineering',
   institution: 'Institute of Science & Technology (National University)',
   year: '2023',
@@ -254,6 +258,13 @@ export const education = {
   secondary: [
     { label: 'HSC', value: 'Govt. Science College' },
     { label: 'SSC', value: 'Motijheel Govt. Boys’ High School' },
+  ],
+  // The path from school to software, drawn as a line with stops.
+  path: [
+    { year: '2015', title: 'SSC', note: 'science, and a lot of code', now: false },
+    { year: '2017', title: 'HSC', note: 'shifted towards electronics', now: false },
+    { year: '2020', title: 'B.Sc. ECE', note: 'embedded and signals', now: true },
+    { year: 'now', title: 'Software', note: 'building for the web', now: false },
   ],
 };
 

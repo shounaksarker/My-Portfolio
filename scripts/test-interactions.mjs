@@ -455,7 +455,7 @@ const noJsChecks = await noJs.evaluate(() => ({
   headline: document.querySelector('.hero__headline')?.textContent?.replace(/\s+/g, ' ').trim(),
   experienceHeading: document.querySelector('#experience .section__title')?.textContent?.trim(),
   projectTitles: Array.from(document.querySelectorAll('.project__title')).map((n) => n.textContent.trim()),
-  education: document.querySelector('.education__degree')?.textContent?.trim(),
+  education: document.querySelector('#education .edu-card__title')?.textContent?.trim(),
   museum: document.querySelector('.museum__title')?.textContent?.trim(),
   lastCall: document.querySelector('.last-call__line')?.textContent?.trim(),
   terminalLinks: document.querySelectorAll('#terminal noscript a').length,

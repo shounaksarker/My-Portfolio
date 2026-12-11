@@ -36,6 +36,12 @@
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-hand: "Caveat", "Segoe Script", Georgia, serif;
   --font-tech: "Chakra Petch", "JetBrains Mono", ui-monospace, sans-serif;
+  /* The marker face. A display serif is refined but it has no voice at eighty
+     pixels; a marker pen does. Used for the headings that should feel
+     written rather than typeset. */
+  --font-marker: "Permanent Marker", "Comic Sans MS", cursive;
+  /* The typewriter face for the ruled paper. */
+  --font-type: "Courier Prime", "Courier New", Courier, monospace;
   --font-bangla: "Hind Siliguri", "Noto Sans Bengali", "Bangla MN", "Nirmala UI",
     "Kalpurush", sans-serif;
 
@@ -115,6 +121,33 @@
   font-family: "Chakra Petch";
   src: url("/assets/fonts/chakrapetch-500.woff2") format("woff2");
   font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Permanent Marker — the marker pen. Only one weight exists; it is a
+   display face and it is used at large sizes only. */
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("/assets/fonts/permanentmarker-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Courier Prime — the typewriter, for the ruled paper sheet. */
+@font-face {
+  font-family: "Courier Prime";
+  src: url("/assets/fonts/courierprime-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Courier Prime";
+  src: url("/assets/fonts/courierprime-700.woff2") format("woff2");
+  font-weight: 700;
   font-style: normal;
   font-display: swap;
 }

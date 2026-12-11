@@ -60,10 +60,14 @@ const REVEAL_TARGETS = [
   { selector: '#projects .section__eyebrow', variant: 'curtain' },
   { selector: '#projects .project', variant: 'curtain', stagger: true },
 
-  /* Education — the tilt. It is a paper notebook, so it settles flat. */
-  { selector: '#education .section__title', variant: 'tilt' },
-  { selector: '#education .section__eyebrow', variant: 'tilt' },
-  { selector: '#education .education', variant: 'tilt' },
+  /* Education — the sheet is ruled paper, so it lifts up off the desk and
+     the cards settle onto it. */
+  { selector: '#education .edu-title', variant: 'lift' },
+  { selector: '#education .edu-hand', variant: 'tilt' },
+  { selector: '#education .edu-print', variant: 'up' },
+  { selector: '#education .edu-card', variant: 'tilt' },
+  { selector: '#education .edu-index', variant: 'tilt', stagger: true },
+  { selector: '#education .edu-stop', variant: 'up', stagger: true },
 
   /* Workshop — a technical drawer slides open. */
   { selector: '#workshop .section__title', variant: 'up' },

@@ -43,11 +43,11 @@ new build.
 | `npm run serve` | static server with gzip/brotli on port 4321 |
 | `npm run check` | verify every internal and external link resolves |
 | `npm run test` | 79 interaction acceptance checks in headless Chromium |
-| `npm run test:sprint1` | 37 Sprint 1 checks (fonts, motion, boot, Bangla) |
+| `npm run test:sprint1` | 39 Sprint 1 checks (fonts, motion, boot, Bangla) |
 | `npm run images` | regenerate the AVIF/WebP exhibit thumbnails |
 | `npm run fonts` | download the self-hosted woff2 faces |
 | `npm run shoot` | screenshots at every breakpoint into `screenshots/` |
-| `node scripts/test-sprint2.mjs` | 53 Sprint 2 checks (section themes, terminal, mobile) |
+| `node scripts/test-sprint2.mjs` | 61 Sprint 2 checks (section themes, terminal, mobile) |
 | `node scripts/measure.mjs` | transfer size, LCP, CLS, FCP |
 
 The test scripts need the server running. Start it in one terminal, then run
@@ -135,6 +135,29 @@ page-level tokens without needing extra selectors.
 | `#museum` | charcoal / gold | Instrument Serif |
 | `#contact` | lilac accent | Instrument Serif |
 
+### The marker voice
+
+Section headings are written, not typeset. They use **Permanent Marker**, a
+marker pen, at display size — a display serif is refined but it has no voice
+at sixty pixels, and a marker does. The scale and tracking are pulled in
+slightly because the marker is wider than a serif at the same size.
+
+Sentences keep the serif. The `/experience` page title and the closing line
+are read, not labelled, so they stay in Instrument Serif.
+
+### The education band
+
+The education section is a sheet of ruled paper on a wooden desk:
+
+- the heading is written in marker, the sub-line in Caveat handwriting
+- the sheet has a red margin line, blue rules and a torn spiral binding
+- the degree and the two secondary schools are index cards held with tape
+- a dashed line runs through the stops from school to software
+- a coffee ring and a pencil sit on the desk around it
+
+On a phone the sheet narrows, the cards stack, the timeline turns into a
+vertical dashed line down the margin, and the desk props are dropped.
+
 ### Page moods
 
 The terminal's `theme` command re-tints the shared surfaces — paper, ink,
@@ -211,5 +234,5 @@ keyboard-only affordances are not advertised there.
 - The exhibit images are authentic: the E-sheba presentation photo and the two
   Coursera certificates, cropped and served as AVIF/WebP.
 - Fonts are self-hosted in `public/assets/fonts/` — Instrument Serif, Caveat,
-  Chakra Petch, Hind Siliguri and JetBrains Mono. No third-party font request
-  is made at runtime.
+  Chakra Petch, Hind Siliguri, JetBrains Mono, Permanent Marker and
+  Courier Prime. No third-party font request is made at runtime.

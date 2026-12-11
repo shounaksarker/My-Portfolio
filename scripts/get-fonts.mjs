@@ -78,6 +78,13 @@ const jobs = [
   ['Instrument+Serif:ital@0;1', { family: 'Instrument Serif', weight: 400, style: 'italic', out: 'instrumentserif-400-italic.woff2' }],
   ['Chakra+Petch:wght@500;700', { family: 'Chakra Petch', weight: 500, style: 'normal', out: 'chakrapetch-500.woff2' }],
   ['Chakra+Petch:wght@500;700', { family: 'Chakra Petch', weight: 700, style: 'normal', out: 'chakrapetch-700.woff2' }],
+  // Permanent Marker — the marker-pen face for the education band's headings.
+  // It gives the degree title actual voice at display size, which a refined
+  // serif cannot.
+  ['Permanent+Marker', { family: 'Permanent Marker', weight: 400, style: 'normal', out: 'permanentmarker-400.woff2' }],
+  // Courier Prime — the typewriter face for the ruled paper sheet.
+  ['Courier+Prime:wght@400;700', { family: 'Courier Prime', weight: 400, style: 'normal', out: 'courierprime-400.woff2' }],
+  ['Courier+Prime:wght@400;700', { family: 'Courier Prime', weight: 700, style: 'normal', out: 'courierprime-700.woff2' }],
 ];
 
 await mkdir(outDir, { recursive: true });

@@ -204,17 +204,52 @@ function projectsMarkup() {
 
 function educationMarkup() {
   return `<section class="section" id="education">
-  <div class="wrapper">
-    <div class="education">
-      <h2 class="education__title">${esc(education.heading)}</h2>
-      <p class="education__degree">${esc(education.degree)}</p>
-      <p class="education__institution">${esc(education.institution)} · ${esc(education.year)}</p>
-      <p class="education__detail">${esc(education.detail)}</p>
-      <dl class="education__secondary">
-        ${education.secondary
-          .map((item) => `<div><dt>${esc(item.label)}</dt><dd>${esc(item.value)}</dd></div>`)
-          .join('\n        ')}
-      </dl>
+  <div class="edu-desk">
+    <div class="edu-props" aria-hidden="true">
+      <span class="edu-prop edu-prop--ring"></span>
+      <span class="edu-prop edu-prop--pencil"></span>
+    </div>
+    <div class="edu-sheet">
+      <div class="edu-sheet__head">
+        <p class="edu-print">education record</p>
+        <h2 class="edu-title">${esc(education.marker)}</h2>
+        <p class="edu-hand">${esc(education.markerNote)}</p>
+      </div>
+      <div class="edu-grid">
+        <div class="edu-card">
+          <span class="edu-card__tape" aria-hidden="true"></span>
+          <b class="edu-card__title">${esc(education.degree)}</b>
+          <span class="edu-card__meta">${esc(education.institution)}</span>
+          <strong class="edu-card__year">${esc(education.year)}</strong>
+          <p class="edu-card__note">${esc(education.detail)}</p>
+        </div>
+        <div class="edu-cards">
+          ${education.secondary
+            .map(
+              (item, index) => `<div class="edu-index edu-index--${index}">
+              <span class="edu-index__tape" aria-hidden="true"></span>
+              <b class="edu-index__title">${esc(item.label)}</b>
+              <span class="edu-index__meta">secondary</span>
+              <strong class="edu-index__value">${esc(item.value)}</strong>
+            </div>`,
+            )
+            .join('\n          ')}
+        </div>
+      </div>
+      <div class="edu-path">
+        <ol class="edu-path__list">
+          ${education.path
+            .map(
+              (stop) => `<li class="edu-stop${stop.now ? ' edu-stop--now' : ''}">
+            <i aria-hidden="true"></i>
+            <b class="edu-stop__title">${esc(stop.title)}</b>
+            <span class="edu-stop__note">${esc(stop.note)}</span>
+            <small class="edu-stop__year">${esc(stop.year)}</small>
+          </li>`,
+            )
+            .join('\n          ')}
+        </ol>
+      </div>
     </div>
   </div>
 </section>`;

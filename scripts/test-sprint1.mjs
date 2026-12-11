@@ -69,6 +69,8 @@ for (const face of [
   'Caveat',
   'Chakra Petch',
   'JetBrains Mono',
+  'Permanent Marker',
+  'Courier Prime',
 ]) {
   check(`${face} loads`, fontState.loaded.includes(face), fontState.loaded.join(', '));
 }
@@ -78,9 +80,11 @@ check(
   /Instrument Serif/.test(fontState.signature || ''),
   fontState.signature,
 );
+// Sprint 4 gave the section headings the marker pen. A display serif is
+// refined but it has no voice at display size; a marker does.
 check(
-  'section titles use the display serif',
-  /Instrument Serif/.test(fontState.sectionTitle || ''),
+  'section titles use the marker face',
+  /Permanent Marker/.test(fontState.sectionTitle || ''),
   fontState.sectionTitle,
 );
 check(

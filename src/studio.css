@@ -34,7 +34,7 @@
   background:linear-gradient(180deg,#f4f2ee,#eceef0);
   border-bottom:1px solid #d9dce0;
 }
-#experience .section__title { font-family:var(--section-face); }
+#experience .section__title { font-family:var(--font-marker); letter-spacing:-.022em; }
 #experience .exp-preview__company { color:#8a6528; }
 #experience .exp-preview__row { transition:background-color .25s var(--ease),padding-left .25s var(--ease); }
 #experience .exp-preview__row:hover { background:#ffffff8c; padding-left:12px; }
@@ -57,7 +57,7 @@
   border-block:1px solid #2b3a31;
   color:var(--ink);
 }
-#projects .section__title { font-family:var(--section-face); font-size:clamp(26px,3.2vw,42px); letter-spacing:-.03em; font-weight:500; }
+#projects .section__title { font-family:var(--font-marker); font-size:clamp(25px,3vw,38px); letter-spacing:-.022em; }
 #projects .section__eyebrow { color:#7fd39a; }
 #projects .project { border-color:#33463a; background:var(--paper-raised); box-shadow:var(--shadow-2),0 0 0 1px #7fd39a14 inset,inset 0 1px 0 #ffffffa3; transition:transform .3s var(--ease-lift),box-shadow .3s var(--ease-lift),border-color .3s var(--ease); }
 #projects .project:hover { transform:translateY(-5px); border-color:#7fd39a6b; box-shadow:var(--shadow-3),0 0 22px #7fd39a1f,inset 0 1px 0 #ffffffc4; }
@@ -79,12 +79,307 @@
   --ink-soft: #6c6659;
   --hairline: #d3c3aa;
   --section-face: var(--font-serif);
+  /* The band is a wooden desk, not a page. The sheet sits on top of it. */
+  --desk: #2f2219;
+  --sheet-paper: #f6f1e4;
+  --sheet-line: #b9cbe6;
+  --sheet-red: #d1301f;
+  --sheet-blue: #1d3f9c;
   background:#efe6d6;
   border-bottom:1px solid #ddd0ba;
 }
 #education .section__eyebrow { color:#8a5a25; }
 #education .section__title { font-family:var(--section-face); font-style:italic; }
-#education .education__title { font-family:var(--section-face); font-style:italic; }
+
+/* ---------- The desk ---------- */
+
+.edu-desk {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  padding:56px 4vw 72px;
+  background:
+    repeating-linear-gradient(92deg,#00000012 0 3px,#0000 3px 11px),
+    repeating-linear-gradient(88deg,#ffffff06 0 2px,#0000 2px 17px),
+    var(--desk);
+}
+
+/* The props on the desk. They are decoration only — they carry no meaning
+   and are hidden from assistive technology. */
+.edu-props {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.edu-prop--ring {
+  position:absolute;
+  top:6%;
+  right:5%;
+  width:110px;
+  height:110px;
+  border:7px solid #3c1e0a59;
+  border-radius:50%;
+  filter:blur(.6px);
+  transform:scaleY(.92) rotate(10deg);
+}
+
+.edu-prop--pencil {
+  position:absolute;
+  bottom:5%;
+  left:3%;
+  width:200px;
+  height:12px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#e6a52a 0 78%,#f0c9a0 78% 90%,#333 90%);
+  box-shadow:4px 6px #00000059;
+  transform:rotate(-24deg);
+}
+
+/* ---------- The sheet ---------- */
+
+.edu-sheet {
+  position:relative;
+  width:min(1120px,100%);
+  padding:38px 42px 40px 88px;
+  color:var(--sheet-blue);
+  background:
+    linear-gradient(90deg,transparent 56px,#d1301f8c 56px 58px,transparent 58px),
+    repeating-linear-gradient(var(--sheet-paper) 0 35px,var(--sheet-line) 35px 36px) 0 40px,
+    var(--sheet-paper);
+  border-radius:4px;
+  box-shadow:12px 14px #00000059;
+  overflow:hidden;
+}
+
+/* The torn spiral binding along the top edge. */
+.edu-sheet::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:14px;
+  z-index:2;
+  background:
+    linear-gradient(135deg,#14110d 25%,#0000 25%) 0 0/22px 14px,
+    linear-gradient(225deg,#14110d 25%,#0000 25%) 0 0/22px 14px;
+  transform:translateY(-1px);
+}
+
+.edu-sheet > * { position:relative; z-index:1; }
+
+.edu-print {
+  color:#8a8576;
+  font-family:var(--font-type);
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+/* The heading is written, not typeset. At eighty pixels a marker pen has
+   weight and wobble that a display serif cannot. */
+.edu-title {
+  margin:6px 0 0;
+  font:400 clamp(40px,6vw,84px)/1.1 var(--font-marker);
+  color:var(--sheet-blue);
+  letter-spacing:-.01em;
+}
+
+.edu-hand {
+  margin:4px 0 0;
+  font:500 clamp(22px,2.4vw,30px)/1.2 var(--font-hand);
+  color:#4a5f8a;
+}
+
+/* ---------- The grid ---------- */
+
+.edu-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);
+  align-items:start;
+  gap:40px;
+  min-height:0;
+  margin-top:26px;
+}
+
+/* The degree card, taped to the sheet. */
+.edu-card {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:24px 20px 18px;
+  color:#16140f;
+  background:#fffbe8 repeating-linear-gradient(#0000 0 27px,#cfe0f2 27px 28px);
+  border:2px solid #16140f;
+  box-shadow:5px 6px #00000047;
+  transform:rotate(-2deg);
+}
+
+.edu-card__tape {
+  position:absolute;
+  top:-12px;
+  left:50%;
+  width:70px;
+  height:22px;
+  margin-left:-35px;
+  background:#ffe678cc;
+  border:1px solid #0000001a;
+  transform:rotate(-2deg);
+}
+
+.edu-card__title {
+  font:400 27px/1.05 var(--font-marker);
+  text-transform:lowercase;
+}
+
+.edu-card__meta {
+  font:700 10.5px/1.4 var(--font-mono);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#77705f;
+}
+
+.edu-card__year {
+  margin-top:6px;
+  font:500 30px/1 var(--font-hand);
+  color:var(--sheet-red);
+}
+
+.edu-card__note {
+  margin:12px 0 0;
+  max-width:56ch;
+  font-size:14px;
+  line-height:1.65;
+  color:#3f3a30;
+}
+
+/* The secondary index cards, stacked and askew. They are positioned, so the
+   column needs an explicit height or the sheet closes up under them. */
+.edu-cards {
+  position:relative;
+  height:300px;
+}
+
+.edu-index {
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  width:210px;
+  padding:22px 16px 14px;
+  color:#16140f;
+  background:#fffbe8 repeating-linear-gradient(#0000 0 27px,#cfe0f2 27px 28px);
+  border:2px solid #16140f;
+  box-shadow:5px 6px #00000047;
+}
+
+.edu-index--0 { top:14px; left:0; transform:rotate(-4deg); }
+.edu-index--1 { top:158px; left:22%; background-color:#ffe8e2; transform:rotate(3deg); }
+
+.edu-index__tape {
+  position:absolute;
+  top:-12px;
+  left:50%;
+  width:70px;
+  height:22px;
+  margin-left:-35px;
+  background:#ffe678cc;
+  border:1px solid #0000001a;
+  transform:rotate(-2deg);
+}
+
+.edu-index__title {
+  font:400 30px/1.05 var(--font-marker);
+  text-transform:lowercase;
+  white-space:nowrap;
+}
+
+.edu-index__meta {
+  font:700 10.5px/1.4 var(--font-mono);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#77705f;
+}
+
+.edu-index__value {
+  margin-top:4px;
+  font:500 24px/1.15 var(--font-hand);
+  color:var(--sheet-red);
+}
+
+/* ---------- The path ---------- */
+
+.edu-path {
+  position:relative;
+  height:170px;
+  margin-top:30px;
+}
+
+.edu-path__list {
+  display:flex;
+  justify-content:space-between;
+  height:100%;
+  margin:0;
+  padding:0;
+  list-style:none;
+  position:relative;
+}
+
+/* The line the stops sit on. */
+.edu-path__list::before {
+  content:"";
+  position:absolute;
+  top:64px;
+  left:6%;
+  right:6%;
+  height:4px;
+  background:repeating-linear-gradient(90deg,var(--sheet-blue) 0 14px,transparent 14px 26px);
+  border-radius:2px;
+}
+
+.edu-stop {
+  position:relative;
+  width:24%;
+  padding-top:80px;
+  text-align:center;
+}
+
+.edu-stop i {
+  position:absolute;
+  top:54px;
+  left:50%;
+  width:20px;
+  height:20px;
+  margin-left:-10px;
+  background:var(--sheet-paper);
+  border:4px solid var(--sheet-blue);
+  border-radius:50%;
+}
+
+.edu-stop--now i {
+  background:var(--sheet-red);
+  border-color:var(--sheet-red);
+  box-shadow:0 0 0 6px #d1301f33;
+}
+
+.edu-stop__title {
+  display:block;
+  font:400 26px/1 var(--font-marker);
+  color:#16140f;
+}
+
+.edu-stop__note {
+  display:block;
+  font:600 22px/1.2 var(--font-hand);
+  color:#5a5348;
+}
+
+.edu-stop__year {
+  display:block;
+  margin-top:4px;
+  font:700 11px var(--font-mono);
+  color:#77705f;
+}
 
 /* ---- Workshop: copper pegboard, tools on a board ---- */
 
@@ -96,7 +391,7 @@
   border-bottom:1px solid #46332a;
   padding-top:36px;
 }
-#workshop .section__title { font-family:var(--font-serif); color:#f6e6d4; }
+#workshop .section__title { font-family:var(--font-marker); color:#f6e6d4; }
 #workshop .section__eyebrow { color:#e88b4a; }
 #workshop .workshop { background:radial-gradient(#e88b4a30 1px,transparent 1px),#3a2a1e; background-size:9px 9px; box-shadow:var(--shadow-2),inset 0 0 0 1px #e88b4a26,inset 0 1px 0 #ffffff1a; }
 #workshop .workshop__tool { background:#4a3524; color:#f4e2cf; border-color:#6d4e35; transition:transform .18s var(--ease),background-color .18s var(--ease); }
@@ -124,7 +419,7 @@
   background:radial-gradient(ellipse at 15% 15%,#453645,transparent 64%),#241e28;
   color:var(--ink);
 }
-#museum .section__title,.museum__title { font-family:var(--section-face); color:#f7e5c6; }
+#museum .section__title,.museum__title { font-family:var(--font-marker); color:#f7e5c6; }
 #museum .exhibit { border-radius:2px; background:#322936; border-color:#634e61; box-shadow:var(--shadow-2),inset 0 1px 0 #ffffff1a; transition:transform .3s var(--ease-lift),box-shadow .3s var(--ease-lift); }
 #museum .exhibit:hover { transform:translateY(-4px); box-shadow:var(--shadow-3),inset 0 1px 0 #ffffff26; }
 #museum .exhibit__figure { background:#cbbca6; box-shadow:inset 0 0 0 3px #806c56; }
@@ -139,7 +434,7 @@
   --accent-soft: #eae0ef;
   --section-face: var(--font-serif);
 }
-#contact .section__title { font-family:var(--section-face); }
+#contact .section__title { font-family:var(--font-marker); letter-spacing:-.022em; }
 #contact .last-call__title { color:var(--accent); }
 
 .site-header { position:relative; z-index:3; background:#211e29; color:#f5ecdf; border-bottom:1px solid #ffffff1c; }
@@ -343,7 +638,13 @@
   height:1px;
   background:linear-gradient(90deg,transparent,#e6c99440,transparent);
 }
-.section__title, .museum__title, .exp-page__title, .last-call__line { font:400 clamp(40px,5vw,72px)/1.02 var(--font-serif); letter-spacing:-.028em; }
+/* The marker face carries the display scale. The experience page title and
+   the last call keep the serif — they are sentences, not labels.
+   The marker is wider than a serif at the same size, so the scale stops a
+   little lower and the tracking is pulled in to keep the long headings on
+   one line. */
+.section__title, .museum__title { font:400 clamp(34px,4.6vw,62px)/1.08 var(--font-marker); letter-spacing:-.022em; }
+.exp-page__title, .last-call__line { font:400 clamp(40px,5vw,72px)/1.02 var(--font-serif); letter-spacing:-.028em; }
 #experience .wrapper { display:grid; grid-template-columns:.82fr 1.38fr; gap:6%; align-items:start; }
 #experience .section__title { max-width:6.4em; }
 .exp-preview { margin:0; }
@@ -370,9 +671,7 @@
 .ledger-chart i:nth-child(2n) { height:55%; }.ledger-chart i:nth-child(3n) { height:72%; }.ledger-chart i:last-child { height:92%; background:#ecd6a4; }
 .project__title { font:400 32px/1.12 var(--font-serif); letter-spacing:-.02em; }
 .project__block-label,.project__tag { color:#634e69; }
-#education { padding-bottom:30px; }
-.education { position:relative; padding:32px clamp(30px,6vw,82px); border:1px solid #d6c7b6; border-radius:3px 14px 12px 3px; background:linear-gradient(90deg,transparent 27px,#c68e886b 28px,transparent 29px),repeating-linear-gradient(#fff9ec 0 29px,#d4cfc7 30px); box-shadow:var(--shadow-2),2px 3px #f5ebd9,3px 4px #c7bfb0; }
-.education__title { font:italic 400 50px/1.14 var(--font-serif); letter-spacing:-.02em; }
+#education { padding-bottom:0; }
 #workshop { padding-top:36px; }
 .workshop { display:grid; grid-template-columns:minmax(165px,.52fr) minmax(0,1.48fr); gap:20px; background:radial-gradient(#af94ba3b 1px,transparent 1px),#302735; background-size:9px 9px; padding:24px; border-radius:14px; }
 .workshop__tools { display:grid; grid-template-columns:1fr; gap:7px; margin:0; }
@@ -381,7 +680,9 @@
 .workshop__panel { margin:0; padding:28px; align-self:stretch; }
 .workshop__panel-title { font:500 27px/1.15 var(--font-serif); letter-spacing:-.02em; }
 .museum { margin:0; padding:64px 0; background:radial-gradient(ellipse at 15% 15%,#453645,transparent 64%),#241e28; }
-.museum__title { color:#f7e5c6; font-style:italic; }
+/* Permanent Marker has no italic. The browser would slant it synthetically,
+   which reads as broken rather than stylish, so the style is dropped. */
+.museum__title { color:#f7e5c6; font-style:normal; }
 .museum__intro { color:#d1c2d4; }
 .museum__grid { margin-top:28px; gap:21px; }
 .exhibit { border-radius:2px; background:#322936; border-color:#634e61; box-shadow:var(--shadow-1),inset 0 1px 0 #ffffff14; }
@@ -443,6 +744,40 @@
   .museum__grid { grid-template-columns:1fr; }
   .exhibit__image { object-fit:contain; }
   .last-call { margin-top:35px; }
+  /* Education on a phone: the sheet narrows, the cards stack, and the
+     timeline turns into a vertical dashed line down the margin. */
+  #education { padding:0; }
+  .edu-desk { padding:28px 0 44px; }
+  .edu-sheet {
+    width:100%;
+    padding:26px 16px 28px 62px;
+    background:
+      linear-gradient(90deg,transparent 40px,#d1301f8c 40px 42px,transparent 42px),
+      repeating-linear-gradient(var(--sheet-paper) 0 35px,var(--sheet-line) 35px 36px) 0 40px,
+      var(--sheet-paper);
+    border-radius:0;
+  }
+  .edu-grid { grid-template-columns:1fr; justify-items:start; gap:22px; min-height:0; }
+  .edu-card { width:100%; }
+  .edu-cards { width:100%; min-height:330px; }
+  .edu-index--1 { top:150px; left:28%; }
+  .edu-path { height:auto; }
+  .edu-path__list {
+    flex-direction:column;
+    gap:4px;
+    margin-left:8px;
+    border-left:4px dashed var(--sheet-blue);
+  }
+  .edu-path__list::before { display:none; }
+  .edu-stop {
+    width:auto;
+    padding:0 0 12px 26px;
+    text-align:left;
+  }
+  .edu-stop i { top:4px; left:-12px; margin-left:0; }
+  .edu-stop__title,.edu-stop__note { display:inline; margin-right:8px; }
+  /* The desk props are clutter on a small screen. */
+  .edu-props { display:none; }
 }
 @media (prefers-reduced-motion:reduce) {
   .companion__image,.companion__label,.paper-bond { transition:none; }

@@ -105,7 +105,9 @@ check(
   sections.workshop.face,
 );
 
-// The section titles must actually render in their own face.
+// The section titles must actually render in their own face. Sprint 4 gave
+// every section heading the marker pen; the education band writes its degree
+// on the paper sheet.
 const titleFaces = await page.evaluate(() => {
   const face = (selector) => {
     const node = document.querySelector(selector);
@@ -113,25 +115,31 @@ const titleFaces = await page.evaluate(() => {
   };
   return {
     projects: face('#projects .section__title'),
-    education: face('#education .education__title'),
+    education: face('#education .edu-title'),
+    educationSheet: face('#education .edu-print'),
     museum: face('#museum .museum__title'),
     experience: face('#experience .section__title'),
   };
 });
 check(
-  'the Projects title renders in mono',
-  /JetBrains Mono/.test(titleFaces.projects || ''),
+  'the Projects title renders in the marker face',
+  /Permanent Marker/.test(titleFaces.projects || ''),
   titleFaces.projects,
 );
 check(
-  'the Museum title renders in the display serif',
-  /Instrument Serif/.test(titleFaces.museum || ''),
+  'the Museum title renders in the marker face',
+  /Permanent Marker/.test(titleFaces.museum || ''),
   titleFaces.museum,
 );
 check(
-  'the Education title renders in the display serif',
-  /Instrument Serif/.test(titleFaces.education || ''),
+  'the Education degree renders in the marker face',
+  /Permanent Marker/.test(titleFaces.education || ''),
   titleFaces.education,
+);
+check(
+  'the Education sheet uses the typewriter face',
+  /Courier Prime/.test(titleFaces.educationSheet || ''),
+  titleFaces.educationSheet,
 );
 
 // The Projects section is dark, so its body text must be light.
