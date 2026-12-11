@@ -1,0 +1,237 @@
+# Terminal Portfolio
+
+A recruiter-facing "mini-OS" portfolio for **Rajanya Sarker Shounak** — built with
+vanilla HTML, CSS and JavaScript. No frameworks, no TypeScript, no build step, no
+dependencies, no network calls, no API keys, no paid services.
+
+```sh
+python3 serve.py --host 127.0.0.1 --port 3030
+```
+
+Then open **http://localhost:3030/**. Stop it with `Ctrl+C` in the same terminal.
+
+---
+
+## What it is
+
+An ink-and-paper workstation: charcoal and warm off-white, one muted sage
+accent, crisp borders, restrained typography, asymmetrical editorial spacing.
+No saturated colour, no neon, no gradients, no glow, no frosted glass, no
+placeholder images, no generic card grid.
+
+**Layout, top to bottom**
+
+| Section | What it does |
+|---|---|
+| Hero | Cycled headline — the `<h1>` always reads **“I write code that…”** — with an expressive inline-SVG robot labelled **Ask Shounak** |
+| Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
+| **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
+| Experience | Pathao and Devfirm roles, in an editorial paper timeline |
+| Education | Paper-style sheet, with an honest note about the year discrepancy |
+| Workshop | Three working tools: **Grade calculator**, **JSON formatter**, **Regex tester** |
+| Museum | Certificates, courses and presentations, listed by name — no unverified assets |
+| Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
+
+The page scrolls like a normal document. Every section is reachable and usable
+on desktop and on a phone.
+
+---
+
+## Editing the content
+
+**`public/public-content.js` is the only file you normally need to touch.**
+
+It holds every string, every link, every piece of public data and every Jarvis
+answer. The other files only render what they find there, and show an honest
+placeholder rather than inventing copy when a value is missing.
+
+| Key | Holds |
+|---|---|
+| `identity` | Name, role, tagline, headline rotator, summary, `whoami` |
+| `contact` | Email, GitHub, LinkedIn, location, availability |
+| `experience` | Roles, employers, dates, bullets |
+| `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values |
+| `skills` | Skill groups |
+| `education` | Degree, institution, `displayYear`, `sourceNote` |
+| `exhibits` | Museum records — certificates, courses, presentations |
+| `workshop` | The three tool configs |
+| `todo` | The `todo.txt` lines and their labels |
+| `readme` | The cat panel body |
+| `lastCall` | The closing contact block |
+| `terminal` | Terminal metadata and per-command output bodies |
+| `jarvis` | `suggested`, `quickIntents`, language keyword groups, answers |
+
+**Keep `jarvis.suggested` and `jarvis.quickIntents` in sync** when you change a
+starter question — the suggested buttons and the exact-match router read the
+same strings.
+
+| File | Role |
+|---|---|
+| `public/index.html` | Markup and low-level interface labels |
+| `public/styles.css` | All styling, including the reduced-motion rules |
+| `public/app.js` | Rendering, dock, todo, readme, workshop wiring |
+| `public/terminal.js` | The read-only command terminal |
+| `public/jarvis.js` | Intent matching, language detection, speech |
+| `serve.py` | Allowlist static server |
+
+Reload the browser after saving. No build, no install.
+
+---
+
+## The terminal
+
+A **read-only** command terminal. It never touches a shell.
+
+**Allowlist** — `help`, `whoami`, `experience`, `projects`, `open fintracker`,
+`skills`, `contact`, `cat readme.txt`, `ask`, `clear`.
+
+The parser does exactly two things: split the typed line into a command word
+and an argument, then look the command word up in a hard-coded `switch` over
+literal strings. Anything else is refused with a helpful message.
+
+**No `eval`, no `new Function`, no `setTimeout(string)`, no dynamic import, no
+arbitrary fetch.** `verify.js` scans the public source for all of these and
+fails if any appear. Path traversal, `eval`-style input and `cat` of a
+non-`readme.txt` file are each verified to be refused.
+
+---
+
+## Ask Shounak
+
+A **local curated Q&A**, not a live language model. It answers from
+`public-content.js` only.
+
+- **English, Bangla and Banglish.** Language detection requires one strong
+  marker or two weak markers; ambiguous input falls back to English.
+  Matching is word-boundary aware.
+- **Suggested questions** are rendered as buttons, each routing to its correct
+  answer. `jarvis.quickIntents` provides exact-match routing for the seeds.
+- **Unknown facts are admitted.** When nothing matches, it says so and offers
+  the nearest topics instead of guessing.
+- **Deep links** into the relevant section are attached where an answer has
+  one.
+
+**Speech**
+
+- **Speech synthesis is user-triggered only** — it starts from a click, never
+  on page load.
+- **Microphone input is opt-in** behind an explicit consent checkbox.
+- Where `SpeechRecognition` is unavailable (notably Firefox, and Safari with
+  partial support), the UI states that plainly and the text input remains
+  fully functional. Nothing is silently degraded.
+
+---
+
+## Safety
+
+- **No `eval`, no `new Function`, no string-based `setTimeout`** anywhere in
+  the public source — checked by `verify.js`.
+- **No network calls** from the page. Everything is local.
+- **No API keys, no paid services, no external runtime data sources.**
+- **The server serves an explicit allowlist**, not a directory listing:
+  `/`, `/index.html`, `/styles.css`, `/public-content.js`, `/app.js`,
+  `/terminal.js`, `/jarvis.js`, `/favicon.ico`. Everything else — including
+  this README's siblings — returns **404**.
+- **Private files stay out of `public/`.** `LOCAL_CONTENT_REVIEW.md`,
+  `verify.js` and `.verify-shots/` live in the repository root and are
+  unreachable over HTTP.
+
+---
+
+## Verified results
+
+Measured by `verify.js` driving headless Chrome over CDP against the running
+local server.
+
+**165 checks passed. 0 failed.**
+
+| Area | Result |
+|---|---|
+| Page title, H1 text and accessible name | ✅ “I write code that…” |
+| H1 is the visible headline, exposed to assistive tech | ✅ not `aria-hidden`, not a hidden placeholder |
+| Terminal — every allowlisted command produces output | ✅ 10/10 |
+| Terminal — path traversal, unknown command, `eval` input, non-`readme.txt` `cat` | ✅ all refused |
+| Jarvis — English / Bangla / Banglish seed routing | ✅ exact matches return their answers |
+| Jarvis — every suggested button returns its correct answer | ✅ no unknown-fallback regressions |
+| Workshop — three tabs, grade / JSON / regex | ✅ |
+| `todo.txt` present under Workstation in `#todoFile` | ✅ |
+| Native `readme.txt` cat panel | ✅ |
+| Workstation placed above Experience | ✅ terminal @1169px, Experience @1840px |
+| Terminal and `todo.txt` within the first two screenfuls | ✅ |
+| Last Call — email, GitHub, LinkedIn visible | ✅ |
+| Forbidden public claims absent; FinTracker has no repo link | ✅ |
+| Private files not served | ✅ 404 |
+| Unsafe API scan (`eval` / `new Function` / string `setTimeout`) | ✅ clean |
+| Desktop horizontal overflow | ✅ `scrollW 1440` vs `clientW 1440` |
+| Mobile horizontal overflow | ✅ `scrollW 390` vs `clientW 390` |
+| Mobile terminal usable width | ✅ 348px |
+| Mobile dock labels collapse to icons | ✅ |
+| Reduced motion — rotator does not cycle | ✅ |
+| Reduced motion — transitions and robot animation neutralised | ✅ `1e-06s` |
+
+### Transfer size
+
+Measured on the served files, gzip level 9. The local server does **not**
+compress, so the gzip column is what a compressing host would deliver.
+
+| File | Raw | gzip | ratio |
+|---|---:|---:|---:|
+| `index.html` | 16,825 | 4,265 | 25% |
+| `styles.css` | 37,178 | 7,299 | 19% |
+| `public-content.js` | 66,815 | 18,414 | 27% |
+| `app.js` | 38,270 | 9,930 | 25% |
+| `terminal.js` | 12,977 | 3,457 | 26% |
+| `jarvis.js` | 28,465 | 8,442 | 29% |
+| **Total** | **200,530 (195.8 KB)** | **51,807 (50.6 KB)** | **25%** |
+
+No external fonts, no icon fonts, no images beyond the inline SVG robot — which
+is why the whole site is 50.6 KB over the wire.
+
+---
+
+## Files
+
+```
+Terminal_portfolio/
+├── README.md                 ← this file (not served)
+├── LOCAL_CONTENT_REVIEW.md   ← private review notes (not served)
+├── serve.py                  ← allowlist static server
+├── verify.js                 ← browser verification harness
+├── .verify-shots/            ← screenshots from the last verification run (gitignored)
+└── public/                   ← everything the browser can reach
+    ├── index.html
+    ├── styles.css
+    ├── public-content.js
+    ├── app.js
+    ├── terminal.js
+    └── jarvis.js
+```
+
+---
+
+## Open questions
+
+`LOCAL_CONTENT_REVIEW.md` is the private record of everything that could not be
+verified, including removed draft claims, dead links and unresolved source
+conflicts. The headline items:
+
+- **Education year** — the CV says 2023; the old public portfolio says
+  2018–2021. The page shows 2023 *and states the discrepancy*.
+- **Job title** — the old public portfolio still lists Software Engineer-I as
+  current.
+- **E-sheba deployment URL** — the recorded one returns 404 and points at a
+  different domain, so no live link is shown.
+- **FinTracker** — no verified public repository or deployment; the page says
+  “Not publicly linked” rather than linking the GitHub profile.
+- **LinkedIn** — returns HTTP 999 to automated probes (bot wall); plausibly
+  fine for a human, but unconfirmed.
+
+---
+
+## Try it
+
+Run `help`, `whoami`, `experience`, `projects`, `open fintracker`, `skills`,
+`contact`, `cat readme.txt` and `clear` in the built-in terminal. Open
+**Ask Shounak** from the robot and try the suggested buttons in English,
+Bangla and Banglish. Work the three Workshop tools. Resize to a phone width
+and check the dock, the terminal and `todo.txt`.

@@ -1,0 +1,1234 @@
+/*
+ * public-content.js
+ * ---------------------------------------------------------------------------
+ * THE SINGLE SOURCE OF TRUTH for this site.
+ *
+ * Every piece of site copy, every link, every piece of public data, and every
+ * Jarvis answer lives here. Nothing below is fetched from a network API and
+ * nothing requires a paid service or an API key.
+ *
+ * EDITING THIS FILE IS THE ONLY THING YOU NEED TO DO to update the site.
+ *   - change a string  -> it changes on the page
+ *   - change a link    -> it changes everywhere that link appears
+ *   - change a Jarvis answer -> it changes what Ask Shounak replies
+ *
+ * The rest of the site (index.html, styles.css, app.js, terminal.js, jarvis.js)
+ * only renders what it finds here. If a value is missing, the page shows an
+ * honest placeholder instead of inventing content.
+ *
+ * See README.md section "Editing the content" and LOCAL_CONTENT_REVIEW.md for
+ * items that still need a human decision.
+ * ---------------------------------------------------------------------------
+ */
+
+window.PUBLIC_CONTENT = {
+  /* =======================================================================
+   * 1. IDENTITY
+   * ===================================================================== */
+  identity: {
+    name: 'Rajanya Sarker Shounak',
+    shortName: 'Shounak',
+    role: 'Software Engineer II',
+    company: 'Pathao',
+    companyFull: 'Pathao Ltd.',
+    location: 'Dhaka, Bangladesh',
+    tagline: 'I write code that…',
+    email: 'shounaksarker@gmail.com',
+    avatarInitials: 'RS',
+    summary:
+      'Software Engineer II at Pathao, working on the frontend systems behind ' +
+      'ride-hailing, driver and rewards products. My work sits in frontend ' +
+      'architecture, server-side rendering, the standards teams build against, ' +
+      'and the reporting and support tooling that keeps a product manageable.',
+    // Used by the terminal `whoami` command and the Jarvis "who are you" answer.
+    whoami:
+      'shounak — Software Engineer II at Pathao. Frontend architecture, SSR/BFF, ' +
+      'frontend standards, workload views, and support history and access. ' +
+      'Before that: five roles across Pathao and Devfirm, shipping ride-hailing, ' +
+      'rewards and e-commerce products.',
+  },
+
+  /* =======================================================================
+   * 2. LINKS — every outbound URL the site can produce
+   * ===================================================================== */
+  links: {
+    github: 'https://github.com/shounaksarker',
+    linkedin: 'https://www.linkedin.com/in/shounaksarker/',
+    email: 'mailto:shounaksarker@gmail.com',
+    emailRaw: 'shounaksarker@gmail.com',
+    oldPortfolio: 'https://ssraj.vercel.app/about',
+    prizebondLive: 'https://prizebondbd.vercel.app/',
+    prizebondRepo: 'https://github.com/shounaksarker/prizebond-checker',
+    esebaRepo: 'https://github.com/shounaksarker/eseba',
+    // FinTracker has no verified public deployment. See LOCAL_CONTENT_REVIEW.md.
+    fintrackerRepo: null,
+  },
+
+  /* =======================================================================
+   * 3. HERO — the cycling outcomes
+   * ===================================================================== */
+  hero: {
+    desktopSummary: "I’m Rajanya Sarker Shounak. At Pathao I build frontend systems for ride-hailing, driver onboarding and the people who keep them running.",
+    // The lead-in is fixed ("I write code that…"); these are the outcomes.
+    // Keep each one to a short, concrete, verifiable phrase.
+    cycles: [
+      'gets drivers on the road.',
+      'makes maps move smoothly.',
+      'puts slow searches to rest.',
+      'brings Vue apps to React.',
+    ],
+    /* V2 — the two hero calls to action. */
+    ctaPrimary: 'Open the terminal',
+    ctaSecondary: 'Read the experience',
+    // Small mono line under the hero.
+    status: 'currently at Pathao · building frontend systems',
+    // Rotating hint for the Ask button.
+    askHints: [
+      'Ask about the Vue → React migration',
+      'Ask what SSR actually bought us',
+      'Ask about the workload views',
+      'Ask what FinTracker does',
+      'Ask about the Prizebond Checker',
+    ],
+  },
+
+  /* =======================================================================
+   * 4. EXPERIENCE — ordered newest first
+   * ---------------------------------------------------------------------
+   * Bullets are written to be specific. Each role carries a `cases` array
+   * of {label, detail} that the terminal and Jarvis can also quote.
+   * ===================================================================== */
+  experience: [
+    {
+      id: 'se2',
+      position: 'Software Engineer II',
+      company: 'Pathao',
+      companyFull: 'Pathao Ltd.',
+      period: 'Jan 2026 — Present',
+      periodShort: 'Jan 2026 – Present',
+      current: true,
+      summary:
+        'Frontend platform work on a Vue-to-React/Next.js migration, server-side ' +
+        'rendering and a backend-for-frontend layer, shared frontend standards, ' +
+        'saved workload views, and support notes history and role-based ' +
+        'conversation access.',
+      bullets: [
+        'Own the frontend half of a Vue to React and Next.js migration — moving ' +
+          'product surfaces to React while keeping the Vue codebase running ' +
+          'side-by-side.',
+        'Designed and shipped an SSR and BFF layer so pages render server-side ' +
+          'with data already resolved, instead of shipping an empty shell and ' +
+          'fetching after hydration.',
+        'Authored the frontend standards that teams build against: component ' +
+          'contracts, data-fetching patterns, and the review checklist.',
+        'Built saved workload views for teams and individual members, so ' +
+          'load is a number people can look up instead of a question they ask.',
+        'Reworked support so a ticket keeps the history of its notes, and ' +
+          'conversation access follows the role of whoever is looking.',
+      ],
+      tech: ['React', 'Next.js', 'TypeScript', 'JavaScript', 'SSR', 'BFF', 'Node.js'],
+      cases: [
+        {
+          label: 'Vue → React / Next.js',
+          detail:
+            'Ran the frontend side of a stack migration: React and Next.js surfaces ' +
+            'replacing Vue, with both codebases live during the transition.',
+        },
+        {
+          label: 'SSR + BFF',
+          detail:
+            'Introduced server-side rendering and a backend-for-frontend layer so ' +
+            'the server sends a finished page rather than an empty frame.',
+        },
+        {
+          label: 'Frontend standards',
+          detail:
+            'Wrote the frontend standards — component contracts, data-fetching ' +
+            'patterns and review checklists — that the team builds against.',
+        },
+        {
+          label: 'Saved workload views',
+          detail:
+            'Built saved workload views for teams and for individual members, so ' +
+            'load is a figure people can look up instead of a question they ask.',
+        },
+        {
+          label: 'Support notes & access',
+          detail:
+            'Reworked support so a ticket keeps the history of its notes, and ' +
+            'conversation access follows the role of whoever is looking.',
+        },
+      ],
+    },
+    {
+      id: 'se1',
+      position: 'Software Engineer I',
+      company: 'Pathao',
+      companyFull: 'Pathao Ltd.',
+      period: 'Jul 2024 — Dec 2025',
+      periodShort: 'Jul 2024 – Dec 2025',
+      current: false,
+      summary:
+        'Driver onboarding, a JavaScript bridge for the Android app, GPS ' +
+        'interpolation, and the BNPL and Pathao Points modules.',
+      bullets: [
+        'Built the in-app driver onboarding training platform.',
+        'Wrote the JavaScript bridge the Android app talks to, so the web layer ' +
+          'can be updated without shipping a new APK.',
+        'Extended that bridge to the Android WebView, including video ' +
+          'playback for training content inside the app.',
+        'Implemented GPS interpolation to smooth the jumpy, noisy coordinate ' +
+          'stream into a route that matches what the vehicle actually did.',
+        'Redesigned the BNPL (Buy Now Pay Later) and Pathao Points interfaces ' +
+          'for clarity and accessibility on the modules users touch most.',
+        'Extended ride-hailing to rental and auto (tuk-tuk) rides in Nepal ' +
+          'cities, and wrote the API and business logic behind it.',
+      ],
+      tech: ['Vue.js', 'Vuex', 'JavaScript', 'Node.js', 'Android JS Bridge', 'GPS'],
+      cases: [
+        {
+          label: 'Driver onboarding',
+          detail:
+            'Built the in-app training platform for driver onboarding.',
+        },
+        {
+          label: 'Android JS Bridge',
+          detail:
+            'Built the JavaScript bridge the Android app loads, so web changes ' +
+            'ship without a new APK.',
+        },
+        {
+          label: 'WebView & video playback',
+          detail:
+            'Extended the bridge to the Android WebView and to video playback, ' +
+            'which is what carries in-app driver training content.',
+        },
+        {
+          label: 'GPS interpolation',
+          detail:
+            'Interpolated the noisy GPS stream into a smooth route that reflects ' +
+            'the real path driven.',
+        },
+        {
+          label: 'BNPL & Pathao Points',
+          detail:
+            'Redesigned the BNPL and Pathao Points UI for clarity and ' +
+            'accessibility on high-traffic modules.',
+        },
+      ],
+    },
+    {
+      id: 'ase',
+      position: 'Associate Software Engineer',
+      company: 'Pathao',
+      companyFull: 'Pathao Ltd.',
+      period: 'Apr 2024 — Jun 2024',
+      periodShort: 'Apr – Jun 2024',
+      current: false,
+      summary:
+        'Web ride-hailing for bikes and cars, plus refactoring work on ' +
+        'existing product code.',
+      bullets: [
+        'Developed the web ride-hailing feature for bike and car rides, ' +
+          'extending the service to the web platform.',
+        'Implemented new features on existing projects as the product evolved.',
+        'Refactored functions and optimised code for performance and ' +
+          'maintainability, so later changes landed faster.',
+      ],
+      tech: ['Vue.js', 'JavaScript', 'Express.js'],
+      cases: [
+        {
+          label: 'Bike & car rides on web',
+          detail:
+            'Built the web ride-hailing experience for bike and car rides.',
+        },
+        {
+          label: 'Refactoring',
+          detail:
+            'Refactored and optimised existing functions for performance and ' +
+            'maintainability.',
+        },
+      ],
+    },
+    {
+      id: 'intern',
+      position: 'Intern Software Engineer',
+      company: 'Pathao',
+      companyFull: 'Pathao Ltd.',
+      period: 'Dec 2023 — Mar 2024',
+      periodShort: 'Dec 2023 – Mar 2024',
+      current: false,
+      summary:
+        'Vue and Vuex work on internal dashboards, fixing defects and keeping ' +
+        'them running.',
+      bullets: [
+        'Learned and applied Vue.js and Vuex on real production projects.',
+        'Assisted in resolving issues across projects, improving system ' +
+          'reliability.',
+        'Fixed errors and bugs in dashboards, contributing to smoother ' +
+          'project operations.',
+      ],
+      tech: ['Vue.js', 'Vuex', 'JavaScript'],
+      cases: [
+        {
+          label: 'Dashboard fixes',
+          detail:
+            'Fixed dashboard errors and bugs across internal tools so daily ' +
+            'operations ran smoothly.',
+        },
+      ],
+    },
+    {
+      id: 'devfirm',
+      position: 'Frontend Developer',
+      company: 'Devfirm',
+      companyFull: 'Devfirm Ltd.',
+      period: 'Jun 2023 — Nov 2023',
+      periodShort: 'Jun – Nov 2023',
+      current: false,
+      summary:
+        'E-commerce cart and admin dashboard, a responsive company site, and ' +
+        'Firebase integration.',
+      bullets: [
+        'Developed e-commerce functionality including the shopping cart and ' +
+          'admin dashboard, making the purchase process about 40% faster than ' +
+          'before.',
+        'Designed and developed a responsive company website that increased ' +
+          'user engagement by roughly 30%.',
+        'Integrated Firebase for real-time data storage, and worked with the ' +
+          'team to meet client expectations.',
+      ],
+      tech: ['JavaScript', 'React', 'Firebase', 'Responsive CSS'],
+      cases: [
+        {
+          label: 'Cart + admin dashboard',
+          detail:
+            'Built the e-commerce shopping cart and admin dashboard, cutting the ' +
+            'purchase flow time by about 40%.',
+        },
+        {
+          label: 'Responsive company site',
+          detail:
+            'Designed and built the responsive company website, with user ' +
+            'engagement up around 30%.',
+        },
+        {
+          label: 'Firebase integration',
+          detail:
+            'Integrated Firebase for real-time storage across the product.',
+        },
+      ],
+    },
+  ],
+
+  /* =======================================================================
+   * 5. PROJECTS
+   * ===================================================================== */
+  projects: [
+    {
+      id: 'fintracker',
+      title: 'FinTracker',
+      kind: 'Full-stack finance tracker',
+      status: 'Not publicly linked',
+      description:
+        'A finance tracker for recording income and expense by day, month and ' +
+        'year, with charts that make the data readable.',
+      detail:
+        'Next.js on the front, Express as the API, MySQL for storage, and ' +
+        'charts that turn a month of transactions into something you can read ' +
+        'at a glance. The app ships with Docker and a CI/CD pipeline so the ' +
+        'same build that passes the checks is the one that gets deployed.',
+      stack: ['Next.js', 'Express', 'MySQL', 'Charts', 'Docker', 'CI/CD'],
+      /* No repository link. The public GitHub profile was checked and this
+       * project has no public repository of its own, so pointing a
+       * "Repository" link at the profile would misrepresent it. */
+      links: [],
+      note: 'Walk through the stack with Jarvis or run open fintracker.',
+      terminalTarget: 'fintracker',
+    },
+    {
+      id: 'prizebond',
+      title: 'Prizebond Checker',
+      kind: 'Next.js + MySQL web app',
+      status: 'Live',
+      description:
+        'Check Bangladesh prize bond results instantly by entering bond ' +
+        'numbers and selecting a draw date.',
+      detail:
+        'Bonds are checked on the server against an indexed MySQL store, so ' +
+        'matching stays fast as the result set grows instead of filtering in ' +
+        'the browser. The app handles bulk entry, winning history and CSV ' +
+        'export, and switches between English and Bengali.',
+      stack: ['Next.js 15', 'React 19', 'MySQL', 'Tailwind v4', 'JWT', 'Firebase Auth'],
+      links: [
+        { label: 'Live app', url: 'https://prizebondbd.vercel.app/', kind: 'live' },
+        { label: 'Repository', url: 'https://github.com/shounaksarker/prizebond-checker', kind: 'github' },
+      ],
+      terminalTarget: 'prizebond',
+    },
+    {
+      id: 'eseba',
+      title: 'E-sheba',
+      kind: 'Ward certificate system',
+      status: 'Repository public',
+      description:
+        'A certificate system where people of a ward apply for and receive ' +
+        "councillor's certificates, with a dashboard for councillors to manage " +
+        'applications and certificates.',
+      detail:
+        'Built and shown in front of the Mayor of Dhaka South City Corporation, ' +
+        'an MP and a Councilor. The Next.js and MySQL application handles the ' +
+        'public application flow and the councillor dashboard.',
+      stack: ['Next.js', 'MySQL', 'Laravel', 'Tailwind CSS'],
+      links: [
+        { label: 'Repository', url: 'https://github.com/shounaksarker/eseba', kind: 'github' },
+      ],
+      note: '',
+      terminalTarget: 'eseba',
+    },
+  ],
+
+  /* =======================================================================
+   * 6. SKILLS — grouped, each with a plain-language line
+   * ===================================================================== */
+  skills: [
+    {
+      group: 'Frontend',
+      items: ['React', 'Next.js', 'Vue.js', 'Vuex', 'JavaScript', 'TypeScript', 'HTML', 'CSS'],
+      note: 'Component architecture, SSR, state design and the standards that keep them consistent.',
+    },
+    {
+      group: 'Backend & data',
+      items: ['Node.js', 'Express.js', 'MySQL', 'REST APIs', 'BFF'],
+      note: 'APIs, a backend-for-frontend layer, and indexed queries that stay fast.',
+    },
+    {
+      group: 'Platform',
+      items: ['Docker', 'CI/CD', 'Git', 'GitHub Actions', 'Vercel'],
+      note: 'One path from a commit to a running, checked build.',
+    },
+    {
+      group: 'Mobile & device',
+      items: ['Android JS Bridge', 'GPS interpolation', 'Responsive design'],
+      note: 'Web surfaces that talk to native apps and to real-world GPS noise.',
+    },
+    {
+      group: 'Data & tooling',
+      items: ['Firebase', 'Charts', 'Tailwind CSS', 'HTML5 APIs'],
+      note: 'Real-time storage, readable charts and a light dependency footprint.',
+    },
+  ],
+
+  /* =======================================================================
+   * 7. EDUCATION
+   * ---------------------------------------------------------------------
+   * NOTE: The CV says 2023. The older public portfolio says 2018–2021.
+   * The inconsistency is recorded in LOCAL_CONTENT_REVIEW.md and is NOT
+   * silently resolved here. `sourceNote` states it honestly on the page.
+   * ===================================================================== */
+  education: {
+    degree: 'B.Sc. in Electronics & Communication Engineering',
+    institution: 'Institute of Science and Technology',
+    institutionFull: 'Institute of Science & Technology (National University)',
+    yearPerCv: '2023',
+    yearPerOldPortfolio: '2018 — 2021',
+    displayYear: '2023',
+    detail:
+      'Digital systems, embedded programming and communication theory, with the ' +
+      'focus drifting steadily toward software and the web. Several web-based ' +
+      'academic projects along the way.',
+    sourceNote:
+      'Year shown per the CV (2023). The older public portfolio lists ' +
+      '2018–2021 for the same degree — that discrepancy is unresolved, and ' +
+      'is recorded privately rather than quietly rewritten here.',
+  },
+
+  /* =======================================================================
+   * 8. MUSEUM — certificates and recognition
+   * ---------------------------------------------------------------------
+   * Only items that exist in the public source. No invented assets, dates or
+   * issuing bodies.
+   * ===================================================================== */
+  museum: {
+    intro:
+      'Things that actually happened, as recorded on the public profile.',
+    certificates: [
+      {
+        title: 'Programming With JavaScript',
+        issuer: 'Course certificate',
+        note: 'Listed on the public profile under certificates.',
+      },
+      {
+        title: 'React Basic',
+        issuer: 'Course certificate',
+        note: 'Listed on the public profile under certificates.',
+      },
+      {
+        title: 'Introduction of Frontend Development',
+        issuer: 'Course certificate',
+        note: 'Listed on the public profile under certificates.',
+      },
+    ],
+    recognition: [
+      {
+        title: "Showing the project 'E-sheba'",
+        detail:
+          'Presented in front of the Mayor of Dhaka South City Corporation, an MP ' +
+          'and a Councilor.',
+        note: 'Recorded on the public profile. No image asset is bundled here.',
+      },
+    ],
+  },
+
+  /* =======================================================================
+   * 9. TODO.TXT — the file shown in the Workstation beside the terminal
+   * ---------------------------------------------------------------------
+   * A SAMPLE list. The items are neutral personal chores or work that is
+   * publicly documented — this is not a list of real internal tasks.
+   * Edits live in the browser tab only and are never sent anywhere.
+   * ===================================================================== */
+  todo: {
+    fileName: 'todo.txt',
+    kicker: 'A plain file, kept in plain sight.',
+    description:
+      'The todo.txt format: one task per line, an optional A/B/C priority key, ' +
+      'and a leading "x" to mark something done. Edit it, add to it, tick ' +
+      'items off.',
+    stateNote:
+      'Sample list. Edits stay in this browser tab and are never sent ' +
+      'anywhere — reloading the page resets it.',
+    initialTasks: [
+      'x Put driver training in-app',
+      'x Build a prize bond checker',
+      'A Ship the Vue to React migration',
+      'A Land the SSR and BFF layer',
+      'B Write up the workload views case study',
+      'C Explore the workshop',
+    ],
+  },
+
+  /* =======================================================================
+   * 10. WORKSHOP — the tabbed tool area
+   * ===================================================================== */
+  workshop: {
+    intro:
+      'Small tools, each one built from something real. Open a tab and use it.',
+    tabs: [
+      {
+        id: 'grades',
+        label: 'Grade calculator',
+        title: 'Grade calculator',
+        kicker: 'The one thing every student writes themselves',
+        description:
+          'Enter the marks, get the grade. Bangladeshi university grading ' +
+          'scale, letter grade, and GPA out of 4.00.',
+        controls: [],
+      },
+      {
+        id: 'json',
+        label: 'JSON formatter',
+        title: 'JSON formatter',
+        kicker: 'Make the payload readable',
+        description:
+          'Paste JSON, get it formatted or minified, with errors reported ' +
+          'at the line where they actually happen.',
+        controls: [],
+      },
+      {
+        id: 'regex',
+        label: 'Regex tester',
+        title: 'Regex tester',
+        kicker: 'Match against real text',
+        description:
+          'Type a pattern, paste some text, see every match highlighted with ' +
+          'its capture groups.',
+        controls: [],
+      },
+    ],
+  },
+
+  /* =======================================================================
+   * 10. LAST CALL — the closing note
+   * ===================================================================== */
+  lastCall: {
+    heading: 'Last call',
+    body:
+      'If you are reading this far, you already know what I build. The useful ' +
+      'part now is talking: about the code, about a migration that had to ' +
+      'survive production, or about whether my work fits your team.',
+    cta: 'Send an email',
+    ctaUrl: 'mailto:shounaksarker@gmail.com',
+    secondaryCta: 'See the repositories',
+    secondaryCtaUrl: 'https://github.com/shounaksarker',
+    footnote:
+      'This site is a static page with no analytics, no cookies and no ' +
+      'tracking. Everything you type here runs in your own browser.',
+  },
+
+  /* =======================================================================
+   * 11. readme.txt — the cat
+   * ===================================================================== */
+  readme: {
+    title: 'readme.txt',
+    catIntro:
+      'A cat is asleep on this file. The cat is named Jarvis because it ' +
+      'answers questions, and it is asleep because it is a cat.',
+    body: [
+      'Dear whoever opens this,',
+      '',
+      'My name is Jarvis. I am a cat and I live in this website. My human is ' +
+        'Rajanya Sarker Shounak, a Software Engineer II at Pathao.',
+      '',
+      'Things I know how to do:',
+      '  - sit on the terminal and look busy',
+      '  - answer questions about my human, using only public facts',
+      '  - blink, slowly, when you get something right',
+      '',
+      'Things I will not do:',
+      '  - run arbitrary shell commands',
+      '  - pretend to know things I do not know',
+      '  - send anything anywhere without you asking',
+      '',
+      'If you want to talk to me, press "Ask Shounak". If you want to read the ' +
+        'honest version of this site, the terminal accepts "cat readme.txt".',
+      '',
+      '— Jarvis',
+      '  (asleep)',
+    ],
+  },
+
+  /* =======================================================================
+   * 12. DOCK — the compact launcher
+   * ===================================================================== */
+  dock: [
+    { id: 'terminal', label: 'Terminal', icon: 'terminal', target: '#terminal', hint: 'Run a command' },
+    { id: 'notebook', label: 'Notebook', icon: 'notebook', target: '#education', hint: 'Education, on ruled paper' },
+    { id: 'experience', label: 'Experience', icon: 'experience', target: '#experience', hint: 'The service record' },
+    { id: 'projects', label: 'Projects', icon: 'projects', target: '#projects', hint: 'The casebook' },
+    { id: 'workshop', label: 'Workshop', icon: 'workshop', target: '#workshop', hint: 'Working instruments' },
+    { id: 'museum', label: 'Museum', icon: 'museum', target: '#museum', hint: 'Certificates and recognition' },
+    { id: 'jarvis', label: 'Jarvis', icon: 'jarvis', target: '#robot', hint: 'Ask Shounak' },
+    { id: 'lastcall', label: 'Last Call', icon: 'lastcall', target: '#lastcall', hint: 'Get in touch' },
+  ],
+
+  /* =======================================================================
+   * 12b. WORLD NOTES — one short editorial line per app window.
+   * ===================================================================== */
+  experienceNote:
+    'Five roles, newest first. Each one lists what was actually built, then ' +
+    'the specific case examples that went with it. Nothing here is a ' +
+    'rounded-up job description.',
+  projectsNote:
+    'Three projects written as cases: what the problem was, what it is built ' +
+    'from, and where you can go and look at it yourself.',
+  skillsNote:
+    'Grouped by what the work actually needs, with a note on what each group ' +
+    'is for. Read it as a description of the job, not a keyword list.',
+  museumIntro:
+    'Things that actually happened, as recorded on the public profile.',
+
+  /* =======================================================================
+   * 12c. HERO — the robot's rotating hints, and the world titles.
+   * ===================================================================== */
+  askHints: [
+    'Click me. I answer from public facts only.',
+    'Ask in English, বাংলা or Banglish.',
+    'I will say "I do not know" rather than guess.',
+    'My voice is opt-in. Your microphone is never opened without consent.',
+  ],
+
+  /* =======================================================================
+   * 13. TERMINAL — the allowlist
+   * ---------------------------------------------------------------------
+   * Each command maps to a renderer. Nothing here evaluates anything; the
+   * parser matches an exact command word or an exact phrase, and anything
+   * else gets the "unknown command" answer.
+   * ===================================================================== */
+  terminal: {
+    /* V2 — a real zsh session banner, then the prompt. */
+    banner: 'Last login: Mon Feb 12 09:41:22 on ttys001',
+    greeting: 'Welcome to shounak_os. Type "help" to explore.',
+    prompt: 'visitor@shounak ~ %',
+    hint: '↑ history · Tab completion · Ctrl+L clear',
+    quickCommands: ['help', 'whoami', 'projects', 'cat readme.txt'],
+    commands: [
+      {
+        name: 'help',
+        args: '',
+        description: 'List every command this terminal accepts.',
+      },
+      {
+        name: 'whoami',
+        args: '',
+        description: 'Who this workstation belongs to.',
+      },
+      {
+        name: 'experience',
+        args: '',
+        description: 'Roles, dates and what was actually built in each.',
+      },
+      {
+        name: 'projects',
+        args: '',
+        description: 'Selected projects with stack and links.',
+      },
+      {
+        name: 'open',
+        args: '<project>',
+        description: 'Open a project. Targets: ' + 'fintracker, prizebond, eseba.',
+      },
+      {
+        name: 'skills',
+        args: '',
+        description: 'Skills by area, with a note on what each area is for.',
+      },
+      {
+        name: 'contact',
+        args: '',
+        description: 'Email, GitHub and LinkedIn.',
+      },
+      {
+        name: 'cat',
+        args: 'readme.txt',
+        description: 'Read readme.txt, which is currently being slept on.',
+      },
+      {
+        name: 'ask',
+        args: '[question]',
+        description: 'Ask Shounak a question, in English, Bangla or Banglish.',
+      },
+      {
+        name: 'clear',
+        args: '',
+        description: 'Clear the terminal.',
+      },
+    ],
+    unknownCommand:
+      'command not recognised: {input}\n\nthis shell accepts a fixed list only. ' +
+      'type "help" to see it. nothing is executed — this terminal never runs ' +
+      'shell code.',
+    catUnknown:
+      'cat: {input}: no such file\n\nthe only file here is readme.txt.',
+    // Rendering helpers used by app.js
+    openTargets: ['fintracker', 'prizebond', 'eseba'],
+  },
+
+  /* =======================================================================
+   * 14. JARVIS — the assistant
+   * ---------------------------------------------------------------------
+   * `answers` is keyed by intent id. Each entry has:
+   *   en  : English answer
+   *   bn  : Bangla answer
+   *   bl  : Banglish answer
+   *   links: optional deep links to sections of this page
+   *
+   * If a question does not match any intent, `unknown` is returned. Jarvis is
+   * explicitly allowed to say "I do not know" — it never invents a fact.
+   * ===================================================================== */
+  jarvis: {
+    name: 'Jarvis',
+    greeting:
+      'Ask me about Shounak. English, Bangla or Banglish — all three work. I ' +
+      'answer from public facts only, and I will tell you when I do not know ' +
+      'something.',
+    suggested: [
+      'Who is Shounak?',
+      'What does he do at Pathao?',
+      'Tell me about the Vue to React migration',
+      'What is FinTracker?',
+      'How does the Prizebond Checker work?',
+      'Where did he study?',
+      'How do I contact him?',
+      'What skills does he have?',
+    ],
+    quickIntents: {
+      /* Exact-phrase routing. An exact match always wins, so the seed
+       * questions below can never fall through to the unknown answer.
+       * Keys are matched after case-folding and punctuation stripping. */
+
+      /* --- English seeds --- */
+      'Who is Shounak?': 'who',
+      'What does he do at Pathao?': 'pathao',
+      'Tell me about the Vue to React migration': 'migration',
+      'What is FinTracker?': 'fintracker',
+      'How does the Prizebond Checker work?': 'prizebond',
+      'Where did he study?': 'education',
+      'How do I contact him?': 'contact',
+      'What skills does he have?': 'skills',
+
+      /* --- Bangla seeds --- */
+      'পাঠাওতে তার কাজ কি?': 'pathao',
+      'শৌনক কে?': 'who',
+      'সে কোথায় পড়াশোনা করেছে?': 'education',
+      'কিভাবে যোগাযোগ করব?': 'contact',
+      'তার দক্ষতা কি?': 'skills',
+      'ফিনট্র্যাকার কি?': 'fintracker',
+      'প্রাইজবন্ড চেকার কিভাবে কাজ করে?': 'prizebond',
+
+      /* --- Banglish seeds --- */
+      'shounak pathao te ki kaj kore': 'pathao',
+      'kothay porasona korechilo?': 'education',
+      'ki korte parbe?': 'skills',
+      'contact korte parbo kivabe?': 'contact',
+      'fintracker ki?': 'fintracker',
+      'prizebond checker kivabe kaj kore?': 'prizebond',
+      'shounak ke?': 'who',
+    },
+    answers: {
+      who: {
+        en:
+          'Rajanya Sarker Shounak is a Software Engineer II at Pathao in Dhaka, ' +
+          'Bangladesh. He builds frontend systems — component architecture, ' +
+          'server-side rendering, and the standards that keep a team consistent. ' +
+          'Before Pathao he shipped e-commerce and ride-hailing products at ' +
+          'Devfirm and across four Pathao roles.',
+        bn:
+          'রাজন্য সarker শৌনক পাঠাও-তে সফটওয়্যার ইঞ্জিনিয়ার II হিসেবে কাজ ' +
+          'করেন, ঢাকা, বাংলাদেশ। তিনি ফ্রন্টএন্ড সিস্টেম বানান — কম্পোনেন্ট ' +
+          'আর্কিটেকচার, সার্ভার-সাইড রেন্ডারিং, আর টিমকে একসাথে রাখার স্ট্যান্ডার্ড। ' +
+          'পাঠাওর আগে তিনি Devfirm-এ ই-কমার্স আর রাইড-শেয়ারিং প্রোডাক্ট বানিয়েছেন।',
+        bl:
+          'Rajanya Sarker Shounak ekhon Pathao-te Software Engineer II. Oi frontend ' +
+          'system banay — component architecture, server-side rendering ar team-er ' +
+          'standard. Pathao-er age Devfirm-e e-commerce ar ride-sharing banayechilo.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      pathao: {
+        en:
+          'As Software Engineer II at Pathao since January 2026, he works on a ' +
+          'Vue to React and Next.js migration, an SSR and BFF layer, shared ' +
+          'frontend standards, saved workload views for teams and members, and ' +
+          'support tools that keep ticket note history and give conversation ' +
+          'access by role. Before that he was SE I (July 2024 to December 2025) ' +
+          'on driver onboarding, the Android JS bridge and WebView with video ' +
+          'playback for in-app training, GPS interpolation, and the BNPL and ' +
+          'Pathao Points modules.',
+        bn:
+          '২০২৬ সালের জানুয়ারি থেকে পাঠাও-তে সফটওয়্যার ইঞ্জিনিয়ার II। তিনি Vue থেকে ' +
+          'React ও Next.js-এ মাইগ্রেশন, SSR ও BFF, ফ্রন্টএন্ড স্ট্যান্ডার্ড, টিম ও ' +
+          'সদস্যের জন্য saved workload view, আর টিকেটের নোট ইতিহাস রাখা ও ভূমিকা ' +
+          'অনুযায়ী কনভার্সেশন অ্যাক্সেস দেওয়া সাপোর্ট টুল নিয়ে কাজ করেন। এর আগে SE I ' +
+          '(জুলাই ২০২৪ – ডিসেম্বর ২০২৫) হিসেবে ড্রাইভার অনবোর্ডিং, Android JS ব্রিজ ও ' +
+          'WebView-এ ভিডিও প্লেব্যাক (অ্যাপেই ড্রাইভার প্রশিক্ষণ), GPS ইন্টারপোলেশন আর ' +
+          'BNPL ও Pathao Points নিয়ে কাজ করেছেন।',
+        bl:
+          'Jan 2026 theke Pathao-te Software Engineer II. Vue theke React ar ' +
+          'Next.js migration, SSR/BFF, frontend standards, team ar member der ' +
+          'jonno saved workload view, ar ticket notes history rakha o role ' +
+          'anujayi conversation access dewa support tool-e kaj kore. Age SE I ' +
+          'chilo driver onboarding, Android JS bridge ar WebView-e video ' +
+          'playback (app-ei driver training), GPS interpolation ar BNPL/Pathao ' +
+          'Points-e.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      migration: {
+        en:
+          'It is a Vue codebase moving to React and Next.js, run as the ' +
+          'frontend half of the migration. Both codebases stayed live during ' +
+          'the transition so product surfaces could move one at a time instead ' +
+          'of in one risky cut. Alongside it he authored the frontend standards ' +
+          '— component contracts, data-fetching patterns and the review ' +
+          'checklist — so the new code did not become a different codebase.',
+        bn:
+          'এটা Vue কোডবেস React ও Next.js-এ সরানোর কাজ, মাইগ্রেশনের ফ্রন্টএন্ড অংশ। ' +
+          'ট্রানজিশন চলাকালীন দুটো কোডবেসই লাইভ ছিল, তাই একসাথে ঝুঁকিপূর্ণ কাট না করে একটা ' +
+          'একটা করে সার্ফেস সরানো যায়েছে। সাথে ফ্রন্টএন্ড স্ট্যান্ডার্ড লেখা হয়েছে — কম্পোনেন্ট ' +
+          'কন্ট্রাক্ট, ডেটা ফেচিং প্যাটার্ন আর রিভিউ চেকলিস্ট।',
+        bl:
+          'Vue codebase React ar Next.js-e move hocche, migration-er frontend ' +
+          'pash. Duto codebase transition-e live chilo, tai ekta ekta kore surface ' +
+          'move kora gelo. Sathe frontend standards likhechi — component contract, ' +
+          'data fetching pattern ar review checklist.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      ssr: {
+        en:
+          'The SSR and BFF layer means the server sends a finished page with ' +
+          'data already resolved, instead of shipping an empty shell and ' +
+          'fetching after hydration. The BFF sits between the web layer and the ' +
+          'services behind it so the front end asks for one shaped response ' +
+          'rather than stitching several together in the browser.',
+        bn:
+          'SSR ও BFF লেয়ারে সার্ভার ফাঁকা শেল পাঠানোর বদলে ডেটা রিজলভ করা পুরো পেজ পাঠায়, ' +
+          'হাইড্রেশনের পরে ফেচ না করে। BFF ওয়েব লেয়ার আর পেছনের সার্ভিসের মাঝে থাকে, ' +
+          'ফলে ব্রাউজারে নয়, সার্ভারেই একসাথে জোড়া লাগানো হয়।',
+        bl:
+          'SSR/BFF-te server empty shell pathay na — data resolve kore pura page ' +
+          'pathay, hydration-er por fetch kora lage na. BFF web layer ar services-er ' +
+          'madhye thake, tai browser-e na server-e response ekta jode hoy.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      standards: {
+        en:
+          'He wrote the frontend standards the team builds against: component ' +
+          'contracts, data-fetching patterns and a review checklist. The point ' +
+          'was that a migrating codebase should not quietly become a different ' +
+          'codebase — the rules needed to survive the move.',
+        bn:
+          'তিনি টিমের বিল্ড-এর ভিত্তি ফ্রন্টএন্ড স্ট্যান্ডার্ড লিখেছেন — কম্পোনেন্ট ' +
+          'কন্ট্রাক্ট, ডেটা-ফেচিং প্যাটার্ন আর রিভিউ চেকলিস্ট। মাইগ্রেশনের সময় কোডবেস ' +
+          'অন্যরকম হয়ে যাওয়া উচিত নয় — তাই নিয়মগুলোকে স্থায়ী করা হয়েছে।',
+        bl:
+          'Frontend standards likhechi — component contract, data fetching pattern ' +
+          'ar review checklist. Point: migrating codebase jeno chupchaphe onno ' +
+          'codebase na hoy, tai rule gulo survive korte hobe.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      workload: {
+        en:
+          'The workload work is about saved views. He built workload views ' +
+          'that a team can save, and that members can open individually, so ' +
+          'load is a figure people look up rather than a question they have ' +
+          'to ask. It is the unglamorous work: showing where load really sits, ' +
+          'before it becomes a problem.',
+        bn:
+          'Workload কাজটা মূলত saved view নিয়ে। টিমের জন্য সেভ করা যায় এমন ' +
+          'workload view এবং সদস্যদের আলাদাভাবে খোলা যায় এমন view — তাই লোড নিয়ে ' +
+          'জিজ্ঞেস করতে না হয়ে সংখ্যাটা দেখা যায়। এটা নজরের কাজ নয়, কিন্তু সমস্যা ' +
+          'হওয়ার আগেই লোড কোথায় তা দেখা যায়।',
+        bl:
+          'Workload kaj-ta mainly saved view niye. Team-er jonno save kora jay ' +
+          'emong workload view, ar member der jonno alada kore khola jay — tai ' +
+          'load niye jigges korte na hoy, number ta dekha jay. Unsexy kaj, ' +
+          'kintu problem hobe agei load kothay seta dekha jay.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      handoff: {
+        en:
+          'The support work is about history and permission. A ticket keeps ' +
+          'the history of its notes, so the earlier context is still there ' +
+          'later, and conversation access follows the role of whoever is ' +
+          'looking — not everyone sees every thread. It is unglamorous work, ' +
+          'and it is what makes a support queue survivable.',
+        bn:
+          'সাপোর্ট কাজটা ইতিহাস ও অনুমতি নিয়ে। টিকেটের নোটের ইতিহাস থাকে, তাই ' +
+          'পরের সময়েও আগের কনটেক্সট পাওয়া যায়; আর কথোপকথন দেখার অনুমতি যে ' +
+          'ভূমিকা সেই অনুযায়ী বদলায় — সবাই সব থ্রেড দেখতে পায় না। এটা দেখতে ' +
+          'সাধারণ কাজ, কিন্তু সাপোর্ট কিউ সামলানোর জন্য এটাই দরকার।',
+        bl:
+          'Support kaj-ta history ar permission niye. Ticket-er notes-er history ' +
+          'thake, tai porer somoy-o ager context paoa jay; ar conversation ' +
+          'dekhar access jeta role, seta onujayi bodlay — sobai sob thread dekhay ' +
+          'na. Unsexy kaj, kintu support queue somlanar jonno eta-i dorkar.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      se1: {
+        en:
+          'As SE I from July 2024 to December 2025 he worked on driver ' +
+          'onboarding, a JavaScript bridge for the Android app and its WebView, ' +
+          'GPS interpolation, and the BNPL and Pathao Points modules. The bridge ' +
+          'meant web changes shipped without waiting on a new APK, and the same ' +
+          'bridge carries video playback — which is how in-app driver training ' +
+          'content reaches drivers. The GPS work smoothed a noisy coordinate ' +
+          'stream into a route that matched the real path driven.',
+        bn:
+          'জুলাই ২০২৪ থেকে ডিসেম্বর ২০২৫ পর্যন্ত SE I হিসেবে ড্রাইভার অনবোর্ডিং, Android ' +
+          'অ্যাপ ও তার WebView-এর জাভাস্ক্রিপ্ট ব্রিজ, GPS ইন্টারপোলেশন আর BNPL ও Pathao ' +
+          'Points নিয়ে কাজ করেছেন। ব্রিজের কারণে ওয়েব পরিবর্তন নতুন APK-এর জন্য অপেক্ষা ' +
+          'ছাড়াই যায়, আর একই ব্রিজ ভিডিও প্লেব্যাক নিয়ে যায় — অ্যাপেই ড্রাইভার ' +
+          'প্রশিক্ষণের কনটেন্ট এভাবেই পৌঁছে যায়। GPS কাজটা ছড়িয়ে-ছিটিয়ে আসা ' +
+          'কো-অর্ডিনেট ডেটাকে মসৃণ রাস্তায় বদলেছে।',
+        bl:
+          'Jul 2024 theke Dec 2025 porjonto SE I chilo driver onboarding, Android ' +
+          'app ar WebView-er JS bridge, GPS interpolation ar BNPL/Pathao ' +
+          'Points-e kaj korchi. Bridge-e web change notun APK-r jonno wait ' +
+          'chara-i jay, ar eki bridge video playback nioye — app-ei driver ' +
+          'training content eivabei pouchay. GPS kaj-ta chara command noise-er ' +
+          'data ke smooth route-e poriskar kore.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      ase: {
+        en:
+          'As Associate Software Engineer (April to June 2024) he built the web ' +
+          'ride-hailing feature for bike and car rides, added features to ' +
+          'existing projects, and refactored functions for performance and ' +
+          'maintainability.',
+        bn:
+          'এপ্রিল থেকে জুন ২০২৪ অ্যাসোসিয়েট সফটওয়্যার ইঞ্জিনিয়ার হিসেবে বাইক ও গাড়ির ' +
+          'ওয়েব রাইড-শেয়ারিং ফিচার বানান, বিদ্যমান প্রজেক্টে নতুন ফিচার যোগ করেন, আর ' +
+          'পারফরম্যান্স ও মেইনটেইনেবিলিটির জন্য ফাংশন রিফ্যাক্টর করেন।',
+        bl:
+          'Apr theke Jun 2024 ASE chilo bike ar car-r web ride-sharing feature ' +
+          'banai, existing project-e notun feature add kori, ar performance ' +
+          'maintainability-r jonno function refactor kori.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      intern: {
+        en:
+          'As an intern (December 2023 to March 2024) he learned and applied ' +
+          'Vue.js and Vuex on production projects, helped resolve issues across ' +
+          'projects, and fixed errors and bugs in dashboards.',
+        bn:
+          'ইন্টার্ন (ডিসেম্বর ২০২৩ – মার্চ ২০২৪) হিসেবে Vue.js ও Vuex শিখে প্রোডাকশন ' +
+          'প্রজেক্টে প্রয়োগ করেন, বিভিন্ন প্রজেক্টে ইস্যু সমাধানে সহায়তা করেন, আর ' +
+          'ড্যাশবোর্ডের বাগ ঠিক করেন।',
+        bl:
+          'Intern (Dec 2023 – Mar 2024) chilo Vue.js ar Vuex shekhe production ' +
+          'project-e lagai, different project-e issue solve-e help kori, ar ' +
+          'dashboard-er bug thik kori.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      devfirm: {
+        en:
+          'At Devfirm Ltd. (June to November 2023) as Frontend Developer he built ' +
+          'e-commerce cart and admin dashboard functionality that made the ' +
+          'purchase process about 40% faster, designed a responsive company ' +
+          'website with engagement up around 30%, and integrated Firebase for ' +
+          'real-time storage.',
+        bn:
+          'ডেভফার্ম লিমিটেডে (জুন – নভেম্বর ২০২৩) ফ্রন্টএন্ড ডেভেলপার হিসেবে তিনি ই-কমার্স ' +
+          'কার্ট ও অ্যাডমিন ড্যাশবোর্ড বানান, যা কেনাকাটার প্রক্রিয়াকে প্রায় ৪০% দ্রুত করে; ' +
+          'রেসপন্সিভ কোম্পানি ওয়েবসাইট বানান, ইনগেজমেন্ট প্রায় ৩০% বেড়েছে; আর Firebase ' +
+          'ইন্টিগ্রেট করেন।',
+        bl:
+          'Devfirm-e (Jun – Nov 2023) Frontend Developer hisebe e-commerce cart ar ' +
+          'admin dashboard banai — purchase process prai 40% fast. Responsive ' +
+          'company website banai, engagement 30% bodlay. Firebase-o integrate kori.',
+        links: [{ label: 'Experience', target: '#experience' }],
+      },
+      fintracker: {
+        en:
+          'FinTracker is a finance tracker for recording income and expense by ' +
+          'day, month and year, with charts that make the data readable. It is ' +
+          'built with Next.js, Express and MySQL, and ships with Docker and a ' +
+          'CI/CD pipeline so the build that passes the checks is the one that ' +
+          'gets deployed. There is no public repository or live deployment for ' +
+          'it, so I cannot show you one — the details are here.',
+        bn:
+          'FinTracker এমন একটি ফিন্যান্স ট্র্যাকার যেটা দিন, মাস ও বছর ভিত্তিক আয় ও ব্যয় ' +
+          'রেকর্ড করে, আর চার্ট দিয়ে ডেটা পড়ার মতো করে দেখায়। Next.js, Express ও ' +
+          'MySQL দিয়ে তৈরি, আর Docker ও CI/CD পাইপলাইনের সাথে আসে। এর পাবলিক রিপোজিটরি ' +
+          'বা লাইভ ডিপ্লয়মেন্ট নেই, তাই দেখাতে পারছি না — বিস্তারিত এখানেই আছে।',
+        bl:
+          'FinTracker ekta finance tracker — din, mash ar bochor dhore income ' +
+          'expense record kore, chart-e readable kore. Next.js, Express, MySQL, ' +
+          'ar Docker + CI/CD pipeline soho. Er public repo ba live deployment ' +
+          'nai, tai dekhte parchi na — details ekhanei ache.',
+        links: [{ label: 'Projects', target: '#projects' }],
+      },
+      prizebond: {
+        en:
+          'Prizebond Checker is a web app for checking Bangladesh prize bond ' +
+          'results — enter bond numbers, pick a draw date, and see results ' +
+          'instantly. Matching happens on the server against an indexed MySQL ' +
+          'store, so it stays fast as the result set grows. It also does bulk ' +
+          'entry, winning history, CSV export, and switches between English and ' +
+          'Bengali. It is live at prizebondbd.vercel.app.',
+        bn:
+          'Prizebond Checker বাংলাদেশের প্রাইজ বন্ডের ফলাফল দেখার ওয়েব অ্যাপ — বন্ড নম্বর ' +
+          'দিয়ে ড্র তারিখ বেছে সাথে সাথে ফল দেখা যায়। মিলিং সার্ভারে ইনডেক্স করা MySQL ' +
+          'ডেটার সাথে হয়, তাই ডেটা বাড়লেও দ্রুত থাকে। বাল্ক এন্ট্রি, উইনিং হিস্ট্রি, CSV ' +
+          'এক্সপোর্ট আছে, আর ইংরেজি-বাংলায় বদলানো যায়।',
+        bl:
+          'Prizebond Checker — bond number diye draw date select kore instantly ' +
+          'result dekhay. Matching server-e indexed MySQL store-er sathe hoy, tai ' +
+          'data barleo fast thake. Bulk entry, winning history, CSV export, ar ' +
+          'English-Bangla switch.',
+        links: [
+          { label: 'Live app', target: 'https://prizebondbd.vercel.app/' },
+          { label: 'Projects', target: '#projects' },
+        ],
+      },
+      eseba: {
+        en:
+          'E-sheba is a certificate system where people of a ward apply for and ' +
+          "receive councillor's certificates, with a dashboard for councillors " +
+          'to manage applications and certificates. It was shown in front of ' +
+          'the Mayor of Dhaka South City Corporation, an MP and a Councilor.',
+        bn:
+          'E-sheba একটি সার্টিফিকেট সিস্টেম যেখানে ওয়ার্ডের মানুষ কাউন্সিলরের সার্টিফিকেট ' +
+          'আবেদন করে পান, আর কাউন্সিলরদের জন্য আবেদন ও সার্টিফিকেট ব্যবস্থাপনার ড্যাশবোর্ড আছে। ' +
+          'ঢাকা দক্ষিণ সিটি কর্পোরেশনের মেয়র, এমপি ও কাউন্সিলরের সামনে এটি উপস্থাপন করা ' +
+          'হয়েছিল।',
+        bl:
+          'E-sheba ekta certificate system — ward er manush councillor-er certificate ' +
+          'apply kore, ar councillor-ra dashboard-e manage kore. Dhaka South City ' +
+          'Corporation-er mayor, MP ar councilor-er shamne present kora hoyechilo.',
+        links: [
+          { label: 'Projects', target: '#projects' },
+          { label: 'Museum', target: '#museum' },
+        ],
+      },
+      education: {
+        en: 'He studied Electronics & Communication Engineering at the Institute of Science & Technology (National University), graduating in 2023.',
+        bn: 'তিনি ইনস্টিটিউট অব সায়েন্স অ্যান্ড টেকনোলজি (ন্যাশনাল ইউনিভার্সিটি) থেকে ২০২৩ সালে ইলেকট্রনিক্স ও কমিউনিকেশন ইঞ্জিনিয়ারিংয়ে বি.এসসি. সম্পন্ন করেছেন।',
+        bl: 'Institute of Science & Technology (National University)-te Electronics & Communication Engineering-e B.Sc. korechen. 2023-e pass korechen.',
+        links: [{ label: 'Education', target: '#education' }],
+      },
+      skills: {
+        en:
+          'Frontend: React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ' +
+          'and CSS. Backend and data: Node.js, Express, MySQL, REST APIs and a ' +
+          'BFF layer. Platform: Docker, CI/CD, Git, GitHub Actions and Vercel. ' +
+          'Also Android JS bridge work, GPS interpolation and responsive design.',
+        bn:
+          'ফ্রন্টএন্ড: React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ও ' +
+          'CSS। ব্যাকএন্ড ও ডেটা: Node.js, Express, MySQL, REST API ও BFF। প্ল্যাটফর্ম: ' +
+          'Docker, CI/CD, Git, GitHub Actions ও Vercel। এছাড়া Android JS ব্রিজ, GPS ' +
+          'ইন্টারপোলেশন ও রেসপন্সিভ ডিজাইন।',
+        bl:
+          'Frontend — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript. ' +
+          'Backend — Node.js, Express, MySQL, REST API, BFF. Platform — Docker, ' +
+          'CI/CD, Git, GitHub Actions, Vercel. Sathe Android JS bridge, GPS ' +
+          'interpolation ar responsive design.',
+        links: [{ label: 'Skills', target: '#skills' }],
+      },
+      contact: {
+        en:
+          'Email is the fastest way: shounaksarker@gmail.com. GitHub is ' +
+          'github.com/shounaksarker and LinkedIn is linkedin.com/in/shounaksarker.',
+        bn:
+          'ইমেইলই সবচেয়ে দ্রুত উপায়: shounaksarker@gmail.com। GitHub — ' +
+          'github.com/shounaksarker, LinkedIn — linkedin.com/in/shounaksarker।',
+        bl:
+          'Email-i sobcheye fast: shounaksarker@gmail.com. GitHub — ' +
+          'github.com/shounaksarker, LinkedIn — linkedin.com/in/shounaksarker.',
+        links: [{ label: 'Contact', target: '#contact' }],
+      },
+      projects: {
+        en:
+          'Three projects. FinTracker is a finance tracker built with ' +
+          'Next.js, Express and MySQL, with charts and a Docker and CI/CD ' +
+          'pipeline — it has no public repository or deployment, so there is ' +
+          'no link to it. Prizebond Checker is a live Next.js and MySQL app ' +
+          'for checking Bangladesh prize bond results with server-side ' +
+          'indexed matching. E-sheba is a ward certificate system whose ' +
+          'repository is public, and it was presented to city corporation ' +
+          'officials.',
+        bn:
+          'তিনটি প্রজেক্ট। FinTracker — Next.js, Express ও MySQL দিয়ে তৈরি ' +
+          'ফিন্যান্স ট্র্যাকার, চার্ট ও Docker/CI/CD পাইপলাইন সহ — এর পাবলিক ' +
+          'রিপোজিটরি বা ডিপ্লয়মেন্ট নেই, তাই লিংক নেই। Prizebond Checker — ' +
+          'বাংলাদেশের প্রাইজ বন্ড ফলাফল দেখার লাইভ Next.js ও MySQL অ্যাপ, সার্ভার-সাইড ' +
+          'ইনডেক্সড ম্যাচিং সহ। E-sheba — একটি ওয়ার্ড সার্টিফিকেট সিস্টেম, এর রিপোজিটরি ' +
+          'পাবলিক, আর এটা সিটি কর্পোরেশনের কর্মকর্তাদের সামনে উপস্থাপিত হয়েছিল।',
+        bl:
+          'Tin project. FinTracker — Next.js, Express, MySQL, chart ar ' +
+          'Docker/CI/CD — er public repo ba deployment nai, tai link nai. ' +
+          'Prizebond Checker — live Next.js + MySQL app, server-side indexed ' +
+          'matching. E-sheba — ward certificate system, er repo public, ar city ' +
+          'corporation er karmathor shamne present hoyechilo.',
+        links: [{ label: 'Projects', target: '#projects' }],
+      },
+      terminal: {
+        en:
+          'The terminal is a fixed, read-only command list. It accepts: help, ' +
+          'whoami, experience, projects, open fintracker, skills, contact, ' +
+          'cat readme.txt, ask and clear. It never executes shell code, there is ' +
+          'no eval, and unknown commands are refused.',
+        bn:
+          'টার্মিনালটি একটি নির্দিষ্ট, রিড-অনলি কমান্ড তালিকা। এটি গ্রহণ করে: help, ' +
+          'whoami, experience, projects, open fintracker, skills, contact, ' +
+          'cat readme.txt, ask ও clear। এটি কখনো শেল কোড চালায় না, eval নেই, আর ' +
+          'অজানা কমান্ড প্রত্যাখ্যান করা হয়।',
+        bl:
+          'Terminal ekta fixed read-only command list. Niyobe: help, whoami, ' +
+          'experience, projects, open fintracker, skills, contact, cat readme.txt, ' +
+          'ask, clear. Shell code chay na, eval nai, unknown command refuse hoy.',
+        links: [{ label: 'Terminal', target: '#terminal' }],
+      },
+      readme: {
+        en:
+          'readme.txt is short: it is a note from Jarvis, the cat who lives in ' +
+          'this site. The cat answers questions using public facts only, and ' +
+          'says so when it does not know something. The terminal command is ' +
+          '"cat readme.txt".',
+        bn:
+          'readme.txt ছোট একটি টীকা — এটি এই সাইটে থাকা বিড়াল জার্ভিসের কাছ থেকে। ' +
+          'বিড়াল শুধু পাবলিক তথ্য দিয়ে প্রশ্নের উত্তর দেয়, আর না জানলে তা বলে দেয়। ' +
+          'টার্মিনাল কমান্ডটি "cat readme.txt"।',
+        bl:
+          'readme.txt choto ekta note — site-er cat Jarvis er theke. Cat public ' +
+          'fact diye answer dey, na janle bole dey. Terminal command: "cat readme.txt".',
+        links: [{ label: 'Terminal', target: '#terminal' }],
+      },
+      museum: {
+        en:
+          'The museum holds three certificates — Programming With JavaScript ' +
+          '(2022), React Basic (2023) and Introduction of Frontend Development — ' +
+          'plus the recognition for showing E-sheba in front of the Mayor of ' +
+          'Dhaka South City Corporation, an MP and a Councilor.',
+        bn:
+          'মিউজিয়ামে তিনটি সার্টিফিকেট আছে — Programming With JavaScript (২০২২), ' +
+          'React Basic (২০২৩) আর Introduction of Frontend Development — সাথে ঢাকা দক্ষিণ ' +
+          'সিটি কর্পোরেশনের মেয়র, এমপি ও কাউন্সিলরের সামনে E-sheba উপস্থাপনের স্বীকৃতি।',
+        bl:
+          'Museum-e tin certificate — Programming With JavaScript (2022), React ' +
+          'Basic (2023) ar Introduction of Frontend Development. Sathe Dhaka ' +
+          'South City Corporation-er mayor, MP ar councilor-er shamne E-sheba ' +
+          'present-er recognition.',
+        links: [{ label: 'Museum', target: '#museum' }],
+      },
+      availability: {
+        en:
+          'The public record does not state availability for new roles, so I ' +
+          'cannot tell you either way. The reliable channel is email: ' +
+          'shounaksarker@gmail.com.',
+        bn:
+          'পাবলিক তথ্যে নতুন ভূমিকার জন্য প্রাপ্যতা উল্লেখ নেই, তাই আমি নিশ্চিত করে বলতে ' +
+          'পারছি না। নির্ভরযোগ্য উপায় ইমেইল: shounaksarker@gmail.com।',
+        bl:
+          'Public record-e new role-er availability nai, tai sure kore bolte parchi ' +
+          'na. Reliable upay email: shounaksarker@gmail.com.',
+        links: [{ label: 'Contact', target: '#contact' }],
+      },
+      thanks: {
+        en: 'Any time. Ask me something harder.',
+        bn: 'সবসময়। আরও কঠিন কিছু জিজ্ঞেস করুন।',
+        bl: 'Kono somoy. Ektu kothin kichu jigges korun.',
+      },
+      greeting: {
+        en: 'Hello. Ask me about Shounak, his work, his projects or how to contact him.',
+        bn: 'হ্যালো। শৌনকের কাজ, প্রজেক্ট বা যোগাযোগ নিয়ে জিজ্ঞেস করুন।',
+        bl: 'Hello. Shounak-er kaj, projects ba contact niye jigges korun.',
+      },
+    },
+    // Used when no intent matches. It must stay honest.
+    unknown: {
+      en:
+        "I do not have a verified public answer for that. I only answer from " +
+        "Shounak's public record — experience, projects, education, skills and " +
+        "contact — and I will not guess. Try \"help\", or ask about the " +
+        "migration, SSR, FinTracker, the Prizebond Checker, or how to contact him.",
+      bn:
+        'এর জন্য আমার কাছে যাচাই করা পাবলিক উত্তর নেই। আমি শুধু শৌনকের পাবলিক রেকর্ড ' +
+        'থেকে উত্তর দিই — অভিজ্ঞতা, প্রজেক্ট, শিক্ষা, দক্ষতা ও যোগাযোগ — আর অনুমান করি না। ' +
+        '"help" লিখুন, অথবা মাইগ্রেশন, SSR, FinTracker, Prizebond Checker বা যোগাযোগ ' +
+        'নিয়ে জিজ্ঞেস করুন।',
+      bl:
+        'Eitar jonno amar kache verified public answer nai. Ami shudhu Shounak-er ' +
+        'public record theke answer dei — experience, projects, education, skills ' +
+        'ar contact — ar guess kori na. "help" likhun, ba migration, SSR, ' +
+        'FinTracker, Prizebond Checker ba contact niye jigges korun.',
+    },
+    // Voice disclosure text. Shown before the user turns the microphone on.
+    voiceDisclosure: {
+      title: 'Before you turn the microphone on',
+      body:
+        'Voice is optional. If you enable it, this page uses your browser\'s ' +
+        'built-in speech recognition to turn what you say into text, and your ' +
+        'browser\'s speech synthesis to read my reply aloud. ' +
+        'Both happen on your own device using your browser\'s own engine — ' +
+        'there is no server call, no API key, and nothing is recorded or sent ' +
+        'anywhere by this site. Your browser may still use a network service ' +
+        'for its own speech features, which is outside this site\'s control.',
+      privacy:
+        'Everything on this page runs locally in your browser. There are no ' +
+        'analytics, no cookies and no tracking.',
+      fallback:
+        'You can type instead — the microphone is never required.',
+    },
+  },
+
+  /* =======================================================================
+   * 15. FOOTER
+   * ===================================================================== */
+  footer: {
+    note:
+      'Built by hand with vanilla HTML, CSS and JavaScript. No frameworks, no ' +
+      'build step, no tracking.',
+    colophon:
+      'Set in the browser using system serif and monospace faces. The cat is ' +
+      'drawn in SVG and has not been consulted on the copy.',
+  },
+};

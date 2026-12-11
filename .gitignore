@@ -1,0 +1,23 @@
+# Verification artifacts (local only, never published)
+.verify-shots/
+.v2-shots/
+.verify-results.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Dependencies and build output (this site has none, but stay safe)
+node_modules/
+dist/
+
+# Local env
+.env*.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

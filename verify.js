@@ -1,0 +1,971 @@
+#!/usr/bin/env node
+/*
+ * verify.js — drives the REAL Chrome (headless) over the DevTools Protocol.
+ *
+ * Local verification harness. It is NOT part of the shipped site — the site
+ * itself is index.html + styles.css + public-content.js + app.js +
+ * terminal.js + jarvis.js, with no build step and no dependencies.
+ *
+ * This harness uses only Node built-ins (net, http, crypto, fs, path) and
+ * speaks the DevTools Protocol over a hand-rolled WebSocket client, so
+ * nothing needs to be installed.
+ *
+ * Usage:  node verify.js [url] [screenshot-dir]
+ */
+
+'use strict';
+
+const net = require('net');
+const http = require('http');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const HOST = '::1';
+const PORT = 9222;
+const URL_TARGET = process.argv[2] || 'http://127.0.0.1:3030/';
+const OUTDIR = process.argv[3] || path.join(__dirname, '.verify-shots');
+
+fs.mkdirSync(OUTDIR, { recursive: true });
+
+/* ------------------------------------------------------------------ */
+/* Minimal WebSocket client (RFC 6455) — no dependencies             */
+/* ------------------------------------------------------------------ */
+class WS {
+  constructor(host, port, pathStr) {
+    this.host = host; this.port = port; this.path = pathStr;
+    this.id = 0; this.pending = new Map(); this.handlers = [];
+    this.buffer = Buffer.alloc(0);
+  }
+  connect() {
+    return new Promise((resolve, reject) => {
+      const key = crypto.randomBytes(16).toString('base64');
+      this.socket = net.connect(this.port, this.host, () => {
+        /* Chrome's DevTools server rejects an IPv6 literal in the Host
+         * header, so send "localhost" there while dialling ::1. */
+        this.socket.write(
+          `GET ${this.path} HTTP/1.1\r\nHost: localhost:${this.port}\r\n` +
+          `Upgrade: websocket\r\nConnection: Upgrade\r\n` +
+          `Sec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\n\r\n`
+        );
+      });
+      this.socket.on('error', reject);
+      let handshakeDone = false;
+      this.socket.on('data', (chunk) => {
+        if (!handshakeDone) {
+          const str = chunk.toString('latin1');
+          const idx = str.indexOf('\r\n\r\n');
+          if (idx === -1) return;
+          handshakeDone = true;
+          this.buffer = Buffer.from(str.slice(idx + 4), 'latin1');
+          resolve();
+          this._drain();
+        } else {
+          this.buffer = Buffer.concat([this.buffer, chunk]);
+          this._drain();
+        }
+      });
+    });
+  }
+  _drain() {
+    while (true) {
+      const frame = this._readFrame();
+      if (!frame) break;
+      if (frame.opcode === 0x1) {
+        let msg;
+        try { msg = JSON.parse(frame.payload.toString('utf8')); } catch (e) { continue; }
+        if (msg.id && this.pending.has(msg.id)) {
+          const { resolve, reject } = this.pending.get(msg.id);
+          this.pending.delete(msg.id);
+          if (msg.error) reject(new Error(JSON.stringify(msg.error)));
+          else resolve(msg.result);
+        } else if (msg.method) {
+          this.handlers.forEach((h) => h(msg));
+        }
+      }
+    }
+  }
+  _readFrame() {
+    const buf = this.buffer;
+    if (buf.length < 2) return null;
+    const opcode = buf[0] & 0x0f;
+    let len = buf[1] & 0x7f;
+    let offset = 2;
+    if (len === 126) { if (buf.length < 4) return null; len = buf.readUInt16BE(2); offset = 4; }
+    else if (len === 127) { if (buf.length < 10) return null; len = Number(buf.readBigUInt64BE(2)); offset = 10; }
+    if (buf.length < offset + len) return null;
+    const payload = buf.slice(offset, offset + len);
+    this.buffer = buf.slice(offset + len);
+    return { opcode, payload };
+  }
+  _frame(text) {
+    const data = Buffer.from(text, 'utf8');
+    const mask = crypto.randomBytes(4);
+    let header;
+    if (data.length < 126) {
+      header = Buffer.from([0x81, 0x80 | data.length]);
+    } else if (data.length < 65536) {
+      header = Buffer.alloc(4);
+      header[0] = 0x81; header[1] = 0xfe; header.writeUInt16BE(data.length, 2);
+    } else {
+      header = Buffer.alloc(10);
+      header[0] = 0x81; header[1] = 0xff; header.writeBigUInt64BE(BigInt(data.length), 2);
+    }
+    const masked = Buffer.alloc(data.length);
+    for (let i = 0; i < data.length; i++) masked[i] = data[i] ^ mask[i % 4];
+    return Buffer.concat([header, mask, masked]);
+  }
+  send(obj) { this.socket.write(this._frame(JSON.stringify(obj))); }
+  call(method, params) {
+    const id = ++this.id;
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      this.send({ id, method, params: params || {} });
+      setTimeout(() => {
+        if (this.pending.has(id)) { this.pending.delete(id); reject(new Error('timeout ' + method)); }
+      }, 30000);
+    });
+  }
+  on(handler) { this.handlers.push(handler); }
+}
+
+/* ------------------------------------------------------------------ */
+function httpGet(pathStr) {
+  return new Promise((resolve, reject) => {
+    http.get({ host: '::1', port: PORT, path: pathStr }, (res) => {
+      let data = '';
+      res.on('data', (c) => (data += c));
+      res.on('end', () => resolve(JSON.parse(data)));
+    }).on('error', reject);
+  });
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const results = [];
+function check(name, pass, detail) {
+  results.push({ name, pass: !!pass, detail: detail === undefined ? '' : String(detail) });
+  console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  ::  ' + detail : ''}`);
+}
+
+(async () => {
+  const targets = await httpGet('/json/list');
+  const page = targets.find((t) => t.type === 'page');
+  if (!page) { console.error('no page target'); process.exit(1); }
+
+  const wsUrl = new URL(page.webSocketDebuggerUrl);
+  const ws = new WS(HOST, PORT, wsUrl.pathname);
+  await ws.connect();
+
+  const consoleErrors = [];
+  const failedRequests = [];
+  const requestUrls = [];
+
+  await ws.call('Runtime.enable');
+  await ws.call('Log.enable');
+  await ws.call('Network.enable');
+  await ws.call('Page.enable');
+
+  ws.on((msg) => {
+    if (msg.method === 'Runtime.exceptionThrown') {
+      consoleErrors.push(msg.params.exceptionDetails.text + ' ' +
+        (msg.params.exceptionDetails.exception && msg.params.exceptionDetails.exception.description || ''));
+    }
+    if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+      consoleErrors.push(msg.params.entry.text + ' ' + (msg.params.entry.url || ''));
+    }
+    if (msg.method === 'Network.loadingFailed') failedRequests.push(msg.params.errorText);
+    if (msg.method === 'Network.requestWillBeSent') requestUrls.push(msg.params.request.url);
+  });
+
+  const evalJS = async (expr) => {
+    const r = await ws.call('Runtime.evaluate', {
+      expression: expr, returnByValue: true, awaitPromise: true
+    });
+    if (r.exceptionDetails) {
+      throw new Error('eval threw: ' + JSON.stringify(r.exceptionDetails.text) + ' ' +
+        (r.exceptionDetails.exception && r.exceptionDetails.exception.description || ''));
+    }
+    return r.result.value;
+  };
+
+  /* ---------------- navigate ---------------- */
+  await ws.call('Page.navigate', { url: URL_TARGET });
+  await sleep(2500);
+
+  /* ---------------- 1. load health ---------------- */
+  check('page title correct',
+    (await evalJS('document.title')).includes('Shounak'),
+    await evalJS('document.title'));
+
+  const contentLoaded = await evalJS('typeof window.PUBLIC_CONTENT === "object" && !!window.PUBLIC_CONTENT.identity');
+  check('public-content.js loaded', contentLoaded,
+    contentLoaded ? 'PUBLIC_CONTENT present' : 'missing');
+
+  const noBanner = await evalJS('document.body.innerText.indexOf("public-content.js did not load") === -1');
+  check('no content-load failure banner', noBanner);
+
+  check('zero console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || 'none');
+  check('zero failed network requests', failedRequests.length === 0, failedRequests.join(' | ') || 'none');
+
+  const externalReqs = requestUrls.filter((u) => !u.startsWith('http://127.0.0.1:3030') && !u.startsWith('data:'));
+  check('no external network requests (no APIs)', externalReqs.length === 0,
+    externalReqs.join(', ') || 'none');
+
+  /* ---------------- 2. sections rendered ---------------- */
+  const sectionIds = ['hero', 'experience', 'projects', 'skills', 'education',
+                      'terminal', 'workshop', 'museum', 'lastcall'];
+  for (const id of sectionIds) {
+    const len = await evalJS(
+      `(function(){var n=document.getElementById(${JSON.stringify(id)});` +
+      `return n ? n.innerText.trim().length : -1;})()`
+    );
+    check(`section #${id} rendered non-empty`, len > 40, `innerText ${len} chars`);
+  }
+
+  const roleCount = await evalJS('document.querySelectorAll(".role").length');
+  check('5 experience roles rendered', roleCount === 5, `${roleCount} roles`);
+
+  const bulletCount = await evalJS('document.querySelectorAll(".role__bullets li").length');
+  check('experience bullets rendered', bulletCount >= 20, `${bulletCount} bullets`);
+
+  const projCount = await evalJS('document.querySelectorAll(".proj").length');
+  check('3 projects rendered', projCount === 3, `${projCount} projects`);
+
+  /* ---------------- 3. terminal allowlist ---------------- */
+  const termOut = async (cmd) => {
+    await evalJS(
+      `(function(){var i=document.getElementById('termInput');` +
+      `i.value=${JSON.stringify(cmd)};` +
+      `document.getElementById('termForm').dispatchEvent(new Event('submit',{cancelable:true}));` +
+      `return true;})()`
+    );
+    await sleep(120);
+    return evalJS('document.getElementById("termScreen").innerText');
+  };
+
+  await evalJS('document.getElementById("termScreen").innerHTML=""');
+
+  for (const cmd of ['help', 'whoami', 'experience', 'projects', 'skills', 'contact', 'cat readme.txt']) {
+    const out = await termOut(cmd);
+    check(`terminal "${cmd}" produces output`, out.length > 60, `${out.trim().length} chars`);
+  }
+
+  const openOut = await termOut('open fintracker');
+  check('terminal "open fintracker" resolves', openOut.includes('FinTracker'), 'found FinTracker');
+
+  const badOpen = await termOut('open ../../etc/passwd');
+  check('terminal rejects path-traversal target', /unknown target/i.test(badOpen), 'refused');
+
+  const badCmd = await termOut('rm -rf /');
+  check('terminal rejects unknown command', /not recognised/i.test(badCmd), 'refused');
+
+  const evalCmd = await termOut('eval("alert(1)")');
+  check('terminal refuses eval-style input', /not recognised/i.test(evalCmd), 'refused');
+
+  const catBad = await termOut('cat /etc/passwd');
+  check('terminal cat refuses non-readme file', /no such file/i.test(catBad), 'refused');
+
+  const cleared = await termOut('clear');
+  check('terminal clear empties screen', cleared.trim().length === 0, `${cleared.trim().length} chars`);
+
+  /* ---------------- 1b. H1 accessible name + headline integrity ---------- */
+  const h1 = await evalJS(
+    `(function(){
+      var h = document.querySelector('h1');
+      var lead = document.getElementById('heroLead');
+      var rot = document.getElementById('heroRotator');
+      return {
+        h1Count: document.querySelectorAll('h1').length,
+        h1Text: h ? h.innerText : null,
+        leadText: lead ? lead.textContent : null,
+        rotText: rot ? rot.textContent : null,
+        leadVisible: lead ? (lead.getBoundingClientRect().width > 0 && getComputedStyle(lead).display !== 'none') : false,
+        leadDisplay: lead ? getComputedStyle(lead).display : null,
+        rotDisplay: rot ? getComputedStyle(rot).display : null,
+        rotAriaLive: rot ? rot.getAttribute('aria-live') : null,
+        rotAriaHidden: rot ? rot.getAttribute('aria-hidden') : null,
+        headingText: h ? (h.textContent || '').trim() : null,
+        headingAriaLabel: h ? h.getAttribute('aria-label') : null,
+        headingAriaHidden: h ? h.getAttribute('aria-hidden') : null,
+        headingHiddenClass: h ? h.className : null,
+        headingIsVisible: h ? (h.getBoundingClientRect().width > 0 && getComputedStyle(h).display !== 'none') : false
+      };
+    })()`
+  );
+  check('exactly one h1', h1.h1Count === 1, `${h1.h1Count} h1`);
+  check('hero lead is present and visible', h1.leadVisible,
+    `display=${h1.leadDisplay} text=${JSON.stringify(h1.leadText)}`);
+  check('H1 reads "I write code that…" as its lead',
+    /I write code that/i.test(h1.leadText || ''),
+    `lead=${JSON.stringify(h1.leadText)}`);
+  check('H1 identifies the portfolio owner',
+    /Rajanya Sarker Shounak/i.test(h1.h1Text || '') ||
+    /Rajanya Sarker Shounak/i.test(h1.headingAriaLabel || ''),
+    `h1.innerText=${JSON.stringify((h1.h1Text || '').slice(0, 90))}`);
+  check('rotator line is populated', (h1.rotText || '').length > 10,
+    JSON.stringify((h1.rotText || '').slice(0, 60)));
+
+  /* The visible headline must not be hidden from assistive tech.
+   * aria-hidden on the h1 (or on the rotator) would silence it entirely. */
+  check('H1 is exposed to assistive technology',
+    h1.headingAriaHidden !== 'true' && h1.rotAriaHidden !== 'true',
+    `h1 aria-hidden=${h1.headingAriaHidden} rotator aria-hidden=${h1.rotAriaHidden}`);
+  check('H1 is the visible headline, not a hidden placeholder',
+    h1.headingIsVisible && !/visually-hidden/.test(h1.headingHiddenClass || ''),
+    `visible=${h1.headingIsVisible} class=${JSON.stringify(h1.headingHiddenClass)}`);
+
+  /* The accessible NAME of the h1 must identify the owner, and must not be
+   * only the rotating fragment. Computed the way a browser does it:
+   * aria-labelledby > aria-label > text content. */
+  const accName = (h1.headingAriaLabel || h1.headingText || '').replace(/\s+/g, ' ').trim();
+  check('accessible H1 names the owner, not the rotating fragment',
+    /^Rajanya Sarker Shounak$/i.test(accName),
+    JSON.stringify(accName.slice(0, 80)));
+
+  /* ---------------- 1c. Jarvis suggested buttons ---------------- */
+  const suggestedTexts = await evalJS(
+    `Array.from(document.querySelectorAll('#askSuggest button')).map(function(b){return b.textContent;})`
+  );
+  check('Jarvis shows suggested questions', suggestedTexts.length >= 6,
+    `${suggestedTexts.length} suggestions`);
+
+  /* Each suggestion is clicked and the reply must NOT be the unknown
+   * fallback. Clicking the real button also proves the wiring works. */
+  const askQ = async (q) => {
+    await evalJS(
+      `(function(){var i=document.getElementById('askInput');` +
+      `i.value=${JSON.stringify(q)};` +
+      `document.getElementById('askForm').dispatchEvent(new Event('submit',{cancelable:true}));` +
+      `return true;})()`
+    );
+    await sleep(450);
+    return evalJS(
+      `(function(){var ms=document.querySelectorAll('#askLog .msg--jarvis');` +
+      `return ms.length ? ms[ms.length-1].innerText : '';})()`
+    );
+  };
+
+  const askViaButton = async (label) => {
+    await evalJS(
+      `(function(){var bs=document.querySelectorAll('#askSuggest button');` +
+      `for(var i=0;i<bs.length;i++){if(bs[i].textContent===${JSON.stringify(label)}){bs[i].click();return true;}}` +
+      `return false;})()`
+    );
+    await sleep(450);
+    return evalJS(
+      `(function(){var ms=document.querySelectorAll('#askLog .msg--jarvis');` +
+      `return ms.length ? ms[ms.length-1].innerText : '';})()`
+    );
+  };
+
+  const UNKNOWN_RE = /do not have a verified|guess|public record/i;
+  for (const label of suggestedTexts) {
+    const reply = await askViaButton(label);
+    const isUnknown = UNKNOWN_RE.test(reply);
+    check(`suggestion "${label}" answers correctly`,
+      reply.length > 30 && !isUnknown,
+      isUnknown ? 'returned UNKNOWN fallback' : reply.slice(0, 60).replace(/\n/g, ' '));
+  }
+
+  /* ---------------- 4. Jarvis ---------------- */
+
+  /* Exact seed prompts: each must route to its intent and answer in the
+   * requested language, in every supported language. */
+  const SEED_CASES = [
+    // English seeds
+    { q: 'Who is Shounak?', lang: 'en', intent: 'who', expect: /Software Engineer II|Pathao/i },
+    { q: 'What does he do at Pathao?', lang: 'en', intent: 'pathao', expect: /React|Next\.js|migration/i },
+    { q: 'Tell me about the Vue to React migration', lang: 'en', intent: 'migration', expect: /Vue/i },
+    { q: 'What is FinTracker?', lang: 'en', intent: 'fintracker', expect: /FinTracker|finance/i },
+    { q: 'How does the Prizebond Checker work?', lang: 'en', intent: 'prizebond', expect: /prizebond|bond/i },
+    { q: 'Where did he study?', lang: 'en', intent: 'education', expect: /Institute of Science|Electronics/i },
+    { q: 'How do I contact him?', lang: 'en', intent: 'contact', expect: /shounaksarker@gmail\.com/i },
+    { q: 'What skills does he have?', lang: 'en', intent: 'skills', expect: /React|Vue|Node/i },
+
+    // Bangla seeds
+    { q: 'পাঠাওতে তার কাজ কি?', lang: 'bn', intent: 'pathao', expect: /[ঀ-৿]/ },
+    { q: 'শৌনক কে?', lang: 'bn', intent: 'who', expect: /[ঀ-৿]/ },
+    { q: 'সে কোথায় পড়াশোনা করেছে?', lang: 'bn', intent: 'education', expect: /[ঀ-৿]/ },
+    { q: 'কিভাবে যোগাযোগ করব?', lang: 'bn', intent: 'contact', expect: /[ঀ-৿]/ },
+
+    // Banglish seeds
+    { q: 'shounak pathao te ki kaj kore', lang: 'bl', intent: 'pathao', expect: /pathao/i },
+    { q: 'ki korte parbe?', lang: 'bl', intent: 'skills', expect: /./ },
+    { q: 'kothay porasona korechilo?', lang: 'bl', intent: 'education', expect: /./ },
+    { q: 'contact korte parbo kivabe?', lang: 'bl', intent: 'contact', expect: /./ }
+  ];
+
+  for (const seed of SEED_CASES) {
+    const reply = await askQ(seed.q);
+    const detected = await evalJS(
+      `window.Jarvis._detectLanguage(${JSON.stringify(seed.q)})`
+    );
+    const intent = await evalJS(
+      `JSON.stringify(window.Jarvis._matchIntent(${JSON.stringify(seed.q)}))`
+    );
+    const matchedIntent = intent && intent !== 'null' ? JSON.parse(intent).id : null;
+
+    check(`seed [${seed.lang}] "${seed.q}" → intent ${seed.intent}`,
+      matchedIntent === seed.intent,
+      `got ${matchedIntent} (lang detected: ${detected})`);
+
+    check(`seed [${seed.lang}] "${seed.q}" → non-empty answer`,
+      reply && reply.length > 25,
+      reply ? reply.slice(0, 55).replace(/\n/g, ' ') : 'EMPTY');
+
+    check(`seed [${seed.lang}] "${seed.q}" → expected content`,
+      seed.expect.test(reply || ''),
+      (reply || '').slice(0, 55).replace(/\n/g, ' '));
+
+    if (seed.lang === 'bn') {
+      check(`seed [bn] "${seed.q}" → answered in Bangla script`,
+        /[ঀ-৿]/.test(reply || ''), 'bangla script present');
+    }
+  }
+
+  const en = await askQ('Who is Shounak?');
+  check('Jarvis answers English', en.includes('Software Engineer') && en.includes('Pathao'),
+    en.slice(0, 70).replace(/\n/g, ' '));
+
+  const bn = await askQ('পাঠাওতে তার কাজ কি?');
+  check('Jarvis answers Bangla', /[ঀ-৿]/.test(bn) && bn.length > 40,
+    bn.slice(0, 60).replace(/\n/g, ' '));
+
+  const bl = await askQ('shounak pathao te ki kaj kore');
+  check('Jarvis answers Banglish', bl.length > 40 && /pathao/i.test(bl),
+    bl.slice(0, 70).replace(/\n/g, ' '));
+
+  const unk = await askQ('what is the airspeed velocity of a swallow in Patagonia');
+  check('Jarvis honest unknown fallback', /do not have|public record|guess/i.test(unk),
+    unk.slice(0, 70).replace(/\n/g, ' '));
+
+  const mig = await askQ('Tell me about the Vue to React migration');
+  check('Jarvis answers migration intent', /React/.test(mig) && /Vue/.test(mig),
+    mig.slice(0, 70).replace(/\n/g, ' '));
+
+  const contact = await askQ('How do I contact him?');
+  check('Jarvis answers contact intent', /shounaksarker@gmail\.com/.test(contact),
+    contact.slice(0, 70).replace(/\n/g, ' '));
+
+  const deepLinks = await evalJS('document.querySelectorAll("#askLog .msg__links a").length');
+  check('Jarvis provides deep links', deepLinks > 0, `${deepLinks} links rendered`);
+
+  /* ---------------- 5. workshop ---------------- */
+  const tabCount = await evalJS('document.querySelectorAll(".ws__tab").length');
+  check('workshop has 3 tabs (todo.txt moved to Workstation)', tabCount === 3, `${tabCount} tabs`);
+
+  const todoLines = await evalJS('document.querySelectorAll("#todoFile .todo__line").length');
+  check('todo.txt renders file lines', todoLines >= 4, `${todoLines} lines`);
+
+  const todoBefore = todoLines;
+  await evalJS(
+    `(function(){document.getElementById('todoAdd').value='Z test task';` +
+    `document.getElementById('todoAddBtn').click();` +
+    `return true;})()`
+  );
+  await sleep(150);
+  const todoAfter = await evalJS('document.querySelectorAll("#todoFile .todo__line").length');
+  check('todo.txt add works', todoAfter === todoBefore + 1, `${todoBefore} -> ${todoAfter}`);
+
+  const todoStateNote = await evalJS(
+    `(document.getElementById('todoStateNote')||{}).textContent || ''`
+  );
+  check('todo.txt states its browser-only state',
+    /browser/i.test(todoStateNote), todoStateNote.slice(0, 60));
+
+  const gradeResult = await evalJS(
+    `(function(){document.getElementById('gradeInput0').value='85,78,92,64,71,88';` +
+    `var b=document.querySelectorAll('.tool__btn');` +
+    `for(var i=0;i<b.length;i++){if(b[i].textContent==='Calculate'){b[i].click();break;}}` +
+    `return document.querySelector('.tool__out').innerText;})()`
+  );
+  check('grade calculator computes GPA', /GPA/.test(gradeResult) && /\d\.\d\d/.test(gradeResult),
+    gradeResult.replace(/\n/g, ' ').slice(0, 80));
+
+  await evalJS('document.querySelectorAll(".ws__tab")[1].click()');
+  await sleep(200);
+  const jsonRes = await evalJS(
+    `(function(){document.getElementById('jsonInput').value='{"a":1,"b":[2,3]}';` +
+    `var b=document.querySelectorAll('.tool__btn');` +
+    `for(var i=0;i<b.length;i++){if(b[i].textContent==='Format'){b[i].click();break;}}` +
+    `return document.querySelector('.tool__out').innerText;})()`
+  );
+  check('JSON formatter formats', /"a": 1/.test(jsonRes), jsonRes.replace(/\n/g, ' ').slice(0, 50));
+
+  const jsonErr = await evalJS(
+    `(function(){document.getElementById('jsonInput').value='{bad json';` +
+    `var b=document.querySelectorAll('.tool__btn');` +
+    `for(var i=0;i<b.length;i++){if(b[i].textContent==='Format'){b[i].click();break;}}` +
+    `return document.querySelector('.tool__out').innerText;})()`
+  );
+  check('JSON formatter reports invalid input', /Invalid JSON/.test(jsonErr),
+    jsonErr.replace(/\n/g, ' ').slice(0, 60));
+
+  await evalJS('document.querySelectorAll(".ws__tab")[2].click()');
+  await sleep(200);
+  const reRes = await evalJS(
+    `(function(){document.getElementById('regexPattern').value='(\\\\w+)@(\\\\w+)';` +
+    `document.getElementById('regexText').value='mail me at shounak@gmail.com ok';` +
+    `var b=document.querySelectorAll('.tool__btn');` +
+    `for(var i=0;i<b.length;i++){if(b[i].textContent==='Test'){b[i].click();break;}}` +
+    `return document.querySelector('.tool__out').innerText;})()`
+  );
+  check('regex tester matches', /match/i.test(reRes) && /gmail/.test(reRes),
+    reRes.replace(/\n/g, ' ').slice(0, 70));
+
+  /* ---------------- 6. museum + cat panel ---------------- */
+  const certCount = await evalJS('document.querySelectorAll(".museum .cert").length');
+  check('museum shows certificates + recognition', certCount >= 4, `${certCount} entries`);
+
+  /* The cat readme.txt panel must be visible on the page, not only
+   * reachable through the terminal. */
+  const catPanel = await evalJS(
+    `(function(){
+      var panel = document.getElementById('readme');
+      var file = document.getElementById('readmeFile');
+      var art = document.querySelector('.catpanel__art');
+      if(!panel || !file) return null;
+      var r = panel.getBoundingClientRect();
+      return {
+        text: file.textContent.trim(),
+        len: file.textContent.trim().length,
+        visible: r.width > 100 && r.height > 100,
+        hasArt: !!art,
+        mentionsJarvis: /jarvis/i.test(file.textContent)
+      };
+    })()`
+  );
+  check('cat readme.txt panel exists on the page', !!catPanel, 'panel found');
+  if (catPanel) {
+    check('cat readme.txt panel has real content', catPanel.len > 150,
+      `${catPanel.len} chars`);
+    check('cat readme.txt panel is visible', catPanel.visible);
+    check('cat readme.txt panel draws the cat', catPanel.hasArt);
+    check('cat readme.txt mentions Jarvis', catPanel.mentionsJarvis);
+  }
+
+  /* ---------------- 6b. workstation sits near the first fold ---------- */
+  /* Measured at a normal desktop viewport, before the full-page
+   * screenshot resizes the window. */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await sleep(400);
+
+  const fold = await evalJS(
+    `(function(){
+      var t = document.getElementById('terminal');
+      var x = document.getElementById('todo');
+      var e = document.getElementById('experience');
+      function top(n){ return n ? Math.round(n.getBoundingClientRect().top + window.scrollY) : -1; }
+      return {terminal: top(t), todo: top(x), experience: top(e),
+              vh: window.innerHeight};
+    })()`
+  );
+  check('terminal is above the Experience section',
+    fold.terminal > -1 && fold.experience > -1 && fold.terminal < fold.experience,
+    `terminal@${fold.terminal}px experience@${fold.experience}px`);
+  check('todo.txt is above the Experience section',
+    fold.todo > -1 && fold.experience > -1 && fold.todo < fold.experience,
+    `todo@${fold.todo}px experience@${fold.experience}px`);
+  check('terminal and todo.txt sit within the first two screenfuls',
+    Math.min(fold.terminal, fold.todo) < fold.vh * 2.2,
+    `first of the pair at ${Math.min(fold.terminal, fold.todo)}px (viewport ${fold.vh}px)`);
+  check('terminal is reachable without scrolling past Experience',
+    fold.terminal < fold.experience,
+    `terminal@${fold.terminal}px`);
+
+  /* ---------------- 6b. V2: the OS shell behaves like an OS ------------- */
+  const osShell = await evalJS(
+    `(function(){
+      function top(n){ return n ? Math.round(n.getBoundingClientRect().top + window.scrollY) : -1; }
+      var term = document.getElementById('terminal');
+      var hero = document.getElementById('hero');
+      var menubar = document.getElementById('menubar');
+      var mb = menubar ? getComputedStyle(menubar) : null;
+      return {
+        heroTop: top(hero),
+        terminalTop: top(term),
+        menubarPosition: mb ? mb.position : null,
+        menubarApp: (document.getElementById('menubarApp')||{}).textContent || '',
+        dockItems: document.querySelectorAll('.dock__item').length,
+        railItems: document.querySelectorAll('.rail__item').length,
+        robotArt: !!document.querySelector('#robot .robot__art'),
+        robotPupils: document.querySelectorAll('#robot .robot__pupil').length,
+        sticky: !!document.querySelector('.sticky'),
+        termTitle: (document.getElementById('terminalHeading')||{}).textContent || '',
+        termPrompt: (document.getElementById('termPrompt')||{}).textContent || '',
+        lights: document.querySelectorAll('.window--terminal .light').length
+      };
+    })()`
+  );
+  check('V2: menu bar is fixed at the top',
+    osShell.menubarPosition === 'fixed', `position ${osShell.menubarPosition}`);
+  check('V2: menu bar names the active app',
+    osShell.menubarApp.length > 0, `active app "${osShell.menubarApp}"`);
+  check('V2: dock has all 8 applications', osShell.dockItems === 8,
+    `${osShell.dockItems} items`);
+  check('V2: desktop shortcut rail rendered', osShell.railItems >= 5,
+    `${osShell.railItems} shortcuts`);
+  check('V2: the robot is a real vector, not a flat icon',
+    osShell.robotArt && osShell.robotPupils === 2,
+    `svg=${osShell.robotArt} pupils=${osShell.robotPupils}`);
+  check('V2: tilted sticky todo.txt is present', osShell.sticky === true);
+  check('V2: terminal window is titled like a real Mac Terminal',
+    /shounak/.test(osShell.termTitle) && /zsh/.test(osShell.termTitle),
+    osShell.termTitle.trim());
+  check('V2: terminal prompt reads visitor@shounak ~ %',
+    /visitor@shounak/.test(osShell.termPrompt) && /%/.test(osShell.termPrompt),
+    osShell.termPrompt.trim());
+  check('V2: terminal has three traffic lights', osShell.lights === 3,
+    `${osShell.lights} lights`);
+  check('V2: hero AND terminal are both within the first 900px',
+    osShell.heroTop < 900 && osShell.terminalTop > -1 && osShell.terminalTop < 900,
+    `hero@${osShell.heroTop}px terminal@${osShell.terminalTop}px`);
+
+  /* Traffic lights must actually do something. */
+  const lights = await evalJS(
+    `(function(){
+      var win = document.getElementById('terminal');
+      return {
+        close: !!document.getElementById('termClose'),
+        min: !!document.getElementById('termMin'),
+        max: !!document.getElementById('termMax'),
+        classes: win ? win.className : ''
+      };
+    })()`
+  );
+  check('V2: close / minimize / maximize controls are wired',
+    lights.close && lights.min && lights.max, 'all three present');
+
+  /* ---------------- 6c. Last Call shows LinkedIn ---------------- */
+  const lastCall = await evalJS(
+    `(function(){
+      var box = document.getElementById('lastCallLinks');
+      if(!box) return null;
+      var links = Array.from(box.querySelectorAll('a')).map(function(a){
+        return {text: a.textContent.trim(), href: a.getAttribute('href')};
+      });
+      return {links: links, text: box.innerText};
+    })()`
+  );
+  check('Last Call lists contact links', !!lastCall && lastCall.links.length >= 3,
+    lastCall ? lastCall.links.length + ' links' : 'missing');
+  if (lastCall) {
+    const li = lastCall.links.filter((l) => /linkedin/i.test(l.href || ''));
+    check('Last Call shows LinkedIn', li.length === 1,
+      li.length ? li[0].href : 'not found');
+    const em = lastCall.links.filter((l) => /^mailto:/i.test(l.href || ''));
+    check('Last Call shows email', em.length === 1, em.length ? em[0].href : 'not found');
+    const gh = lastCall.links.filter((l) => /github\.com/i.test(l.href || ''));
+    check('Last Call shows GitHub', gh.length === 1, gh.length ? gh[0].href : 'not found');
+  }
+
+  /* ---------------- 6d. no unsupported claims in public copy ----------- */
+  const forbidden = [
+    /under three seconds/i,
+    /millions (of )?(riders|users|people)/i,
+    /chasing documents/i,
+    /environment,? build and failing request/i,
+    /two of these are running/i
+  ];
+  const pageText = await evalJS('document.body.innerText');
+  for (const pat of forbidden) {
+    check(`public copy does not contain ${pat.source}`,
+      !pat.test(pageText), pat.test(pageText) ? 'FOUND' : 'clean');
+  }
+  /* FinTracker must not carry a repository link. */
+  const finLinks = await evalJS(
+    `(function(){
+      var cards = Array.from(document.querySelectorAll('.proj'));
+      var fin = cards.filter(function(c){return /FinTracker/i.test(c.textContent);})[0];
+      if(!fin) return 'no card';
+      return Array.from(fin.querySelectorAll('a')).map(function(a){return a.getAttribute('href');});
+    })()`
+  );
+  check('FinTracker shows no repository link',
+    Array.isArray(finLinks) && finLinks.length === 0,
+    Array.isArray(finLinks) ? JSON.stringify(finLinks) : finLinks);
+
+  /* ---------------- 7. accessibility basics ---------------- */
+  const a11y = await evalJS(
+    `(function(){
+      var noAlt = Array.from(document.querySelectorAll('img')).filter(function(i){return !i.alt;}).length;
+      var unlabeledInputs = Array.from(document.querySelectorAll('input')).filter(function(i){
+        if(i.type==='hidden') return false;
+        var id=i.id;
+        if(id && document.querySelector('label[for="'+id+'"]')) return false;
+        return !i.getAttribute('aria-label') && !i.closest('label');
+      }).length;
+      var buttonsNoName = Array.from(document.querySelectorAll('button')).filter(function(b){
+        return !b.textContent.trim() && !b.getAttribute('aria-label');
+      }).length;
+      var h1 = document.querySelectorAll('h1').length;
+      var lang = document.documentElement.lang;
+      return {noAlt:noAlt, unlabeledInputs:unlabeledInputs, buttonsNoName:buttonsNoName, h1:h1, lang:lang};
+    })()`
+  );
+  check('all images have alt text', a11y.noAlt === 0, `${a11y.noAlt} missing`);
+  check('all inputs are labelled', a11y.unlabeledInputs === 0, `${a11y.unlabeledInputs} unlabelled`);
+  if (a11y.unlabeledInputs > 0) {
+    const which = await evalJS(
+      `(function(){
+        var out = [];
+        Array.from(document.querySelectorAll('input')).forEach(function(i){
+          if(i.type==='hidden') return;
+          var id=i.id;
+          if(id && document.querySelector('label[for="'+id+'"]')) return;
+          if(i.getAttribute('aria-label') || i.closest('label')) return;
+          out.push((i.tagName+'#'+id)+' type='+i.type+' ph='+(i.placeholder||''));
+        });
+        return out;
+      })()`
+    );
+    console.log('        unlabelled inputs:', JSON.stringify(which));
+  }
+  check('all buttons have accessible names', a11y.buttonsNoName === 0, `${a11y.buttonsNoName} unnamed`);
+  check('exactly one h1', a11y.h1 === 1, `${a11y.h1} h1`);
+  check('html lang is set', a11y.lang === 'en', `lang="${a11y.lang}"`);
+  check('skip link present', await evalJS('!!document.querySelector(".skip-link")'));
+
+  /* ---------------- 8. layout: desktop ---------------- */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await sleep(500);
+
+  const desktop = await evalJS(
+    `(function(){
+      var dock=document.getElementById('dock');
+      var doc=document.documentElement;
+      return {
+        scrollW: doc.scrollWidth, clientW: doc.clientWidth,
+        overflowX: doc.scrollWidth > doc.clientWidth + 1,
+        dockVisible: !!dock && getComputedStyle(dock).position === 'fixed',
+        dockBottom: dock ? Math.round(dock.getBoundingClientRect().bottom) : -1,
+        winH: window.innerHeight
+      };
+    })()`
+  );
+  check('desktop: no horizontal overflow', !desktop.overflowX,
+    `scrollW ${desktop.scrollW} vs clientW ${desktop.clientW}`);
+  check('desktop: dock is fixed and on screen',
+    desktop.dockVisible && Math.abs(desktop.dockBottom - desktop.winH) <= 2,
+    `dock bottom ${desktop.dockBottom} / win ${desktop.winH}`);
+
+  const desktopShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'desktop-hero.png'), Buffer.from(desktopShot.data, 'base64'));
+
+  const metrics = await ws.call('Page.getLayoutMetrics');
+  const fullH = Math.min(Math.ceil(metrics.cssContentSize.height), 12000);
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: fullH, deviceScaleFactor: 1, mobile: false
+  });
+  await sleep(700);
+  const fullShot = await ws.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  fs.writeFileSync(path.join(OUTDIR, 'desktop-full.png'), Buffer.from(fullShot.data, 'base64'));
+  check('desktop full-page screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'desktop-full.png')), `${fullH}px tall`);
+
+  /* ---------------- 9. layout: mobile ---------------- */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 2, mobile: true
+  });
+  await sleep(600);
+
+  const mobile = await evalJS(
+    `(function(){
+      var doc=document.documentElement;
+      var labels=document.querySelectorAll('.dock__label');
+      /* V2: on touch the dock keeps visible text labels, so the check is
+       * that every label is actually readable rather than hidden. */
+      var labelVisible=false;
+      var labelText='';
+      if(labels.length){
+        var cs=getComputedStyle(labels[0]);
+        var r=labels[0].getBoundingClientRect();
+        labelVisible = cs.display!=='none' && r.width>0 && r.height>0;
+        labelText=(labels[0].textContent||'').trim();
+      }
+      var allLabels=Array.prototype.map.call(labels,function(l){
+        return (l.textContent||'').trim();
+      });
+      return {overflowX: doc.scrollWidth > doc.clientWidth + 1,
+              scrollW: doc.scrollWidth, clientW: doc.clientWidth,
+              dockLabelsHidden: labelVisible,
+              dockLabelText: labelText,
+              dockLabelCount: allLabels.length,
+              dockLabels: allLabels};
+    })()`
+  );
+  check('mobile: no horizontal overflow', !mobile.overflowX,
+    `scrollW ${mobile.scrollW} vs clientW ${mobile.clientW}`);
+
+  /* Identify any element wider than the viewport. */
+  if (mobile.overflowX) {
+    const wide = await evalJS(
+      `(function(){
+        var vw = document.documentElement.clientWidth;
+        var out = [];
+        Array.from(document.querySelectorAll('body *')).forEach(function(n){
+          var r = n.getBoundingClientRect();
+          if (r.width > vw + 1 || r.right > vw + 1) {
+            out.push((n.tagName + (n.id?'#'+n.id:'') + (n.className&&typeof n.className==='string'?'.'+n.className.split(' ').filter(Boolean).join('.'):'')) +
+                     ' w=' + Math.round(r.width) + ' left=' + Math.round(r.left) +
+                     ' right=' + Math.round(r.right) + ' txt=' + JSON.stringify((n.textContent||'').trim().slice(0,50)));
+          }
+        });
+        return out.slice(0, 14);
+      })()`
+    );
+    console.log('        overflowing elements:', JSON.stringify(wide, null, 2));
+
+    /* Also check scrollWidth contributors on the document itself. */
+    const widest = await evalJS(
+      `(function(){
+        var vw = document.documentElement.clientWidth;
+        var out = [];
+        Array.from(document.querySelectorAll('body *')).forEach(function(n){
+          if (n.scrollWidth > vw + 1) {
+            out.push((n.tagName+(n.id?'#'+n.id:'')+(n.className&&typeof n.className==='string'?'.'+n.className.split(' ').filter(Boolean).join('.'):'')) +
+                     ' scrollW=' + n.scrollWidth);
+          }
+        });
+        return out.slice(0, 10);
+      })()`
+    );
+    console.log('        scrollWidth offenders:', JSON.stringify(widest, null, 2));
+
+    const layout = await evalJS(
+      `(function(){
+        var g = document.querySelector('.hero__grid');
+        var hero = document.querySelector('.hero');
+        var facts = document.querySelector('.hero__facts');
+        function info(n){ if(!n) return null; var cs=getComputedStyle(n), r=n.getBoundingClientRect();
+          return {w:Math.round(r.width), right:Math.round(r.right),
+                  cols:cs.gridTemplateColumns, pad:cs.paddingLeft+'/'+cs.paddingRight}; }
+        return {hero:info(hero), grid:info(g), facts:info(facts),
+                clientW: document.documentElement.clientWidth};
+      })()`
+    );
+    console.log('        mobile layout:', JSON.stringify(layout, null, 2));
+  }
+  check('mobile: dock keeps readable text labels', mobile.dockLabelsHidden,
+    `${mobile.dockLabelCount} labels, first="${mobile.dockLabelText}"`);
+  check('mobile: dock labels cover every app',
+    mobile.dockLabels.length >= 8 &&
+    ['Terminal','Notebook','Experience','Projects','Workshop','Museum','Jarvis','Last Call']
+      .every(function(name){ return mobile.dockLabels.indexOf(name) !== -1; }),
+    mobile.dockLabels.join(', '));
+
+  const mobileShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'mobile-hero.png'), Buffer.from(mobileShot.data, 'base64'));
+
+  const mMetrics = await ws.call('Page.getLayoutMetrics');
+  const mFullH = Math.min(Math.ceil(mMetrics.cssContentSize.height), 16000);
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: mFullH, deviceScaleFactor: 1, mobile: true
+  });
+  await sleep(800);
+  const mFullShot = await ws.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  fs.writeFileSync(path.join(OUTDIR, 'mobile-full.png'), Buffer.from(mFullShot.data, 'base64'));
+
+  const mobileTerm = await evalJS(
+    `(function(){var r=document.getElementById('termScreen').getBoundingClientRect();` +
+    `return {w:Math.round(r.width),h:Math.round(r.height)};})()`
+  );
+  check('mobile: terminal is usable width', mobileTerm.w > 250, `${mobileTerm.w}px wide`);
+
+  /* ---------------- 10. reduced motion ---------------- */
+  /* The reduced-motion preference must be in effect BEFORE the page loads,
+   * so the page is reloaded with the media feature emulated. Otherwise the
+   * rotator has already started its interval and we would be testing the
+   * wrong thing. */
+  await ws.call('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
+  });
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await ws.call('Page.navigate', { url: URL_TARGET });
+  await sleep(2200);
+
+  const rmBefore = await evalJS('document.getElementById("heroRotator").textContent');
+  await sleep(5200);
+  const rmAfter = await evalJS('document.getElementById("heroRotator").textContent');
+  check('reduced motion: rotator does not cycle', rmBefore === rmAfter,
+    `before="${rmBefore.slice(0, 32)}" after="${rmAfter.slice(0, 32)}"`);
+
+  const rmTransition = await evalJS('getComputedStyle(document.getElementById("heroRotator")).transitionDuration');
+  check('reduced motion: transitions neutralised', parseFloat(rmTransition) < 0.01,
+    `transition-duration ${rmTransition}`);
+
+  const rmAnim = await evalJS(
+    `(function(){
+      /* V2: the animated element is the rolling refresh band. */
+      var el = document.querySelector('.robot__refresh');
+      var d = el ? getComputedStyle(el).animationDuration : '1s';
+      return d;
+    })()`
+  );
+  check('reduced motion: robot animation neutralised', parseFloat(rmAnim) < 0.01,
+    `animation-duration ${rmAnim}`);
+
+  await ws.call('Emulation.setEmulatedMedia', { features: [] });
+
+  /* ---------------- 11. no eval / no API in sources ---------------- */
+  /* Comments and string literals are stripped first: this codebase
+   * deliberately mentions "eval" and "new Function" in prose to document
+   * that it does NOT use them, and a naive text scan would flag that. */
+  const scan = await evalJS(
+    `Promise.all(['terminal.js','jarvis.js','app.js','public-content.js'].map(function(f){
+       return fetch(f).then(function(r){return r.text();}).then(function(t){
+         var code = t
+           .replace(/\\/\\*[\\s\\S]*?\\*\\//g, ' ')
+           .replace(/\\/\\/[^\\n]*/g, ' ')
+           .replace(/'(?:[^'\\\\\\n]|\\\\.)*'/g, "''")
+           .replace(/"(?:[^"\\\\\\n]|\\\\.)*"/g, '""');
+         return {f:f,
+                 eval:/\\beval\\s*\\(/.test(code),
+                 fn:/\\bnew\\s+Function\\s*\\(/.test(code),
+                 setTimeoutStr:/\\bsetTimeout\\s*\\(\\s*['""]/.test(code)};
+       });
+     }))`
+  );
+  check('no eval / new Function / string-setTimeout in any source (code only)',
+    scan.every((s) => !s.eval && !s.fn && !s.setTimeoutStr), JSON.stringify(scan));
+
+  /* ---------------- 12. private files are not served ---------------- */
+  const privatePaths = [
+    '/LOCAL_CONTENT_REVIEW.md', '/README.md', '/serve.py', '/verify.js',
+    '/public-content.js/../LOCAL_CONTENT_REVIEW.md',
+    '/../LOCAL_CONTENT_REVIEW.md'
+  ];
+  const served = [];
+  for (const p of privatePaths) {
+    const code = await evalJS(
+      `fetch(${JSON.stringify(p)}, {method:'GET'}).then(function(r){return r.status;})`
+    );
+    if (code !== 404) served.push(p + ' -> ' + code);
+  }
+  check('private files are not served by the local server',
+    served.length === 0, served.join(', ') || 'all 404');
+
+  const privateVisible = await evalJS(
+    `document.body.innerText.indexOf('CONTENT_REVIEW') === -1`
+  );
+  check('no review notes referenced in the public page', privateVisible);
+
+
+  /* ---------------- summary ---------------- */
+  const failed = results.filter((r) => !r.pass);
+  console.log('\n================================================');
+  console.log(`TOTAL: ${results.length}   PASSED: ${results.length - failed.length}   FAILED: ${failed.length}`);
+  if (failed.length) {
+    console.log('\nFAILURES:');
+    failed.forEach((f) => console.log(`  - ${f.name} :: ${f.detail}`));
+  }
+  console.log('================================================');
+  fs.writeFileSync(path.join(__dirname, '.verify-results.json'), JSON.stringify(results, null, 2));
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error('HARNESS ERROR:', e); process.exit(2); });

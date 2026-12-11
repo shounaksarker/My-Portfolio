@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rajanya Sarker Shounak — Software Engineer II at Pathao</title>
+<meta name="description" content="Portfolio of Rajanya Sarker Shounak, Software Engineer II at Pathao. Frontend architecture, SSR and BFF, frontend standards, workload views, and support tooling. Vanilla HTML, CSS and JavaScript.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1b1917">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b1917'/><rect x='6' y='9' width='20' height='14' rx='3' fill='%23e9e3d6'/><circle cx='12' cy='16' r='2' fill='%23c8892f'/><circle cx='20' cy='16' r='2' fill='%23c8892f'/></svg>">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ====================================================================
+     MENU BAR — OS name, active app, system menu
+     ==================================================================== -->
+<header class="menubar" id="menubar" role="banner">
+  <div class="menubar__left">
+    <span class="menubar__os" aria-label="Operating system">shounak_os</span>
+    <span class="menubar__osmenu" id="menubarApp">Finder</span>
+    <span class="menubar__sep" aria-hidden="true"></span>
+    <span class="menubar__osmenu" id="menubarSection">Desktop</span>
+    <span class="menubar__sep" aria-hidden="true"></span>
+    <span class="menubar__osmenu menubar__osmenu--muted">File</span>
+    <span class="menubar__osmenu menubar__osmenu--muted">Edit</span>
+    <span class="menubar__osmenu menubar__osmenu--muted">View</span>
+  </div>
+  <div class="menubar__right">
+    <span class="menubar__stat" id="menubarStat">SE II · Pathao</span>
+    <span class="menubar__sep" aria-hidden="true"></span>
+    <span class="menubar__stat menubar__stat--dim" id="menubarHint">type "help" in the terminal</span>
+    <span class="menubar__clock" id="menubarClock">—</span>
+  </div>
+</header>
+
+<!-- ====================================================================
+     DESKTOP — hero + windows
+     ==================================================================== -->
+<main class="desktop" id="main">
+
+  <!-- ===================== DESKTOP HERO ===================== -->
+  <div class="workspace" aria-label="Shounak’s desktop">
+  <section class="hero" id="hero" aria-labelledby="heroHeadline">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">
+        <span class="hero__dot" aria-hidden="true"></span>
+        <span id="heroEyebrow">Software Engineer II · Pathao</span>
+      </p>
+
+      <!-- The visible headline IS the h1, so assistive tech reads the same
+           words a sighted visitor does. aria-label pins the accessible NAME
+           to the portfolio owner (that is what a heading should identify);
+           the lead and the rotating line remain real text in the DOM, and
+           the rotator is not a live region so it never interrupts speech. -->
+      <h1 class="hero__headline" id="heroHeadline" aria-label="Rajanya Sarker Shounak">
+        <span class="hero__lead" id="heroLead">I write code that</span>
+        <span class="hero__rotator" id="heroRotator"></span>
+      </h1>
+
+      <p class="hero__summary" id="heroSummary"></p>
+
+      <div class="hero__actions">
+        <a class="btn btn--amber" href="#terminal" id="heroCtaPrimary">Open the terminal</a>
+        <a class="btn btn--line" href="#experience" id="heroCtaSecondary">Read the experience</a>
+      </div>
+
+      <dl class="hero__facts" id="heroFacts"></dl>
+    </div>
+
+    <!-- Robot: a dimensional retro CRT unit, click to open Jarvis -->
+    <div class="hero__stage">
+      <div class="robot" id="robot">
+        <button class="robot__btn" id="askBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <span class="visually-hidden">Open Ask Shounak (Jarvis)</span>
+          <svg class="robot__art" viewBox="0 0 320 400" role="img" aria-labelledby="robotTitle robotDesc">
+            <title id="robotTitle">Jarvis, the CRT assistant</title>
+            <desc id="robotDesc">A dimensional retro CRT desk robot with a scanline face that answers questions about Rajanya Sarker Shounak.</desc>
+            <defs>
+              <linearGradient id="shellGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#4a463f"/>
+                <stop offset="0.45" stop-color="#302d28"/>
+                <stop offset="1" stop-color="#1d1b18"/>
+              </linearGradient>
+              <linearGradient id="bezelGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#57534b"/>
+                <stop offset="1" stop-color="#2b2824"/>
+              </linearGradient>
+              <linearGradient id="tubeGrad" x1="0.15" y1="0" x2="0.85" y2="1">
+                <stop offset="0" stop-color="#241f18"/>
+                <stop offset="0.5" stop-color="#141210"/>
+                <stop offset="1" stop-color="#0c0b09"/>
+              </linearGradient>
+              <radialGradient id="glowGrad" cx="0.5" cy="0.45" r="0.62">
+                <stop offset="0" stop-color="#c8892f" stop-opacity="0.55"/>
+                <stop offset="0.55" stop-color="#8a5a1c" stop-opacity="0.18"/>
+                <stop offset="1" stop-color="#8a5a1c" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="glassGrad" x1="0" y1="0" x2="0.4" y2="1">
+                <stop offset="0" stop-color="#ffffff" stop-opacity="0.13"/>
+                <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.03"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="tubeClip">
+                <rect x="52" y="52" width="216" height="176" rx="26"/>
+              </clipPath>
+              <clipPath id="glassClip">
+                <rect x="58" y="58" width="204" height="164" rx="22"/>
+              </clipPath>
+            </defs>
+
+            <!-- ground shadow -->
+            <ellipse cx="160" cy="376" rx="96" ry="14" fill="#000" opacity="0.42"/>
+
+            <!-- antenna -->
+            <g class="robot__antenna">
+              <path d="M160 44 L160 18" stroke="#4d4941" stroke-width="4" stroke-linecap="round"/>
+              <circle class="robot__antenna-ball" cx="160" cy="13" r="8" fill="#c8892f"/>
+              <circle cx="157" cy="10" r="2.6" fill="#f0d6a4" opacity="0.85"/>
+            </g>
+
+            <!-- body shell: base pedestal -->
+            <path d="M96 268 L224 268 L236 356 Q236 366 226 366 L94 366 Q84 366 84 356 Z" fill="url(#shellGrad)"/>
+            <path d="M96 268 L224 268 L228 292 L92 292 Z" fill="#5b564d" opacity="0.55"/>
+
+            <!-- speaker grille -->
+            <g opacity="0.5">
+              <rect x="112" y="304" width="96" height="34" rx="6" fill="#161513"/>
+              <g stroke="#6a655b" stroke-width="1.6" stroke-linecap="round">
+                <path d="M120 312 H200"/><path d="M120 320 H200"/><path d="M120 328 H200"/><path d="M128 336 H192"/>
+              </g>
+            </g>
+
+            <!-- base dial + power LED -->
+            <g>
+              <circle cx="150" cy="348" r="9" fill="#211f1c" stroke="#6a655b" stroke-width="1.6"/>
+              <path d="M150 348 L154 343" stroke="#c8892f" stroke-width="2" stroke-linecap="round"/>
+              <circle class="robot__led" cx="180" cy="348" r="4" fill="#c8892f"/>
+            </g>
+
+            <!-- neck -->
+            <path d="M138 236 L182 236 L176 270 L144 270 Z" fill="#26231f"/>
+            <rect x="136" y="232" width="48" height="12" rx="5" fill="url(#bezelGrad)"/>
+
+            <!-- CRT housing -->
+            <rect x="30" y="30" width="260" height="222" rx="34" fill="url(#shellGrad)"/>
+            <rect x="30" y="30" width="260" height="222" rx="34" fill="none" stroke="#15130f" stroke-width="2"/>
+            <rect x="98" y="42" width="124" height="8" rx="4" fill="#1a1815" opacity="0.8"/>
+            <rect x="106" y="44" width="108" height="3" rx="1.5" fill="#5e594f" opacity="0.45"/>
+
+            <!-- bezel -->
+            <rect x="44" y="44" width="232" height="192" rx="30" fill="url(#bezelGrad)"/>
+            <rect x="44" y="44" width="232" height="192" rx="30" fill="none" stroke="#131210" stroke-width="1.6"/>
+
+            <!-- tube -->
+            <rect x="52" y="52" width="216" height="176" rx="26" fill="url(#tubeGrad)"/>
+            <g clip-path="url(#tubeClip)">
+              <rect x="52" y="52" width="216" height="176" fill="url(#glowGrad)"/>
+              <g class="robot__scanlines" stroke="#c8892f" stroke-width="1" opacity="0.2">
+                <path d="M52 66 H268"/><path d="M52 80 H268"/><path d="M52 94 H268"/><path d="M52 108 H268"/>
+                <path d="M52 122 H268"/><path d="M52 136 H268"/><path d="M52 150 H268"/><path d="M52 164 H268"/>
+                <path d="M52 178 H268"/><path d="M52 192 H268"/><path d="M52 206 H268"/>
+              </g>
+              <rect class="robot__refresh" x="52" y="52" width="216" height="34" fill="#e2b668" opacity="0.05"/>
+            </g>
+
+            <!-- face: eyes -->
+            <g class="robot__eyes" id="robotEyes">
+              <g class="robot__eye">
+                <rect x="88" y="104" width="52" height="40" rx="10" fill="#f0e6d2"/>
+                <circle class="robot__pupil" id="pupilL" cx="114" cy="124" r="10" fill="#1a1714"/>
+              </g>
+              <g class="robot__eye">
+                <rect x="180" y="104" width="52" height="40" rx="10" fill="#f0e6d2"/>
+                <circle class="robot__pupil" id="pupilR" cx="206" cy="124" r="10" fill="#1a1714"/>
+              </g>
+            </g>
+
+            <!-- mouth -->
+            <g class="robot__mouth" id="robotMouth">
+              <path class="robot__mouth-line" id="mouthLine" d="M132 176 Q160 190 188 176"
+                    fill="none" stroke="#e8b463" stroke-width="5" stroke-linecap="round"/>
+            </g>
+
+            <!-- glass highlight over the tube -->
+            <g clip-path="url(#glassClip)">
+              <rect x="58" y="58" width="204" height="164" fill="url(#glassGrad)"/>
+              <path d="M58 58 L150 58 L84 222 L58 222 Z" fill="#ffffff" opacity="0.045"/>
+            </g>
+            <rect x="52" y="52" width="216" height="176" rx="26" fill="none" stroke="#0b0a09" stroke-width="2"/>
+
+            <!-- side knobs -->
+            <g>
+              <circle cx="272" cy="96" r="9" fill="#3b3831" stroke="#16140f" stroke-width="1.6"/>
+              <circle cx="272" cy="96" r="3" fill="#6f6a5f"/>
+              <circle cx="272" cy="124" r="7" fill="#3b3831" stroke="#16140f" stroke-width="1.6"/>
+            </g>
+
+            <!-- name plate -->
+            <g>
+              <rect x="118" y="284" width="84" height="16" rx="4" fill="#17150f" opacity="0.9"/>
+              <text x="160" y="296" text-anchor="middle" font-family="Menlo, ui-monospace, monospace"
+                    font-size="10" letter-spacing="2.4" fill="#9c9078">JARVIS</text>
+            </g>
+          </svg>
+        </button>
+        <p class="robot__hint" id="robotHint"></p>
+      </div>
+    </div>
+
+    <!-- Shortcut rail: desktop icons -->
+    <div class="rail" id="rail" aria-label="Desktop shortcuts"></div>
+  </section>
+
+  <!-- ===================== APP WINDOWS ===================== -->
+
+  <!-- ------------------------- TERMINAL ------------------------- -->
+  <section class="window window--terminal" id="terminal" data-app="terminal"
+           aria-labelledby="terminalHeading">
+    <div class="window__bar">
+      <div class="lights">
+        <button class="light light--close" id="termClose" type="button" aria-label="Close Terminal">
+          <span class="visually-hidden">Close</span>
+        </button>
+        <button class="light light--min" id="termMin" type="button" aria-label="Minimize Terminal">
+          <span class="visually-hidden">Minimize</span>
+        </button>
+        <button class="light light--max" id="termMax" type="button" aria-label="Maximize Terminal">
+          <span class="visually-hidden">Maximize</span>
+        </button>
+      </div>
+      <h2 class="window__title" id="terminalHeading">
+        <span class="window__title-icon" aria-hidden="true">&rsaquo;_</span>
+        shounak — -zsh
+      </h2>
+      <div class="window__bar-right">
+        <span class="window__path">~</span>
+      </div>
+    </div>
+
+    <div class="term">
+      <div class="term__screen" id="termScreen" role="log" aria-live="polite"
+           aria-label="Terminal output" tabindex="0"></div>
+      <form class="term__inputrow" id="termForm" autocomplete="off">
+        <label class="term__prompt" for="termInput" id="termPrompt">visitor@shounak ~ %</label>
+        <input class="term__input" id="termInput" name="command" type="text" spellcheck="false"
+               autocapitalize="off" autocorrect="off" aria-describedby="termHint"
+               placeholder="try help">
+      </form>
+    </div>
+
+    <div class="term__foot">
+      <p class="term__hint" id="termHint"></p>
+      <div class="term__suggest" id="termSuggest" aria-label="Suggested commands"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------- TODO STICKY ------------------------- -->
+  <section class="sticky" id="todo" data-app="todo" aria-labelledby="todoHeading">
+    <div class="sticky__tape" aria-hidden="true"></div>
+    <header class="sticky__head">
+      <h2 class="sticky__title" id="todoHeading">todo.txt</h2>
+      <p class="sticky__kicker" id="todoKicker"></p>
+    </header>
+    <div class="sticky__file" id="todoFile" role="list" aria-label="todo.txt contents"></div>
+    <form class="sticky__add" id="todoAddForm" autocomplete="off">
+      <label class="visually-hidden" for="todoAdd">Add a task</label>
+      <input class="sticky__input" id="todoAdd" type="text" placeholder="+ add a task" autocomplete="off">
+      <button class="sticky__addbtn" id="todoAddBtn" type="submit">add</button>
+    </form>
+    <p class="sticky__state" id="todoStateNote"></p>
+  </section>
+
+  </div>
+
+  <!-- ============================ EXPERIENCE ============================ -->
+  <section class="world world--experience" id="experience" data-app="experience"
+           aria-labelledby="experienceHeading">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="experienceHeading">Experience — service record</h2>
+      <span class="world__path">~/shounak_os/experience</span>
+    </div>
+    <div class="world__body">
+      <div class="exp__intro">
+        <p class="exp__lede" id="experienceNote"></p>
+        <ul class="exp__rail" id="expRail" aria-label="Roles"></ul>
+      </div>
+      <div class="exp__records" id="timeline"></div>
+    </div>
+  </section>
+
+  <!-- ============================ PROJECTS ============================ -->
+  <section class="world world--projects" id="projects" data-app="projects"
+           aria-labelledby="projectsHeading">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="projectsHeading">Projects — casebook</h2>
+      <span class="world__path">~/shounak_os/projects</span>
+    </div>
+    <div class="world__body">
+      <p class="world__lede" id="projectsNote"></p>
+      <div class="casebook" id="projectsList"></div>
+    </div>
+  </section>
+
+  <!-- ============================ SKILLS ============================ -->
+  <section class="world world--skills" id="skills" data-app="skills"
+           aria-labelledby="skillsHeading">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="skillsHeading">Skills — the bench</h2>
+      <span class="world__path">~/shounak_os/skills</span>
+    </div>
+    <div class="world__body">
+      <p class="world__lede" id="skillsNote"></p>
+      <div class="bench" id="skillsList"></div>
+    </div>
+  </section>
+
+  <!-- ============================ EDUCATION ============================ -->
+  <section class="world world--notebook" id="education" data-app="notebook"
+           aria-labelledby="educationHeading">
+    <div class="world__bar world__bar--paper">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="educationHeading">Education — notebook</h2>
+      <span class="world__path">~/shounak_os/notebook</span>
+    </div>
+    <div class="notebook">
+      <div class="notebook__tab" aria-hidden="true">Education</div>
+      <div class="notebook__page">
+        <div class="notebook__head">
+          <p class="notebook__label">Qualification</p>
+          <p class="notebook__degree" id="eduDegree"></p>
+          <p class="notebook__inst" id="eduInst"></p>
+          <p class="notebook__year" id="eduYear"></p>
+        </div>
+        <div class="notebook__body">
+          <p class="notebook__detail" id="eduDetail"></p>
+          <div class="notebook__stamp" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="11" y="11" width="20" height="20" rx="3"/>
+              <path d="M16 5v6m10-6v6M16 31v6m10-6v6M5 16h6m-6 10h6m20-10h6m-6 10h6M17 22l3 3 6-8"/>
+            </svg>
+            <span>ENGINEERING<br>NOTEBOOK</span>
+            <small id="eduStampYear"></small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ WORKSHOP ============================ -->
+  <section class="world world--workshop" id="workshop" data-app="workshop"
+           aria-labelledby="workshopHeading">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="workshopHeading">Workshop — instruments</h2>
+      <span class="world__path">~/shounak_os/workshop</span>
+    </div>
+    <div class="world__body">
+      <p class="world__lede" id="workshopNote"></p>
+      <div class="ws">
+        <div class="ws__tabs" role="tablist" aria-label="Workshop tools" id="wsTabs"></div>
+        <div class="ws__panel" id="wsPanel" role="tabpanel" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ MUSEUM ============================ -->
+  <section class="world world--museum" id="museum" data-app="museum"
+           aria-labelledby="museumHeading">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="museumHeading">Museum — exhibits</h2>
+      <span class="world__path">~/shounak_os/museum</span>
+    </div>
+    <div class="world__body">
+      <p class="world__lede" id="museumNote"></p>
+      <div class="museum" id="museumBody"></div>
+    </div>
+  </section>
+
+  <!-- ======================= CAT readme.txt ======================= -->
+  <section class="world world--cat" id="readme" data-app="readme"
+           aria-labelledby="readmeHeading">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title" id="readmeHeading">readme.txt — do not disturb</h2>
+      <span class="world__path">~/shounak_os/readme.txt</span>
+    </div>
+    <div class="world__body">
+      <div class="catpanel">
+        <div class="catpanel__cat" aria-hidden="true">
+          <svg viewBox="0 0 160 120" class="catpanel__art">
+            <path class="cat__line" d="M18 96 q-8 -34 22 -44 q-6 -18 8 -26 q10 6 12 20 q22 -8 40 4 q20 12 18 46 Z"/>
+            <path class="cat__line" d="M40 52 q-4 -16 6 -24 q10 8 10 24"/>
+            <path class="cat__line" d="M70 50 q2 -16 14 -20 q6 10 2 22"/>
+            <circle class="cat__eye" cx="60" cy="72" r="2.4"/>
+            <circle class="cat__eye" cx="78" cy="72" r="2.4"/>
+            <path class="cat__line" d="M66 80 q4 4 8 0"/>
+            <path class="cat__line" d="M104 62 q26 4 22 26 q-3 14 -18 12"/>
+            <path class="cat__line" d="M120 100 q8 -10 2 -18"/>
+            <path class="cat__line" d="M22 96 h96"/>
+          </svg>
+        </div>
+        <div class="catpanel__body">
+          <p class="catpanel__kicker" id="readmeKicker"></p>
+          <pre class="catpanel__file" id="readmeFile" aria-label="readme.txt contents"></pre>
+          <p class="catpanel__foot" id="readmeFoot"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ LAST CALL ============================ -->
+  <section class="world world--lastcall" id="lastcall" data-app="lastcall"
+           aria-labelledby="lastCallHeadingText">
+    <div class="world__bar">
+      <div class="lights lights--static" aria-hidden="true">
+        <span class="light light--close is-static"></span>
+        <span class="light light--min is-static"></span>
+        <span class="light light--max is-static"></span>
+      </div>
+      <h2 class="world__title">Last call — boarding pass</h2>
+      <span class="world__path">~/shounak_os/lastcall</span>
+    </div>
+    <div class="world__body">
+      <div class="pass">
+        <div class="pass__stub">
+          <p class="pass__label">Boarding pass</p>
+          <h3 class="pass__title" id="lastCallHeadingText"></h3>
+          <p class="pass__body" id="lastCallBody"></p>
+          <ul class="pass__links" id="lastCallLinks"></ul>
+          <div class="pass__actions" id="lastCallActions"></div>
+          <p class="pass__foot" id="lastCallFoot"></p>
+        </div>
+        <div class="pass__tear" aria-hidden="true"></div>
+        <div class="pass__stub pass__stub--right">
+          <p class="pass__label">Gate</p>
+          <p class="pass__gate">SE II</p>
+          <dl class="pass__meta">
+            <div><dt>Company</dt><dd id="passCompany">&mdash;</dd></div>
+            <div><dt>Since</dt><dd id="passSince">&mdash;</dd></div>
+            <div><dt>Base</dt><dd id="passBase">&mdash;</dd></div>
+            <div><dt>Contact</dt><dd id="passContact">&mdash;</dd></div>
+          </dl>
+          <p class="pass__note">Nothing on this site is sent anywhere. It is a static page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ====================================================================
+     DOCK — one icon per app
+     ==================================================================== -->
+<nav class="dock-wrap" id="dockWrap" aria-label="Applications">
+  <div class="dock" id="dock"></div>
+</nav>
+
+<!-- ====================================================================
+     ASK DIALOG — Jarvis
+     ==================================================================== -->
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
+  <div class="ask__backdrop" data-close-ask></div>
+  <div class="ask__panel">
+    <header class="ask__head">
+      <div class="ask__head-left">
+        <div class="lights lights--static" aria-hidden="true">
+          <span class="light light--close is-static"></span>
+          <span class="light light--min is-static"></span>
+          <span class="light light--max is-static"></span>
+        </div>
+        <div>
+          <p class="ask__kicker">Ask Shounak</p>
+          <h2 class="ask__title" id="askTitle">Jarvis</h2>
+        </div>
+      </div>
+      <button class="ask__close" id="askClose" type="button" aria-label="Close">esc</button>
+    </header>
+
+    <div class="ask__privacy" id="askPrivacy">
+      <p class="ask__privacy-title">Optional voice, disclosed up front</p>
+      <p class="ask__privacy-body" id="askPrivacyBody"></p>
+      <p class="ask__privacy-foot" id="askPrivacyFoot"></p>
+      <label class="ask__consent">
+        <input type="checkbox" id="askConsent">
+        <span>I understand. Enable the microphone and spoken replies.</span>
+      </label>
+    </div>
+
+    <div class="ask__voicebar" id="askVoiceBar" hidden>
+      <button class="ask__mic" id="askMic" type="button" aria-pressed="false">
+        <span class="ask__mic-dot" aria-hidden="true"></span>
+        <span id="askMicLabel">Start microphone</span>
+      </button>
+      <button class="ask__speak" id="askSpeak" type="button" aria-pressed="false">Speak replies</button>
+      <span class="ask__heard" id="askHeard" aria-live="polite"></span>
+    </div>
+
+    <div class="ask__log" id="askLog" role="log" aria-live="polite"></div>
+
+    <div class="ask__suggest" id="askSuggest" aria-label="Suggested questions"></div>
+
+    <form class="ask__form" id="askForm" autocomplete="off">
+      <label class="visually-hidden" for="askInput">Your question</label>
+      <input class="ask__input" id="askInput" type="text" spellcheck="false"
+             placeholder="English, বাংলা or Banglish…" aria-describedby="askFormHint">
+      <button class="ask__send" id="askSend" type="submit">Ask</button>
+    </form>
+    <p class="ask__formhint" id="askFormHint"></p>
+  </div>
+</div>
+
+<footer class="foot">
+  <p class="foot__note" id="footNote"></p>
+  <p class="foot__colophon" id="footColophon"></p>
+</footer>
+
+<script src="public-content.js"></script>
+<script src="terminal.js"></script>
+<script src="jarvis.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

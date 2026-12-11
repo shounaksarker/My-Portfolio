@@ -1,0 +1,276 @@
+# LOCAL CONTENT_REVIEW — PRIVATE
+
+> **This file is private and is NOT served.**
+>
+> It lives in the repository root, outside `public/`. The local server
+> (`serve.py`) serves only the files allowlisted in `public/`, so this file
+> is unreachable over HTTP — `GET /LOCAL_CONTENT_REVIEW.md` returns **404**,
+> and so do path-traversal attempts. Verified by `verify.js`
+> ("private files are not served by the local server").
+>
+> Do not copy the contents of this file into `public/`.
+
+---
+
+## 1. Purpose
+
+This file records every claim that was **drafted, considered, or removed**
+because it could not be verified against a public source. It exists so the
+source history is not silently rewritten: if a claim is later confirmed, it
+can be restored deliberately. It is also where the open questions live.
+
+**Verification sources used**
+
+| Source | What it gave | How it was reached |
+|---|---|---|
+| `https://ssraj.vercel.app/about` | About paragraph, all four Pathao roles, Devfirm role, education record, project list, certificate names, E-sheba recognition | Next.js RSC app; the copy lives in `/_next/static/chunks/app/about/page-*.js`. Fetched and de-stringified. |
+| `https://github.com/shounaksarker` | 41 public repositories, `prizebond-checker`, `eseba` repo contents, repo READMEs | GitHub REST API (`/users/...`, `/repos/.../contents/`) |
+| `https://github.com/shounaksarker/prizebond-checker` README | Next.js 15.2 / React 19 / MySQL, server-side check endpoint, bulk entry, CSV export, bilingual | `raw.githubusercontent.com` |
+| Live URL probes | Which links actually resolve | `curl -L -o /dev/null -w '%{http_code}'` |
+
+---
+
+## 2. Removed from public copy — unsupported claims
+
+These were drafted into the public page and/or Jarvis answers, then removed
+because no public source supports them. **They are recorded here as
+unverified drafts, not as facts.**
+
+### 2.1 "ships rides that start in under three seconds"
+
+- **Drafted as:** a hero rotator line and the implied claim that ride start
+  times are a stated engineering goal with a measured figure.
+- **Why removed:** no public source states a start-time figure, a target,
+  or a measurement method. A number like "under three seconds" reads as a
+  benchmark result.
+- **Status:** UNVERIFIED. Not published.
+- **Replaces with:** saved workload views / real-time reporting claims that
+  *are* in the brief.
+
+### 2.2 "millions" as the scope of his work
+
+- **Drafted as:** `summary` on the identity block — "building the web
+  surfaces that move, earn and support millions of riders and partners";
+  and in the Jarvis `who` answer.
+- **Why removed:** user scale is not stated in any public source. "Millions"
+  is a marketing-scale claim.
+- **Status:** UNVERIFIED. Not published.
+- **Current wording:** "working on the frontend systems behind ride-hailing,
+  driver and rewards products" — describes the product areas, not a user
+  count.
+
+### 2.3 Support handoff — "environment, build and failing request"
+
+- **Drafted as:** a bullet, a `cases` entry, and the Jarvis `handoff`
+  answer, describing a ticket arriving with environment, build and the
+  failing request attached, and a support agent no longer asking "which
+  version, which environment, can you paste the request?".
+- **Why removed:** the specific mechanism was invented. The brief says the
+  support work is about **history of support ticket notes** and
+  **role-based conversation access** — not about bundling build metadata.
+- **Status:** UNVERIFIED as originally drafted. Replaced with the verified
+  description (notes history + role-based access).
+- **Also removed:** the framing "cutting the back-and-forth that used to
+  happen on every escalation" and "the single largest source of delay" —
+  both were invented impact claims.
+
+### 2.4 Driver onboarding — "approved without the team chasing documents by hand"
+
+- **Drafted as:** "taking new drivers from signup to approved without the
+  team chasing documents by hand".
+- **Why removed:** the brief says only "Driver Onboarding". The manual
+  document-chasing detail was invented, and "approved" was a stronger
+  terminal state than "onboarding" supports.
+- **Status:** UNVERIFIED. Not published.
+- **Current wording:** "signup through to a driver being ready to take
+  rides."
+
+### 2.5 Fabricated internal to-do list
+
+- **Drafted as:** a `todo.txt` presented as "the real one from the
+  repository", containing six items that read like genuine internal work:
+  - `A Finish the frontend standards doc and circulate it for review`
+  - `B Ship the support-handoff context bundle`
+  - `C Audit the workload report queries against the slow dashboards`
+  - `Add index on the draw table for the prizebond checker`
+  - `Write the migration notes for the React surfaces`
+  - `x Update the Prizebond Checker README with the local setup steps`
+- **Why removed:** these assert real, in-flight internal work that cannot
+  be verified, and three of them describe Pathao-internal systems.
+- **Status:** UNVERIFIED / INTERNAL. Not published.
+- **Current list:** neutral personal chores plus one publicly-documented
+  completed item, explicitly labelled a sample whose state lives in the
+  browser only.
+
+### 2.6 "Two of these are running as real products" / "Every one links to real code"
+
+- **Drafted as:** the Projects section note.
+- **Why removed:** false. Only Prizebond Checker has a verified live
+  deployment and a public repository. E-sheba has a public repository but
+  its recorded deployment is dead. FinTracker has neither.
+- **Status:** FACTUALLY WRONG as drafted. Replaced with: "One is live and
+  public. The others are described in full, with their public status stated
+  honestly."
+
+### 2.7 FinTracker — repository link and "Source public" label
+
+- **Drafted as:** a `Repository` link pointing at
+  `https://github.com/shounaksarker` (the **profile** URL, not a repo),
+  and a status badge reading "Source public".
+- **Why removed:** the profile-level link does not identify FinTracker, and
+  "Source public" asserted a public source that does not exist. No
+  FinTracker repository or deployment was found in the public GitHub
+  account (41 repos, none matching).
+- **Status:** MISLEADING. Not published.
+- **Current state:** no links at all; status reads "Not publicly linked";
+  the project card carries a note saying there is deliberately no link,
+  and Jarvis says the same.
+
+### 2.8 Invented impact figures on the Devfirm role
+
+- **Drafted as:** "making the process 40% faster than before" and
+  "increased user engagement by 30%".
+- **Status:** These DO appear in the public source
+  (`ssraj.vercel.app/about` chunk: *"making the process 40% faster than
+  before"*, *"increased user engagement by 30%"*), so they are **kept**,
+  but softened to "about 40%" / "around 30%" in the public copy because
+  the original percentages have no stated baseline or measurement method.
+  Flagged here in case the exact figures are wrong and should be dropped.
+
+### 2.9 Certificate years
+
+- **Drafted as:** "Programming With JavaScript (2022)" and "React Basic
+  (2023)" in the Jarvis `museum` answer.
+- **Status:** the **years are not in the public source**. The public source
+  lists the three certificate *names* only. The years came from the brief,
+  which groups them as "Programming With JavaScript 2022, React Basic 2023".
+  Currently the museum UI shows names without years, and the Jarvis answer
+  mentions the years. **Verify the years before publishing.**
+
+---
+
+## 3. Source inconsistencies — unresolved
+
+### 3.1 Education year (open)
+
+| Source | Value |
+|---|---|
+| CV (as given in the brief) | **2023** |
+| `ssraj.vercel.app/about` (public, chunk `352-*.js`) | **2018 — 2021** |
+
+Both refer to the same B.Sc. in Electronics & Communication Engineering at
+the Institute of Science & Technology. The public source also states the
+secondary and higher-secondary records (SSC 2011–2015; HSC) — a 2018–2021
+degree follows those dates coherently, which is a point in the public
+source's favour; 2023 does not follow as cleanly.
+
+**Handling:** the public page shows **2023** (per the CV) with a visible
+note that an older public portfolio lists 2018–2021 and that the
+discrepancy is unresolved. The Jarvis `education` answer repeats this.
+**Action needed:** confirm the true year, then set `education.displayYear`
+and `education.sourceNote` in `public/public-content.js` and update the
+Jarvis `education` answer in the same file.
+
+### 3.2 Job title vs. the public source
+
+The public source lists the top Pathao role as **"Software Engineer-I"**,
+`startDate: "Jul, 2024"`, `endDate: null`. The brief specifies **Software
+Engineer II, Jan 2026 — present**, with SE I running Jul 2024 – Dec 2025.
+
+**Handling:** the brief's version is published. The public source is
+treated as an older snapshot. **Action needed:** confirm that the SE II
+promotion in Jan 2026 happened as described, since the public source still
+shows SE I as current.
+
+### 3.3 "Five roles" vs. "four Pathao roles"
+
+`identity.whoami` says "five roles across Pathao and Devfirm"; the Jarvis
+`who` answer says "across four Pathao roles". The count differs between
+two places in the same file.
+
+**Resolution applied:** Pathao roles are SE II, SE I, Associate, Intern =
+**four**; plus Devfirm = **five** in total. The `whoami` phrasing "five
+roles across Pathaso and Devfirm" is correct as a total. **Action needed:**
+re-read both strings together if either changes.
+
+---
+
+## 4. Dead and unverified links
+
+| Link | Recorded where | HTTP status at build time | Handling |
+|---|---|---|---|
+| `https://ssraj.vercel.app/about` | old portfolio | **200** | Referenced only as a source; not linked from the public page |
+| `https://prizebondbd.vercel.app/` | Prizebond Checker live | **200** | Linked |
+| `https://github.com/shounaksarker` | GitHub profile | **200** | Linked |
+| `https://www.linkedin.com/in/shounaksarker/` | LinkedIn | **999** (LinkedIn bot-wall; `HEAD` → 405) | Linked. **Not verified as reachable by a human** — LinkedIn blocks automated probes. Treat as plausible, not confirmed. |
+| `https://eseba-chittarajandas.vercel.app` | E-sheba deployment on the old portfolio | **404** | **Not linked.** Note this URL points at a *different* person's domain, not Shounak's. |
+| `https://eseba-shounaksarker.vercel.app` | guessed from the GitHub repo name | **404** | Not linked |
+| `https://github.com/shounaksarker/eseba` | E-sheba repo | **200** (repo exists, `main` branch readable) | Linked as "Repository" |
+| `https://github.com/shounaksarker/prizebond-checker` | Prizebond repo | **200** | Linked |
+| FinTracker repository | — | **not found** | No link published |
+
+**Other old-portfolio links not carried over:** `pages.pathao.com/share-ride/...`
+(a Pathao-internal path), `netflix-snk.web.app`, `number-guess-snk.netlify.app`,
+`web-app-snk.netlify.app`, `temp-manage.vercel.app`, `phone-auth-snk.web.app`,
+`aipicgen.onrender.com`. These are unrelated hobby clones and one internal
+Pathao URL; none is presented as a portfolio project here.
+
+**Additional link check**
+
+- The live Prizebond Checker opens, but its own footer links to
+  `shounakraj.con`. This is outside this portfolio and was not edited.
+- The E-sheba public repository opens. The new portfolio does not show an
+  unconfirmed live deployment.
+
+---
+
+## 5. Deliberately excluded from this site
+
+- **The raw CV.** No CV file, no CV content, no downloadable CV. The
+  public site carries only the prose summaries in `public/public-content.js`.
+- **Public résumé PDF.** No phone-free public PDF was supplied for this
+  build. The attached personal copy is not published.
+- **Phone number.** Not present anywhere in `public/`.
+- **Internal Pathao links and worklogs.** The `share-ride` Pathao URL and
+  any internal worklog references are excluded. No raw review, ticket IDs,
+  or internal URLs appear anywhere.
+- **SSH / Ache attribution.** None published.
+- **Third-party project attribution.** The E-sheba deployment URL belongs to
+  a different domain and is excluded rather than republished.
+- **Museum assets.** The presentation and courses are listed on the public
+  portfolio, but authentic photos/certificate scans were not bundled and no
+  verifiable public-safe asset was available. The Museum therefore lists
+  names and descriptions only — no placeholder images.
+
+---
+
+## 6. Open items for a human
+
+1. **Education year** — 2023 (CV) or 2018–2021 (public portfolio)?
+   → `public/public-content.js` → `education.displayYear`,
+   `education.sourceNote`, and the Jarvis `education` answer.
+2. **SE II title and Jan 2026 start** — confirm against the public source,
+   which still shows SE I as current.
+3. **Certificate years** — 2022 / 2023 for "Programming With JavaScript" and
+   "React Basic"? Not in the public source.
+4. **LinkedIn reachability** — confirm `linkedin.com/in/shounaksarker/`
+   resolves for a logged-out human.
+5. **E-sheba deployment** — is there a live URL under Shounak's own domain?
+   If yes, add it to `projects[2].links` and drop the "deployment URL
+   returned 404" note.
+6. **FinTracker** — if a repository or deployment exists, add the real URL
+   to `projects[0].links` and change `status` away from
+   "Not publicly linked".
+7. **Devfirm percentages** — keep "about 40%" / "around 30%", or drop
+   them entirely?
+8. **Museum certificate years** — see 2.9.
+
+---
+
+## 7. Change log for this file
+
+- **Created** during the initial build, after a QA pass that removed the
+  unsupported claims listed in section 2.
+- Section 2.8 records a claim that was **kept but softened**, not removed.
+- Section 3 records an inconsistency that is **published as an
+  inconsistency** on the page, rather than resolved silently.
