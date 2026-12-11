@@ -98,10 +98,12 @@ function heroMarkup() {
           <a class="desk-projects" href="#projects">See projects <span aria-hidden="true">↓</span></a></div>
       </div>
       <button class="companion" type="button" id="ask-jarvis" aria-haspopup="dialog" aria-label="Ask Jarvis about my work">
-        <span class="orbit" aria-hidden="true"></span>
-        <picture><source media="(max-width: 599px)" srcset="/assets/img/jarvis-320.webp">
-          <img class="companion__image" src="/assets/img/jarvis-600.webp" width="370" height="600" fetchpriority="high" alt="">
-        </picture>
+        <span class="orbit" aria-hidden="true" data-drift></span>
+        <span class="companion__tilt" data-parallax="0.08">
+          <picture><source media="(max-width: 599px)" srcset="/assets/img/jarvis-320.webp">
+            <img class="companion__image" src="/assets/img/jarvis-600.webp" width="370" height="600" fetchpriority="high" alt="">
+          </picture>
+        </span>
         <span class="companion__label"><i aria-hidden="true"></i> Ask Jarvis <b aria-hidden="true">↗</b></span>
       </button>
     </div>
@@ -121,8 +123,8 @@ function terminalMarkup() {
       <button class="terminal__toggle" type="button" id="terminal-toggle" aria-label="Toggle terminal" aria-expanded="true" aria-controls="terminal-body">−</button>
     </div>
     <div class="terminal__body" id="terminal-body">
-      <p class="terminal__hint">Type <strong>help</strong> to explore my portfolio.</p>
       <div class="terminal__output" id="terminal-output" role="log" aria-live="polite" aria-label="Terminal output"></div>
+      <p class="terminal__hint">Type <strong>help</strong> to explore my portfolio.</p>
       <form class="terminal__prompt" id="terminal-form" autocomplete="off">
         <label class="terminal__prompt-label" for="terminal-input">guest<span>@</span>shounak <b>~ %</b></label>
         <input class="terminal__input" id="terminal-input" name="command" type="text" maxlength="300" aria-label="Terminal command" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="enter command">
@@ -369,6 +371,7 @@ function page({ title, description, bodyClass = '', main, header: headerMarkup }
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="light">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/jetbrains-mono-latin-variable.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/instrumentserif-400-italic.woff2" crossorigin>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   ${CSS}
 <noscript><style>.terminal .terminal__body{display:block}.terminal__toggle,.companion__label,.hero__cycle,.terminal__prompt,.terminal__hint,.terminal__examples{display:none}</style></noscript>

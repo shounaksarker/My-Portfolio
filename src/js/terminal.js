@@ -28,6 +28,34 @@ const HELP = [
   ['clear', 'clear terminal output'],
 ];
 
+/**
+ * Boot sequence. The terminal types these lines, one at a time, before it
+ * accepts input. It is the first thing a visitor reads, so it has to feel
+ * like a machine waking up rather than a list appearing.
+ */
+const BOOT_LINES = [
+  { text: 'shounak_os — portfolio shell v2.1', variant: 'muted' },
+  { text: 'mounting /profile ................ ok', variant: 'muted' },
+  { text: 'mounting /projects .............. ok', variant: 'muted' },
+  { text: 'mounting /experience ............ ok', variant: 'muted' },
+  { text: 'starting jarvis voice service ... ok', variant: 'muted' },
+  { text: 'ready.', variant: 'ok' },
+];
+
+/** Milliseconds between typed characters. */
+const TYPE_SPEED = 16;
+
+/** Milliseconds a line pauses before the next one starts. */
+const LINE_PAUSE = 170;
+
+function sleep(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 
 
 function el(tag, className, text) {
@@ -120,10 +148,80 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
   const history = [];
   let cursor = 0;
   let draft = '';
+  let booted = false;
 
   function render(nodes) {
     output.append(...nodes);
     output.scrollTop = output.scrollHeight;
+  }
+
+  /**
+   * Type a single line character by character. A blinking caret trails the
+   * text so it reads as something being written, not revealed.
+   */
+  async function typeLine(text, variant) {
+    const node = line('', variant);
+    const caret = el('span', 'terminal__caret');
+    node.append(caret);
+    render([node]);
+
+    for (const character of text) {
+      // The visitor skipped the boot while this line was typing.
+      if (output.dataset.booted === 'cancelled') return;
+      node.insertBefore(document.createTextNode(character), caret);
+      output.scrollTop = output.scrollHeight;
+      // eslint-disable-next-line no-await-in-loop
+      await sleep(TYPE_SPEED);
+    }
+
+    // eslint-disable-next-line no-await-in-loop
+    await sleep(LINE_PAUSE);
+  }
+
+  /**
+   * Run the boot sequence. Any interaction cancels it and jumps straight to
+   * a ready prompt, so a visitor who is in a hurry is never trapped.
+   */
+  async function boot() {
+    if (booted) return;
+    booted = true;
+
+    if (prefersReducedMotion()) {
+      for (const bootLine of BOOT_LINES) render([line(bootLine.text, bootLine.variant)]);
+      output.dataset.booted = 'true';
+      input.disabled = false;
+      input.focus();
+      return;
+    }
+
+    output.dataset.booting = 'true';
+    input.disabled = true;
+
+    for (const bootLine of BOOT_LINES) {
+      if (output.dataset.booted === 'cancelled') break;
+      // eslint-disable-next-line no-await-in-loop
+      await typeLine(bootLine.text, bootLine.variant);
+    }
+
+    output.dataset.booting = 'false';
+    // A cancelled boot stays cancelled; the visitor already skipped it.
+    if (output.dataset.booted !== 'cancelled') output.dataset.booted = 'true';
+    input.disabled = false;
+    input.focus();
+  }
+
+  /** Skip the boot animation on any early interaction. */
+  function skipBoot() {
+    if (output.dataset.booted !== 'true' && output.dataset.booted !== 'cancelled') {
+      output.dataset.booted = 'cancelled';
+      // Clear the half-typed boot so the terminal opens on a clean prompt
+      // rather than a truncated list of mount messages.
+      output.replaceChildren();
+    }
+    if (input.disabled) {
+      input.disabled = false;
+      input.focus();
+    }
   }
 
   function echo(command) {
@@ -355,6 +453,8 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
   }
 
   input.addEventListener('keydown', (event) => {
+    // Any key while booting drops straight to the prompt.
+    skipBoot();
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'l') {
       event.preventDefault();
       handlers.clear();
@@ -374,6 +474,9 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     input.value = '';
   });
 
+  // Clicking into the terminal while it boots should also skip ahead.
+  form.addEventListener('pointerdown', skipBoot);
+
   examples.addEventListener('click', (event) => {
     const button = event.target.closest('[data-command]');
     if (!button) return;
@@ -381,5 +484,5 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
     input.focus();
   });
 
-  return { run, focus: () => input.focus() };
+  return { run, boot, focus: () => input.focus() };
 }

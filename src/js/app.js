@@ -9,6 +9,7 @@
 import { headlinePhrases, workshop, profile } from '../content.js';
 import { createTerminal } from './terminal.js';
 import { createJarvis } from './jarvis.js';
+import { initMotion } from './motion.js';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -90,6 +91,17 @@ function initTerminal() {
     examples,
     onAsk: (question) => jarvis.open(question),
   });
+
+  // The terminal boots itself once the page is ready. It waits for the first
+  // paint so the boot animation is not competing with the hero paint.
+  if (terminal) {
+    const startBoot = () => terminal.boot();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startBoot, { once: true });
+    } else {
+      startBoot();
+    }
+  }
 
   if (toggle && body) {
     function show(open) {
@@ -304,6 +316,7 @@ initCopyEmail();
 initLightbox();
 initJarvisTriggers();
 initDeepLinks();
+initMotion();
 
 const time = document.querySelector('#desk-time');
 if (time) {

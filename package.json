@@ -7,12 +7,16 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "images": "node scripts/optimize-images.mjs",
+    "fonts": "node scripts/get-fonts.mjs",
     "serve": "node scripts/serve.mjs",
     "start": "npm run build && npm run serve",
-    "check": "node scripts/check-links.mjs"
+    "check": "node scripts/check-links.mjs",
+    "test": "node scripts/test-interactions.mjs",
+    "test:sprint1": "node scripts/test-sprint1.mjs",
+    "shoot": "node scripts/shoot.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "playwright-core": "^1.65.2",

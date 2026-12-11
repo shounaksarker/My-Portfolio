@@ -35,6 +35,7 @@ src/
   js/
     app.js            entry point: menu, headline cycle, workshop, readme,
                       copy-email, lightbox, deep links
+    motion.js         scroll reveals, hero parallax, the idle orbit drift
     terminal.js       allowlist command interpreter (never evaluates input)
     jarvis.js         dialog panel, voice, focus management
     jarvis-intents.js curated intent map: English, বাংলা, Banglish
@@ -42,8 +43,9 @@ scripts/
   build.mjs           static site generator
   serve.mjs           static server with gzip/brotli
   optimize-images.mjs AVIF/WebP generation
+  get-fonts.mjs      downloads the self-hosted woff2 faces
   check-links.mjs     link verification
-  test-interactions.mjs, measure.mjs, shoot.mjs
+  test-interactions.mjs, test-sprint1.mjs, measure.mjs, shoot.mjs
 assets-source/        original exhibit images (not published)
 public/               build output — this is what you deploy
 ```

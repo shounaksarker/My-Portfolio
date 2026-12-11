@@ -1,0 +1,94 @@
+/**
+ * One-off helper: download the exact woff2 files we want from Google Fonts.
+ *
+ * For each family we ask for a specific weight/style and pick the latin (or
+ * bengali) subset, so we never ship cyrillic/vietnamese glyphs we will never
+ * render.
+ *
+ *   node scripts/get-fonts.mjs
+ */
+
+import { writeFile, mkdir } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const UA =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+const outDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'fonts');
+
+/** Parse a Google Fonts stylesheet into @font-face records. */
+function parseFaces(css) {
+  const faces = [];
+  const blocks = css.match(/@font-face\s*\{[^}]*\}/g) || [];
+  for (const block of blocks) {
+    const family = block.match(/font-family:\s*'([^']+)'/)?.[1];
+    const style = block.match(/font-style:\s*([^;]+);/)?.[1]?.trim() || 'normal';
+    const weight = block.match(/font-weight:\s*([^;]+);/)?.[1]?.trim() || '400';
+    const url = block.match(/url\((https:[^)]+)\)/)?.[1];
+    const range = block.match(/unicode-range:\s*([^;]+);/)?.[1]?.trim() || '';
+    if (family && url) faces.push({ family, style, weight, url, range });
+  }
+  return faces;
+}
+
+async function fetchCss(query) {
+  const res = await fetch(`https://fonts.googleapis.com/css2?family=${query}&display=swap`, {
+    headers: { 'user-agent': UA },
+  });
+  if (!res.ok) throw new Error(`${query} -> HTTP ${res.status}`);
+  return res.text();
+}
+
+/**
+ * Google serves one file per (weight, style, subset). We pick the latin
+ * subset by its unicode-range so the shipped file carries only the glyphs
+ * this site can render.
+ */
+async function grab(query, { family, weight, style, out }) {
+  const css = await fetchCss(query);
+  const faces = parseFaces(css);
+  const candidates = faces.filter(
+    (face) => face.family === family && face.weight === String(weight) && face.style === style,
+  );
+  if (!candidates.length) {
+    throw new Error(
+      `no face for ${family} ${weight} ${style}. available: ${faces
+        .map((f) => `${f.family}/${f.weight}/${f.style}`)
+        .join(', ')}`,
+    );
+  }
+
+  const latin = candidates.find((f) => f.range.includes('U+0000-00FF'));
+  const target = latin || candidates[0];
+
+  const res = await fetch(target.url, { headers: { 'user-agent': UA } });
+  const buf = Buffer.from(await res.arrayBuffer());
+  await writeFile(path.join(outDir, out), buf);
+  console.log(`${out.padEnd(38)} ${String(buf.length).padStart(7)} bytes  <- ${target.url.split('/').pop()}`);
+  return { bytes: buf.length, url: target.url, range: target.range };
+}
+
+const jobs = [
+  ['Caveat:wght@500;700', { family: 'Caveat', weight: 500, style: 'normal', out: 'caveat-500.woff2' }],
+  ['Caveat:wght@500;700', { family: 'Caveat', weight: 700, style: 'normal', out: 'caveat-700.woff2' }],
+  ['Hind+Siliguri:wght@400;600', { family: 'Hind Siliguri', weight: 400, style: 'normal', out: 'hindsiliguri-400.woff2' }],
+  ['Hind+Siliguri:wght@400;600', { family: 'Hind Siliguri', weight: 600, style: 'normal', out: 'hindsiliguri-600.woff2' }],
+  ['Instrument+Serif:ital@0;1', { family: 'Instrument Serif', weight: 400, style: 'normal', out: 'instrumentserif-400.woff2' }],
+  ['Instrument+Serif:ital@0;1', { family: 'Instrument Serif', weight: 400, style: 'italic', out: 'instrumentserif-400-italic.woff2' }],
+  ['Chakra+Petch:wght@500;700', { family: 'Chakra Petch', weight: 500, style: 'normal', out: 'chakrapetch-500.woff2' }],
+  ['Chakra+Petch:wght@500;700', { family: 'Chakra Petch', weight: 700, style: 'normal', out: 'chakrapetch-700.woff2' }],
+];
+
+await mkdir(outDir, { recursive: true });
+
+const manifest = [];
+let total = 0;
+for (const [query, opts] of jobs) {
+  const result = await grab(query, opts);
+  total += result.bytes;
+  manifest.push({ ...opts, url: result.url, range: result.range });
+}
+console.log(`\ntotal: ${(total / 1024).toFixed(1)} KB across ${jobs.length} files`);
+console.log('\n--- manifest ---');
+console.log(JSON.stringify(manifest, null, 2));

@@ -21,8 +21,9 @@
   /* Type */
   --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  --font-serif: Georgia, "Times New Roman", serif;
-  --font-hand: "Bradley Hand", "Segoe Script", "Comic Sans MS", Georgia, serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Segoe Script", Georgia, serif;
+  --font-tech: "Chakra Petch", "JetBrains Mono", ui-monospace, sans-serif;
   --font-bangla: "Hind Siliguri", "Noto Sans Bengali", "Bangla MN", "Nirmala UI",
     "Kalpurush", sans-serif;
 
@@ -53,6 +54,73 @@
   font-weight: 400 700;
   font-style: normal;
   font-display: swap;
+}
+
+/* Instrument Serif — display face for section titles. Two files: roman and
+   italic. The refit is the whole point of this face, so it never falls back
+   to a system serif mid-render. */
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrumentserif-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/instrumentserif-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Caveat — one variable file covering 500–700, used for the handwritten
+   accents that give the site its voice. */
+@font-face {
+  font-family: "Caveat";
+  src: url("/assets/fonts/caveat-500.woff2") format("woff2");
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Chakra Petch — the angular technical face for eyebrows, tags and labels. */
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/assets/fonts/chakrapetch-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/assets/fonts/chakrapetch-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Hind Siliguri — the Bangla face for Jarvis replies. The Bengali subset is
+   the only one the chat panel can render, so it is the only one shipped. */
+@font-face {
+  font-family: "Hind Siliguri";
+  src: url("/assets/fonts/hindsiliguri-bengali-400.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Hind Siliguri";
+  src: url("/assets/fonts/hindsiliguri-latin-400.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 *,
@@ -387,4 +455,71 @@ a:hover {
 
 .text-link:hover {
   text-decoration-thickness: 2px;
+}
+
+/* ==========================================================================
+   Motion — scroll reveals and hero parallax
+   The reveal is opt-in: JS marks an element with data-reveal, and only then
+   does it start hidden. If the script never runs, nothing is hidden and the
+   page still reads perfectly.
+   ========================================================================== */
+
+/* Only hide what JS has explicitly marked, so a failed script leaves the
+   page fully visible rather than blank. */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-y, 26px), 0);
+  transition:
+    opacity var(--reveal-duration, 720ms) var(--ease-out) var(--reveal-delay, 0ms),
+    transform var(--reveal-duration, 720ms) var(--ease-out) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal="left"] {
+  transform: translate3d(calc(var(--reveal-x, -30px)), 0, 0);
+}
+
+[data-reveal="right"] {
+  transform: translate3d(calc(var(--reveal-x, 30px)), 0, 0);
+}
+
+[data-reveal="scale"] {
+  transform: translate3d(0, 0, 0) scale(var(--reveal-scale, 0.965));
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* The terminal boots in on its own, so it must not also be scroll-revealed —
+   the boot animation owns its opacity. */
+.terminal[data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Hero parallax ---------- */
+
+/* The parallax layer is positioned with translate3d so it composites on the
+   GPU instead of triggering layout on every scroll frame. */
+[data-parallax] {
+  will-change: transform;
+  transform: translate3d(0, var(--parallax-y, 0px), 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal],
+  [data-reveal="left"],
+  [data-reveal="right"],
+  [data-reveal="scale"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-parallax] {
+    transform: none;
+    will-change: auto;
+  }
 }
