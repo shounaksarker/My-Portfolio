@@ -1687,42 +1687,97 @@ button { font: inherit; color: inherit; }
   color: var(--amber);
 }
 
-.cert {
+/* The certificates hang as framed exhibits on a gallery wall. */
+.gallery {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) clamp(130px, 19%, 210px);
-  gap: clamp(1rem, 2.2vw, 2rem);
-  padding: 1rem 0;
-  border-top: 1px dashed var(--desk-line);
-  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 26vw, 330px), 1fr));
+  gap: clamp(1.4rem, 3vw, 2.6rem);
 }
-.cert:first-of-type { border-top: 0; }
-.cert__title { margin: 0 0 .25rem; font-size: 1.02rem; color: var(--bone); font-weight: 600; }
-.cert__issuer { margin: 0; font-family: var(--mono); font-size: .72rem; color: var(--bone-faint); }
-.cert__note { margin: 0 0 .4rem; font-size: .88rem; line-height: 1.55; color: var(--bone-ghost); }
 
-/* The certificate image sits on the right of each row. */
-.cert__figure {
+.exhibit {
   margin: 0;
-  border: 1px solid var(--desk-line);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--desk-lift);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: .85rem;
 }
-.cert__img {
+
+/* The frame: a mount, a hairline, and a shadow so the picture looks
+ * hung rather than pasted. */
+.exhibit__frame {
+  position: relative;
+  padding: .7rem;
+  border: 1px solid rgba(233, 227, 214, .16);
+  border-radius: 3px;
+  background: linear-gradient(160deg, rgba(58, 53, 44, .95), rgba(40, 36, 30, .95));
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .06) inset,
+    0 14px 30px rgba(0, 0, 0, .45);
+}
+.exhibit__frame::after {
+  /* the hanging wire */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -.55rem;
+  width: 1px;
+  height: .55rem;
+  background: rgba(233, 227, 214, .22);
+}
+.exhibit__img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  border: 1px solid rgba(0, 0, 0, .5);
+  border-radius: 1px;
+  background: #fbf9f3;
+  /* A touch of warmth so the certificate paper belongs on this wall
+   * rather than glaring out of it. */
+  filter: sepia(.08) saturate(.94) brightness(.97);
+}
+
+.exhibit__plaque {
+  padding-top: .7rem;
+  border-top: 1px solid var(--desk-line);
+}
+.exhibit__num {
+  margin: 0 0 .35rem;
+  font-family: var(--mono);
+  font-size: .62rem;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.exhibit__title {
+  margin: 0 0 .3rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--bone);
+}
+.exhibit__meta {
+  margin: 0 0 .35rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+  font-family: var(--mono);
+  font-size: .7rem;
+  color: var(--bone-faint);
+}
+.exhibit__sep { color: var(--bone-ghost); }
+.exhibit__note {
+  margin: 0;
+  font-size: .82rem;
+  line-height: 1.55;
+  color: var(--bone-ghost);
 }
 
 @media (max-width: 760px) {
-  .cert { grid-template-columns: 1fr; gap: .6rem; }
-  .cert__figure { max-width: 220px; }
+  .gallery { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* A recognition entry has no image, so it keeps the two-column text
- * layout without the third track. */
+/* A recognition entry has no image, so it keeps a plain two-column text
+ * layout. */
 .recog {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
@@ -1731,6 +1786,9 @@ button { font: inherit; color: inherit; }
   border-top: 1px dashed var(--desk-line);
   align-items: baseline;
 }
+.recog .cert__title { margin: 0 0 .25rem; font-size: 1.02rem; color: var(--bone); font-weight: 600; }
+.recog .cert__issuer { margin: 0; font-family: var(--mono); font-size: .72rem; color: var(--bone-faint); }
+.recog .cert__note { margin: 0 0 .4rem; font-size: .88rem; line-height: 1.55; color: var(--bone-ghost); }
 @media (max-width: 760px) {
   .recog { grid-template-columns: 1fr; gap: .4rem; }
 }

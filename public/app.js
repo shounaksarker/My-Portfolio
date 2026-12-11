@@ -862,34 +862,43 @@
     clear(body);
     setText('museumNote', C.museum.intro);
 
-    var certBlock = el('div', 'museum__block');
-    certBlock.appendChild(el('p', 'museum__label', 'certificates'));
+    /* The certificates hang as framed exhibits on a wall. Each frame
+     * carries a small plaque with its number, the course, who issued it
+     * and the date. */
+    var gallery = el('div', 'gallery');
     for (var i = 0; i < C.museum.certificates.length; i++) {
       var c = C.museum.certificates[i];
-      var row = el('div', 'cert');
-      var left = el('div');
-      left.appendChild(el('p', 'cert__title', c.title));
-      left.appendChild(el('p', 'cert__issuer', c.issuer));
-      row.appendChild(left);
-      var right = el('div');
-      right.appendChild(el('p', 'cert__note', c.note));
-      row.appendChild(right);
-      /* Each certificate carries its own image. */
+      var fig = el('figure', 'exhibit');
+
+      var frame = el('div', 'exhibit__frame');
       if (c.image) {
-        var cfig = el('figure', 'cert__figure');
         var cimg = document.createElement('img');
-        cimg.className = 'cert__img';
+        cimg.className = 'exhibit__img';
         cimg.src = c.image;
         cimg.alt = c.imageAlt || '';
         cimg.loading = 'lazy';
-        cimg.width = 200;
-        cimg.height = 150;
-        cfig.appendChild(cimg);
-        row.appendChild(cfig);
+        cimg.decoding = 'async';
+        frame.appendChild(cimg);
       }
-      certBlock.appendChild(row);
+      fig.appendChild(frame);
+
+      var plaque = el('figcaption', 'exhibit__plaque');
+      var num = el('p', 'exhibit__num', 'Exhibit ' + String(i + 1).padStart(2, '0'));
+      plaque.appendChild(num);
+      plaque.appendChild(el('p', 'exhibit__title', c.title));
+      var meta = el('p', 'exhibit__meta');
+      meta.appendChild(el('span', 'exhibit__issuer', c.issuer));
+      if (c.date) {
+        meta.appendChild(el('span', 'exhibit__sep', '·'));
+        meta.appendChild(el('span', 'exhibit__date', c.date));
+      }
+      plaque.appendChild(meta);
+      if (c.note) plaque.appendChild(el('p', 'exhibit__note', c.note));
+      fig.appendChild(plaque);
+
+      gallery.appendChild(fig);
     }
-    body.appendChild(certBlock);
+    body.appendChild(gallery);
 
     var recBlock = el('div', 'museum__block');
     recBlock.appendChild(el('p', 'museum__label', 'recognition'));

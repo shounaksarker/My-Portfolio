@@ -472,26 +472,55 @@ window.PUBLIC_CONTENT = {
       'Things that actually happened, as recorded on the public profile.',
     certificates: [
       {
-        title: 'Programming With JavaScript',
-        issuer: 'Course certificate',
-        note: 'Listed on the public profile under certificates.',
-        image: 'assets/cert-javascript.svg',
-        imageAlt: 'An illustration of the Programming With JavaScript certificate.',
-      },
-      {
-        title: 'React Basic',
-        issuer: 'Course certificate',
-        note: 'Listed on the public profile under certificates.',
-        image: 'assets/cert-react.svg',
-        imageAlt: 'An illustration of the React Basic certificate.',
-      },
-      {
-        title: 'Introduction of Frontend Development',
-        issuer: 'Course certificate',
-        note: 'Listed on the public profile under certificates.',
-        image: 'assets/cert-frontend.svg',
+        title: 'Programming with JavaScript',
+        issuer: 'Meta · Coursera',
+        date: 'Oct 24, 2022',
+        note: 'Non-credit course authorised by Meta, offered through Coursera.',
+        image: 'assets/cert-javascript.jpg',
         imageAlt:
-          'An illustration of the Introduction of Frontend Development certificate.',
+          'The Programming with JavaScript certificate from Meta and Coursera, ' +
+          'issued to Rajanya Sarker Shounak on 24 October 2022.',
+      },
+      {
+        title: 'React Basics',
+        issuer: 'Meta · Coursera',
+        date: 'Nov 1, 2022',
+        note: 'Non-credit course authorised by Meta, offered through Coursera.',
+        image: 'assets/cert-react.jpg',
+        imageAlt:
+          'The React Basics certificate from Meta and Coursera, issued to ' +
+          'Rajanya Sarker Shounak on 1 November 2022.',
+      },
+      {
+        title: 'Introduction to Front-End Development',
+        issuer: 'Meta · Coursera',
+        date: 'Oct 20, 2022',
+        note: 'Non-credit course authorised by Meta, offered through Coursera.',
+        image: 'assets/cert-frontend.jpg',
+        imageAlt:
+          'The Introduction to Front-End Development certificate from Meta and ' +
+          'Coursera, issued to Rajanya Sarker Shounak on 20 October 2022.',
+      },
+      {
+        title: 'Master Git and Github — Beginner to Expert',
+        issuer: 'Udemy',
+        date: 'Jun 19, 2023',
+        note: 'A 3 hour 30 minute course on version control and the Git workflow.',
+        image: 'assets/cert-git.jpg',
+        imageAlt:
+          'The Master Git and Github certificate from Udemy, issued to ' +
+          'Rajanya Sarker Shounak on 19 June 2023.',
+      },
+      {
+        title: 'Programming for Everybody — Getting Started with Python',
+        issuer: 'University of Michigan · Coursera',
+        date: 'Jun 10, 2020',
+        note: 'The first course in the Python for Everybody specialisation.',
+        image: 'assets/cert-python.jpg',
+        imageAlt:
+          'The Programming for Everybody certificate from the University of ' +
+          'Michigan and Coursera, issued to Rajanya Sarker Shounak on ' +
+          '10 June 2020.',
       },
     ],
     recognition: [
@@ -1225,17 +1254,24 @@ window.PUBLIC_CONTENT = {
       },
       museum: {
         en:
-          'The museum holds three certificates — Programming With JavaScript ' +
-          '(2022), React Basic (2023) and Introduction of Frontend Development — ' +
+          'The museum holds five certificates — Programming with JavaScript ' +
+          '(Oct 2022), React Basics (Nov 2022), Introduction to Front-End ' +
+          'Development (Oct 2022), Master Git and Github (Jun 2023) and ' +
+          'Programming for Everybody — Getting Started with Python (Jun 2020) — ' +
           'plus the recognition for showing E-sheba in front of the Mayor of ' +
           'Dhaka South City Corporation, an MP and a Councilor.',
         bn:
-          'মিউজিয়ামে তিনটি সার্টিফিকেট আছে — Programming With JavaScript (২০২২), ' +
-          'React Basic (২০২৩) আর Introduction of Frontend Development — সাথে ঢাকা দক্ষিণ ' +
-          'সিটি কর্পোরেশনের মেয়র, এমপি ও কাউন্সিলরের সামনে E-sheba উপস্থাপনের স্বীকৃতি।',
+          'মিউজিয়ামে পাঁচটি সার্টিফিকেট আছে — Programming with JavaScript ' +
+          '(অক্টো ২০২২), React Basics (নভেম্বর ২০২২), Introduction to Front-End ' +
+          'Development (অক্টো ২০২২), Master Git and Github (জুন ২০২৩) আর ' +
+          'Programming for Everybody — Getting Started with Python (জুন ২০২০) — ' +
+          'সাথে ঢাকা দক্ষিণ সিটি কর্পোরেশনের মেয়র, এমপি ও কাউন্সিলরের সামনে ' +
+          'E-sheba উপস্থাপনের স্বীকৃতি।',
         bl:
-          'Museum-e tin certificate — Programming With JavaScript (2022), React ' +
-          'Basic (2023) ar Introduction of Frontend Development. Sathe Dhaka ' +
+          'Museum-e pich certificate — Programming with JavaScript (Oct 2022), ' +
+          'React Basics (Nov 2022), Introduction to Front-End Development ' +
+          '(Oct 2022), Master Git and Github (Jun 2023) ar Programming for ' +
+          'Everybody — Getting Started with Python (Jun 2020). Sathe Dhaka ' +
           'South City Corporation-er mayor, MP ar councilor-er shamne E-sheba ' +
           'present-er recognition.',
         links: [{ label: 'Museum', target: '#museum' }],

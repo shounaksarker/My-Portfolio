@@ -45,13 +45,16 @@ ALLOWED_FILES = {
     "/terminal.js",
     "/jarvis.js",
     "/favicon.ico",
-    # Original illustrations for the project cards and certificates.
+    # Original illustrations for the project cards.
     "/assets/project-fintracker.svg",
     "/assets/project-prizebond.svg",
     "/assets/project-eseba.svg",
-    "/assets/cert-javascript.svg",
-    "/assets/cert-react.svg",
-    "/assets/cert-frontend.svg",
+    # The real certificates, shown as framed exhibits in the Museum.
+    "/assets/cert-javascript.jpg",
+    "/assets/cert-react.jpg",
+    "/assets/cert-frontend.jpg",
+    "/assets/cert-git.jpg",
+    "/assets/cert-python.jpg",
 }
 
 CONTENT_TYPES = {
@@ -60,6 +63,9 @@ CONTENT_TYPES = {
     ".js": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
     ".ico": "image/x-icon",
     ".txt": "text/plain; charset=utf-8",
     ".md": "text/markdown; charset=utf-8",
