@@ -40,6 +40,8 @@ ALLOWED_FILES = {
     "/",
     "/index.html",
     "/styles.css",
+    # The optional second theme (the indigo "dusk" skin).
+    "/theme-dusk.css",
     "/public-content.js",
     "/app.js",
     "/terminal.js",

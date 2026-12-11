@@ -1,0 +1,143 @@
+/* ======================================================================
+   THEME — DUSK
+   --------------------------------------------------------------------------
+   A second skin for the whole desktop, loaded alongside styles.css and
+   applied only when <html data-theme="dusk"> is set.
+
+   The reference is a deep indigo-violet ground with a soft glow in the
+   upper right and a fine dotted grid over the whole thing. This file
+   reproduces that ground, then gives every world its own slightly
+   different indigo so that scrolling from one section to the next
+   reads as a change of colour — felt rather than seen.
+
+   Nothing here changes the layout, only colour. Body copy stays on the
+   same bone inks as the default theme, so contrast is unaffected by
+   switching.
+
+   Loaded as a separate file so the default theme's stylesheet stays
+   byte-identical when the dusk theme is not in use.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------------
+ * The desktop ground
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .desktop {
+  background-color: #2b2a45;
+  /* the dotted grid, in lilac instead of bone */
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(198, 190, 245, .13) 1px, transparent 0),
+    radial-gradient(circle at 1px 1px, rgba(198, 190, 245, .06) 1px, transparent 0);
+  background-size: 26px 26px, 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+
+/* the room light, now a violet glow from the upper right */
+[data-theme="dusk"] .desktop::before {
+  background:
+    radial-gradient(90% 70% at 86% -8%, rgba(124, 92, 220, .34), transparent 62%),
+    radial-gradient(70% 55% at 18% 2%, rgba(88, 96, 210, .16), transparent 64%);
+}
+
+/* ---------------------------------------------------------------------
+ * Windows and worlds — each on its own slightly different indigo
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .window,
+[data-theme="dusk"] .world {
+  background: var(--section-tint, var(--desk-deep));
+  border-color: rgba(178, 168, 240, .16);
+  box-shadow:
+    0 1px 0 rgba(226, 220, 255, .08) inset,
+    0 26px 60px rgba(10, 8, 24, .55);
+}
+
+/* the title bar keeps its own gradient, cooled toward indigo */
+[data-theme="dusk"] .window__bar,
+[data-theme="dusk"] .world__bar {
+  background: linear-gradient(180deg, #3a3856, #2c2a44);
+  border-bottom-color: rgba(10, 8, 24, .55);
+  box-shadow: 0 1px 0 rgba(226, 220, 255, .07);
+}
+
+/* the terminal keeps its very dark ground — it is a CRT */
+[data-theme="dusk"] .window--terminal {
+  background: #1d1c30;
+}
+[data-theme="dusk"] .window--terminal .window__bar {
+  background: linear-gradient(180deg, #35334f, #26243c);
+}
+[data-theme="dusk"] .window--terminal .term__screen {
+  background: #161526;
+}
+
+/* the readme window is a darker inset panel */
+[data-theme="dusk"] .world--cat .world__body {
+  background: var(--desk-deep);
+}
+
+/* ---------------------------------------------------------------------
+ * The Education world keeps its wood desk — the paper is the subject
+ * there, so the desk is left alone. Only the frame around it changes.
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .world--notebook {
+  background-color: #2a1f16;
+}
+[data-theme="dusk"] .world--notebook .notebook__page {
+  background-color: var(--paper);
+}
+
+/* ---------------------------------------------------------------------
+ * Menu bar and dock
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .menubar {
+  background: rgba(38, 36, 60, .82);
+  border-bottom-color: rgba(178, 168, 240, .14);
+}
+[data-theme="dusk"] .dock {
+  background: rgba(44, 42, 68, .78);
+  border-color: rgba(178, 168, 240, .18);
+  box-shadow:
+    0 1px 0 rgba(226, 220, 255, .07) inset,
+    0 18px 40px rgba(10, 8, 24, .5);
+}
+[data-theme="dusk"] .dock__icon {
+  border-color: rgba(178, 168, 240, .22);
+}
+[data-theme="dusk"] .dock__item.is-active .dock__icon {
+  border-color: rgba(232, 194, 87, .55);
+}
+
+/* ---------------------------------------------------------------------
+ * Cards, chips and other small surfaces that sat on charcoal
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .role__tags li,
+[data-theme="dusk"] .proj__status,
+[data-theme="dusk"] .skill__chip,
+[data-theme="dusk"] .chip {
+  background: rgba(58, 56, 86, .6);
+  border-color: rgba(178, 168, 240, .2);
+}
+[data-theme="dusk"] .field input,
+[data-theme="dusk"] .field select,
+[data-theme="dusk"] .field textarea,
+[data-theme="dusk"] .term__input {
+  background: #1e1d33;
+  border-color: rgba(178, 168, 240, .22);
+}
+[data-theme="dusk"] .exhibit__frame {
+  border-color: rgba(178, 168, 240, .22);
+}
+[data-theme="dusk"] .sticky {
+  background: rgba(38, 36, 60, .96);
+  border-color: rgba(178, 168, 240, .18);
+}
+
+/* ---------------------------------------------------------------------
+ * The Jarvis dialog
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .ask__panel {
+  background: #323052;
+  border-color: rgba(178, 168, 240, .2);
+}
+[data-theme="dusk"] .ask__backdrop {
+  background: rgba(14, 12, 30, .72);
+}

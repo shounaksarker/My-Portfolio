@@ -1415,8 +1415,81 @@
   }
 
   /* ================================================================== */
-  /* BOOT                                                                */
+  /* THEME                                                                */
   /* ================================================================== */
+
+  /* The two themes. "default" is the charcoal desktop the site has always
+   * had; "dusk" is the indigo ground from the reference screenshot. */
+  var THEMES = ['default', 'dusk'];
+  var THEME_KEY = 'portfolio-theme';
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dusk'
+      ? 'dusk'
+      : 'default';
+  }
+
+  /**
+   * Applies a theme to the document and tells the switcher what it now
+   * means. The button's label always names the theme you would switch
+   * TO, so the accessible name and the visible text never disagree.
+   */
+  function applyTheme(theme) {
+    var next = THEMES.indexOf(theme) === -1 ? 'default' : theme;
+
+    if (next === 'dusk') {
+      document.documentElement.setAttribute('data-theme', 'dusk');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+
+    /* Remember the choice. A blocked storage quota is not a reason to
+     * break the toggle, so the failure is swallowed. */
+    try {
+      global.localStorage.setItem(THEME_KEY, next);
+    } catch (e) { /* storage unavailable — the theme still applies */ }
+
+    updateThemeToggle(next);
+  }
+
+  function updateThemeToggle(theme) {
+    var button = $('themeToggle');
+    if (!button) return;
+
+    var label = $('themeToggleLabel');
+    var other = theme === 'dusk' ? 'default' : 'dusk';
+    var otherName = other === 'dusk' ? 'dusk' : 'default';
+
+    button.setAttribute('aria-pressed', theme === 'dusk' ? 'true' : 'false');
+    button.setAttribute('aria-label',
+      'Switch to the ' + otherName + ' theme');
+    if (label) label.textContent = otherName;
+
+    /* the swatch shows the theme that is active right now */
+    var swatches = button.querySelectorAll('.theme-toggle__swatch');
+    for (var i = 0; i < swatches.length; i++) {
+      var isDefault = swatches[i].classList.contains('theme-toggle__swatch--default');
+      var on = (isDefault && theme === 'default') || (!isDefault && theme === 'dusk');
+      swatches[i].setAttribute('data-active', on ? 'true' : 'false');
+    }
+  }
+
+  function initTheme() {
+    var button = $('themeToggle');
+    if (!button) return;
+
+    /* The boot script already applied the saved theme before first paint.
+     * Sync the button with whatever is actually on the document. */
+    updateThemeToggle(currentTheme());
+
+    button.addEventListener('click', function () {
+      applyTheme(currentTheme() === 'dusk' ? 'default' : 'dusk');
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* BOOT                                                                */
+  /* ------------------------------------------------------------------ */
 
   function boot() {
     if (!C) {
@@ -1443,6 +1516,7 @@
     initWorkshop();
     initDock();
     initClock();
+    initTheme();
     initSectionWatcher();
 
     setActiveApp('');

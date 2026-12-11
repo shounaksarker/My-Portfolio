@@ -76,7 +76,96 @@
   --ease: cubic-bezier(.22,.68,.28,1);
 
   --menubar-h: 30px;
+
+  /* --- per-section hue drift -------------------------------------------
+     Every world sits on its own ground. The drift is a small rotation of
+     the accent hue plus a tiny lightness step, so scrolling from one
+     section to the next reads as a change of colour without the page
+     looking like a set of unrelated cards. These are the *dusk* values;
+     the default theme resets them further down. */
+  --world-1: #3b3a52;   /* experience */
+  --world-2: #3a3a56;   /* projects   */
+  --world-3: #393a54;   /* skills     */
+  --world-4: #3b3a50;   /* education  */
+  --world-5: #3a3a57;   /* workshop   */
+  --world-6: #393b52;   /* museum     */
+  --world-7: #3b3b53;   /* readme     */
+  --world-8: #3a3a56;   /* last call  */
 }
+
+/* ======================================================================
+   THEME — dusk
+   --------------------------------------------------------------------------
+   A second skin for the whole desktop: a deep indigo-violet ground with a
+   soft glow in the upper right and a fine dotted grid over it, taken from
+   the reference screenshot. It is NOT a full dark mode — the ink levels
+   stay high enough that body copy remains comfortably readable, and the
+   amber accent is kept so the existing hierarchy still reads.
+
+   The theme is opt-in and applied by a data attribute on <html>, so the
+   default theme above stays the fallback when JS is unavailable.
+   ========================================================================== */
+[data-theme="dusk"] {
+  color-scheme: dark;
+
+  /* the ground — indigo, lighter than the charcoal so it does not feel
+     like a black hole, with the glow pushed toward the top right */
+  --desk:        #2b2a45;
+  --desk-deep:   #242338;
+  --desk-lift:   #33324f;
+  --desk-line:   #3d3c5b;
+
+  /* bone, warmed very slightly toward lilac so it sits in the palette */
+  --bone:        #ece9f6;
+  --bone-soft:   #d3cfdf;
+  --bone-faint:  #a29db6;
+  --bone-ghost:  #767189;
+
+  /* the accent shifts from amber to a violet-gold so it does not fight
+     the ground; it is still warm enough to read as the single accent */
+  --amber:       #c9a227;
+  --amber-lit:   #e8c257;
+  --amber-deep:  #8a6c15;
+  --amber-wash:  rgba(201, 162, 39, .14);
+
+  --ink:         #221f1b;
+  --ink-soft:    #4b463d;
+  --ink-faint:   #7d766a;
+
+  --paper:       #f2ece0;
+  --paper-deep:  #e7dfcf;
+  --paper-edge:  #d8cfba;
+
+  /* the violet that drives the glow and the grid */
+  --glow:        124, 92, 220;
+  --glow-soft:   96, 74, 190;
+
+  /* per-section drift for the dusk theme — each world gets a slightly
+     different indigo so the change is felt but not loud. The values run
+     from a violet-leaning indigo to a blue-leaning one, so the page
+     moves through the spectrum as you scroll rather than sitting on one
+     flat colour. */
+  --world-1: #38345f;   /* experience — violet-leaning */
+  --world-2: #323562;   /* projects   — blue-leaning  */
+  --world-3: #2f3563;   /* skills     — blue           */
+  --world-4: #3a355c;   /* education  — violet         */
+  --world-5: #313664;   /* workshop   — blue           */
+  --world-6: #2e3561;   /* museum     — deep blue      */
+  --world-7: #3b365a;   /* readme     — violet         */
+  --world-8: #353362;   /* last call  — indigo         */
+}
+
+/* The section that carries a given drift. Each world reads its own
+   --world-N, so only one line needs to change to retune a section. */
+.world--experience { --section-tint: var(--world-1); }
+.world--projects   { --section-tint: var(--world-2); }
+.world--skills     { --section-tint: var(--world-3); }
+.world--notebook   { --section-tint: var(--world-4); }
+.world--workshop   { --section-tint: var(--world-5); }
+.world--museum     { --section-tint: var(--world-6); }
+.world--cat        { --section-tint: var(--world-7); }
+.world--lastcall   { --section-tint: var(--world-8); }
+.window--terminal { --section-tint: var(--world-1); }
 
 /* ------------------------------ reset ----------------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -152,6 +241,13 @@ button { font: inherit; color: inherit; }
   display: flex; align-items: center; gap: .85rem;
   min-width: 0;
 }
+/* The clock is the one piece of live information in the bar, so it never
+ * shrinks — the theme switch gives way instead. */
+.menubar__clock { flex: 0 0 auto; }
+
+@media (max-width: 560px) {
+  .menubar__right { gap: .45rem; }
+}
 
 .menubar__os {
   font-weight: 700;
@@ -198,9 +294,86 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
+/* ---------------------------------------------------------------------
+ * Theme switch — a small pill in the menu bar holding two swatches, the
+ * current one filled and the other one outlined. It is a real button so
+ * it is reachable by keyboard and announced by screen readers.
+ * ------------------------------------------------------------------ */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  flex: 0 0 auto;
+  padding: .34rem .5rem .34rem .36rem;
+  min-height: 26px;
+  border: 1px solid rgba(233, 227, 214, .16);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: .64rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--bone-faint);
+  white-space: nowrap;
+  transition: border-color .18s ease, color .18s ease, background .18s ease;
+}
+.theme-toggle:hover {
+  border-color: rgba(233, 227, 214, .34);
+  color: var(--bone);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.theme-toggle__swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  border: 1px solid rgba(233, 227, 214, .35);
+}
+/* the charcoal default */
+.theme-toggle__swatch--default {
+  background: linear-gradient(135deg, #35322c, #1b1917);
+}
+/* the indigo dusk */
+.theme-toggle__swatch--dusk {
+  background: radial-gradient(circle at 70% 25%, #7a5cdc, #2b2a45 68%);
+}
+/* the swatch of the theme that is active right now gets a bright ring */
+.theme-toggle__swatch[data-active="true"] {
+  border-color: var(--bone);
+  box-shadow: 0 0 0 2px rgba(233, 227, 214, .18);
+}
+/* the label names the theme you would switch TO */
+.theme-toggle__label { line-height: 1; }
+
 @media (max-width: 900px) {
   .menubar__stat--dim, .menubar__stat { display: none; }
   .menubar__sep { display: none; }
+}
+@media (max-width: 560px) {
+  .theme-toggle__label { display: none; }
+  /* The label is dropped to make room in the narrow bar. The button
+   * stays visually small, but a transparent ::after extends the touch
+   * target to the 44px minimum without growing the menu bar. */
+  .theme-toggle {
+    position: relative;
+    padding: .16rem .28rem;
+    gap: .2rem;
+    min-height: 0;
+  }
+  .theme-toggle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .theme-toggle__swatch { width: 12px; height: 12px; }
 }
 @media (max-width: 640px) {
   .menubar__osmenu--muted { display: none; }

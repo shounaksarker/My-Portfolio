@@ -2254,6 +2254,291 @@ function check(name, pass, detail) {
     mw.railScroll >= mw.railClient && mw.railClient <= mw.vw + 2,
     mWidths);
 
+  /* ---------------- 9b. the dusk theme ---------------- */
+  /* The site ships two themes: the charcoal default and the indigo
+   * "dusk" skin from the reference screenshot. The checks below confirm
+   * the toggle works, that the theme persists, that every section lands
+   * on a slightly different colour, and that the dusk theme introduces
+   * no horizontal overflow. */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await ws.call('Page.navigate', { url: URL_TARGET });
+  await sleep(2200);
+
+  /* the toggle exists and is a real button with an accessible name */
+  const toggleA11y = JSON.parse(await evalJS(
+    `(function(){
+      var b=document.getElementById('themeToggle');
+      if(!b) return JSON.stringify({present:false});
+      return JSON.stringify({
+        present:true,
+        tag:b.tagName,
+        type:b.getAttribute('type'),
+        name:b.getAttribute('aria-label')||'',
+        pressed:b.getAttribute('aria-pressed'),
+        visible:b.offsetParent!==null,
+        text:(b.textContent||'').trim()
+      });
+    })()`
+  ));
+  check('the theme toggle is a labelled button',
+    toggleA11y.present && toggleA11y.tag === 'BUTTON' && toggleA11y.type === 'button'
+    && toggleA11y.name.length > 0,
+    JSON.stringify(toggleA11y));
+
+  /* the default theme is the charcoal one, not the dusk one */
+  const themeBefore = await evalJS('document.documentElement.getAttribute("data-theme")');
+  check('the page starts on the default theme',
+    themeBefore === null || themeBefore === 'default', `data-theme=${themeBefore}`);
+
+  /* the dusk stylesheet is served */
+  const duskCss = await evalJS(
+    `fetch('/theme-dusk.css', {method:'GET'}).then(function(r){return r.status;})`
+  );
+  check('the dusk theme stylesheet is served', duskCss === 200, `HTTP ${duskCss}`);
+
+  /* clicking the toggle switches the theme on */
+  await evalJS('document.getElementById("themeToggle").click(); 1');
+  await sleep(700);
+  const themeAfter = await evalJS('document.documentElement.getAttribute("data-theme")');
+  check('the toggle switches the page to the dusk theme',
+    themeAfter === 'dusk', `data-theme=${themeAfter}`);
+
+  /* the button now names the theme you would switch back to, and the
+   * pressed state is announced */
+  const toggleAfter = JSON.parse(await evalJS(
+    `(function(){
+      var b=document.getElementById('themeToggle');
+      return JSON.stringify({
+        pressed:b.getAttribute('aria-pressed'),
+        name:b.getAttribute('aria-label')||'',
+        label:(document.getElementById('themeToggleLabel')||{}).textContent||''
+      });
+    })()`
+  ));
+  check('the toggle reports the dusk theme as pressed',
+    toggleAfter.pressed === 'true', JSON.stringify(toggleAfter));
+  check('the toggle names the theme it would switch to',
+    /default/i.test(toggleAfter.name) && /default/i.test(toggleAfter.label),
+    JSON.stringify(toggleAfter));
+
+  /* each world sits on a slightly different indigo. The differences are
+   * small on purpose — the change should be felt, not seen. */
+  const sectionColors = JSON.parse(await evalJS(
+    `(function(){
+      var out={};
+      ['experience','projects','skills','workshop','museum','cat','lastcall'].forEach(function(k){
+        var n=document.querySelector('.world--'+k);
+        if(!n) return;
+        var c=getComputedStyle(n).backgroundColor;
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        if(m) out[k]=[+m[1],+m[2],+m[3]];
+      });
+      var d=document.querySelector('.desktop');
+      var dc=getComputedStyle(d).backgroundColor;
+      var dm=dc.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+      if(dm) out.desktop=[+dm[1],+dm[2],+dm[3]];
+      return JSON.stringify(out);
+    })()`
+  ));
+  const worldKeys = ['experience', 'projects', 'skills', 'workshop', 'museum', 'cat', 'lastcall'];
+  const distinctWorlds = new Set(worldKeys.map(k => JSON.stringify(sectionColors[k])));
+  check('every world sits on its own colour in the dusk theme',
+    distinctWorlds.size === worldKeys.length,
+    `${distinctWorlds.size} distinct of ${worldKeys.length}`);
+
+  /* The drift between neighbouring worlds is small — a handful of units
+   * of red/green/blue, not a jump to a different palette. The ceiling is
+   * set well below what would read as a different colour family. */
+  const gaps = [];
+  for (let i = 0; i < worldKeys.length; i++) {
+    const a = sectionColors[worldKeys[i]];
+    const b = sectionColors[worldKeys[(i + 1) % worldKeys.length]];
+    if (!a || !b) continue;
+    gaps.push(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])));
+  }
+  const maxGap = gaps.length ? Math.max(...gaps) : 999;
+  const minGap = gaps.length ? Math.min(...gaps) : 0;
+  check('the section colours drift only a little from each other',
+    maxGap > 0 && maxGap <= 16,
+    `min ${minGap} / max ${maxGap} units of RGB`);
+
+  /* the dusk ground is an indigo, not the charcoal of the default */
+  const desk = sectionColors.desktop || [0, 0, 0];
+  check('the dusk desktop ground is an indigo rather than charcoal',
+    desk[2] > desk[0] + 10 && desk[2] > desk[1] + 10,
+    `rgb(${desk.join(', ')})`);
+
+  /* the dusk theme must not introduce horizontal overflow */
+  const duskWidth = JSON.parse(await evalJS(
+    `(function(){
+      var d=document.documentElement;
+      return JSON.stringify({scrollW:d.scrollWidth, clientW:d.clientWidth});
+    })()`
+  ));
+  check('the dusk theme introduces no horizontal overflow',
+    duskWidth.scrollW <= duskWidth.clientW + 1,
+    `scrollW ${duskWidth.scrollW} vs clientW ${duskWidth.clientW}`);
+
+  /* body copy stays readable — the bone ink is light enough on the
+   * indigo ground to clear the WCAG AA threshold for body text */
+  const duskContrast = JSON.parse(await evalJS(
+    `(function(){
+      function parse(c){
+        var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [ +m[1], +m[2], +m[3] ] : null;
+      }
+      function lum(rgb){
+        var a=rgb.map(function(v){
+          v=v/255;
+          return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4);
+        });
+        return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
+      }
+      function ratio(fg,bg){
+        var l1=lum(fg), l2=lum(bg);
+        var hi=Math.max(l1,l2), lo=Math.min(l1,l2);
+        return (hi+0.05)/(lo+0.05);
+      }
+      var lede=document.querySelector('.world__lede');
+      if(!lede) return JSON.stringify({ratio:0});
+      var fg=parse(getComputedStyle(lede).color);
+      var world=lede.closest('.world');
+      var bg=parse(getComputedStyle(world).backgroundColor);
+      return JSON.stringify({ratio:Math.round(ratio(fg,bg)*100)/100});
+    })()`
+  ));
+  check('dusk theme body copy keeps a readable contrast ratio',
+    duskContrast.ratio >= 4.5, `ratio ${duskContrast.ratio}`);
+
+  /* capture the dusk theme so the palette can be looked at */
+  const duskHeroShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'dusk-hero.png'), Buffer.from(duskHeroShot.data, 'base64'));
+  check('dusk theme screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'dusk-hero.png')));
+
+  const duskMetrics = await ws.call('Page.getLayoutMetrics');
+  const duskH = Math.min(Math.ceil(duskMetrics.cssContentSize.height), 12000);
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: duskH, deviceScaleFactor: 1, mobile: false
+  });
+  await sleep(800);
+  const duskFullShot = await ws.call('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+  fs.writeFileSync(path.join(OUTDIR, 'dusk-full.png'), Buffer.from(duskFullShot.data, 'base64'));
+  check('dusk theme full-page screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'dusk-full.png')), `${duskH}px tall`);
+
+  /* the theme survives a reload — it is remembered */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await ws.call('Page.navigate', { url: URL_TARGET });
+  await sleep(2200);
+  const themeRestored = await evalJS('document.documentElement.getAttribute("data-theme")');
+  check('the dusk theme is remembered across a reload',
+    themeRestored === 'dusk', `data-theme=${themeRestored}`);
+
+  /* and switching back returns to the default charcoal */
+  await evalJS('document.getElementById("themeToggle").click(); 1');
+  await sleep(600);
+  const themeBack = await evalJS('document.documentElement.getAttribute("data-theme")');
+  check('the toggle switches back to the default theme',
+    themeBack === null || themeBack === 'default', `data-theme=${themeBack}`);
+
+  const defaultColors = JSON.parse(await evalJS(
+    `(function(){
+      var n=document.querySelector('.world--experience');
+      var d=document.querySelector('.desktop');
+      function rgb(sel){
+        var m=getComputedStyle(sel).backgroundColor.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
+        return m ? [+m[1],+m[2],+m[3]] : null;
+      }
+      return JSON.stringify({world:rgb(n), desk:rgb(d)});
+    })()`
+  ));
+  /* The default theme is warm charcoal: the three channels sit close
+   * together and the red channel is the highest. The dusk ground is
+   * indigo, where blue is clearly the highest. */
+
+  /* ---------------- 9c. dusk theme on a phone ---------------- */
+  /* The toggle collapses to its swatches on a narrow screen, so it has
+   * to stay reachable and the theme has to survive the smaller
+   * layout without introducing overflow. */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 390, height: 844, deviceScaleFactor: 2, mobile: true
+  });
+  await ws.call('Page.navigate', { url: URL_TARGET });
+  await sleep(2000);
+  await evalJS('document.getElementById("themeToggle").click(); 1');
+  await sleep(800);
+
+  const duskMobile = JSON.parse(await evalJS(
+    `(function(){
+      var b=document.getElementById('themeToggle');
+      var d=document.documentElement;
+      var r=b?b.getBoundingClientRect():null;
+      /* the touch target is the button plus any ::after that extends
+       * it, so measure the widest of the two */
+      var after=getComputedStyle(b,'::after');
+      var touchW=r?Math.round(r.width):0;
+      var touchH=r?Math.round(r.height):0;
+      if(r && after && after.content && after.content!=='none'){
+        var aw=parseFloat(after.width), ah=parseFloat(after.height);
+        if(aw) touchW=Math.max(touchW, Math.round(aw));
+        if(ah) touchH=Math.max(touchH, Math.round(ah));
+      }
+      return JSON.stringify({
+        theme:document.documentElement.getAttribute('data-theme'),
+        visible:b?b.offsetParent!==null:false,
+        w:touchW, h:touchH,
+        boxW:r?Math.round(r.width):0, boxH:r?Math.round(r.height):0,
+        inBar:!!(r && r.top>=0 && r.bottom<=window.innerHeight),
+        scrollW:d.scrollWidth, clientW:d.clientWidth
+      });
+    })()`
+  ));
+  check('mobile: the theme toggle stays reachable in the dusk theme',
+    duskMobile.visible && duskMobile.inBar && duskMobile.w > 0 && duskMobile.h >= 44,
+    JSON.stringify(duskMobile));
+  check('mobile: the dusk theme introduces no horizontal overflow',
+    duskMobile.scrollW <= duskMobile.clientW + 1,
+    `scrollW ${duskMobile.scrollW} vs clientW ${duskMobile.clientW}`);
+
+  const duskMobileShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'dusk-mobile.png'), Buffer.from(duskMobileShot.data, 'base64'));
+  check('mobile: dusk theme screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'dusk-mobile.png')));
+
+
+  /* The clock must not be squeezed out of the bar by the theme switch. */
+  const clockFits = JSON.parse(await evalJS(
+    `(function(){
+      var c=document.getElementById('menubarClock');
+      if(!c) return JSON.stringify({present:false});
+      var r=c.getBoundingClientRect();
+      var bar=document.querySelector('.menubar').getBoundingClientRect();
+      return JSON.stringify({
+        present:true,
+        text:(c.textContent||'').trim(),
+        right:Math.round(r.right),
+        barRight:Math.round(bar.right),
+        clipped:r.right>bar.right+0.5,
+        w:Math.round(r.width)
+      });
+    })()`
+  ));
+  check('mobile: the clock is not squeezed out of the menu bar',
+    clockFits.present && !clockFits.clipped && clockFits.text.length > 0,
+    JSON.stringify(clockFits));
+  /* leave the page on the default theme for the checks that follow */
+  await evalJS('document.getElementById("themeToggle").click(); 1');
+  await sleep(400);
+  const dw = defaultColors.world || [0, 0, 0];
+  check('the default theme is restored to charcoal',
+    dw[0] >= dw[2] && Math.max(...dw) - Math.min(...dw) <= 8,
+    `world rgb(${dw.join(', ')}) desk ${JSON.stringify(defaultColors.desk)}`);
+
   /* ---------------- 10. reduced motion ---------------- */
   /* The reduced-motion preference must be in effect BEFORE the page loads,
    * so the page is reloaded with the media feature emulated. Otherwise the

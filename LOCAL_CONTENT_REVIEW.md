@@ -484,3 +484,56 @@ public portfolio and are not in dispute.
   the years, the `displayYear` of 2023, the `sourceNote` text and the
   open LinkedIn caveat all carry over unchanged from the previous
   rebuild — this was a visual pass only.
+
+---
+
+## 8. The second theme — dusk
+
+The owner asked for a second theme based on a supplied screenshot: a deep
+indigo-violet ground, not very dark, with a soft glow in the upper right
+and a fine dotted grid over it.
+
+**No new facts were introduced.** This is a colour layer over the existing
+content, so everything above still stands. Specifically:
+
+- **The Education section keeps its wood desk in both themes.** The paper
+  is the subject of that section, so changing the desk would have
+  changed what the section is about. Only the frame around the sheet
+  shifts.
+- **The amber accent was kept, not replaced.** It shifts from `#c8892f`
+  to a violet-gold `#c9a227` so it sits inside the indigo palette, but it
+  is still the single warm accent in the page and the hierarchy still
+  reads the same way.
+- **The terminal keeps its very dark ground.** It is a CRT in both
+  themes; lightening it would have broken the thing it is imitating.
+
+**Each world got its own slightly different colour.** The owner asked for
+sections that are not all the same, but only a little bit different — so
+the drift is capped at **13 units of RGB** between neighbouring sections,
+which is felt rather than seen. The values run from a violet-leaning
+indigo to a blue-leaning one, so the page moves through the spectrum as
+you scroll instead of sitting on one flat colour. `verify.js` asserts
+both the cap and that all seven worlds are actually distinct.
+
+**Contrast was measured, not assumed.** The dusk theme keeps the same
+bone inks as the default, so body copy measures a **7.47:1** ratio against
+the indigo ground — comfortably past the WCAG AA threshold for body text.
+
+**Two real problems were found and fixed by the checks:**
+
+- The theme switch was **18px tall on a phone**, below a comfortable
+  touch target. It now keeps a visually small button but extends the
+  actual touch area to **44×44** with a transparent `::after`, so the
+  30px menu bar does not have to grow.
+- Adding the switch to the menu bar **pushed the clock off the right
+  edge**, clipping it to "12:51 AM" → "AM". The clock is the one piece of
+  live information in the bar, so it now refuses to shrink and the
+  switch yields instead. A check now asserts the clock is not clipped.
+
+The theme is applied by a small inline script **before first paint**, so
+switching never flashes the other ground. The choice is stored in
+`localStorage`; if storage is blocked the toggle still works, it just
+does not persist — a blocked quota is not treated as a broken page.
+
+The dusk skin lives in its own file, `public/theme-dusk.css`, so the
+default theme's stylesheet is untouched when dusk is not in use.

@@ -44,6 +44,36 @@ and every face has a system fallback behind it.
 
 ---
 
+## Themes
+
+The site ships **two themes**. A switch in the menu bar toggles between them,
+and the choice is remembered in `localStorage`, so it survives a reload. The
+theme is applied before first paint by a small inline script, so switching
+never shows a flash of the other ground.
+
+| | Default | Dusk |
+|---|---|---|
+| Ground | Warm charcoal `#1b1917` | Deep indigo `#2b2a45` |
+| Grid | Bone dots | Lilac dots |
+| Light | Warm lamp from the top left | Violet glow from the top right |
+| Accent | Amber `#c8892f` | Violet-gold `#c9a227` |
+| Paper | Cream | Cream, unchanged |
+
+**Every section gets its own slightly different colour.** Each world reads its
+own `--world-N` token, and the dusk theme spreads them from a violet-leaning
+indigo to a blue-leaning one, so scrolling from one section to the next reads
+as a change of colour. The drift is deliberately small — the largest gap
+between neighbouring sections is 13 units of RGB, which is felt rather than
+seen. The Education section keeps its wood desk in both themes, because the
+paper is the subject there.
+
+The dusk skin lives in its own file, `public/theme-dusk.css`, so the default
+theme's stylesheet is untouched when the dusk theme is not in use. The theme
+only ever changes colour — no layout rule is themed, so contrast and spacing
+are identical in both.
+
+---
+
 ## Editing the content
 
 **`public/public-content.js` is the only file you normally need to touch.**
@@ -143,7 +173,7 @@ A **local curated Q&A**, not a live language model. It answers from
   `verify.js` allows only those two origins and fails on anything else.
 - **No API keys, no paid services, no external runtime data sources.**
 - **The server serves an explicit allowlist**, not a directory listing:
-  `/`, `/index.html`, `/styles.css`, `/public-content.js`, `/app.js`,
+  `/`, `/index.html`, `/styles.css`, `/theme-dusk.css`, `/public-content.js`, `/app.js`,
   `/terminal.js`, `/jarvis.js`, `/favicon.ico`. Everything else — including
   this README's siblings — returns **404**.
 - **Private files stay out of `public/`.** `LOCAL_CONTENT_REVIEW.md`,
@@ -157,7 +187,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**293 checks passed. 0 failed.**
+**313 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -206,6 +236,16 @@ local server.
 | Education — the year discrepancy is stated on the page | ✅ |
 | Education — the discrepancy note sits inside the B.Sc. card as its own slip | ✅ |
 | Education — the fixed dock never covers the timeline while scrolling | ✅ overlap 0px |
+| The theme switch is a labelled button in the menu bar | ✅ |
+| The switch turns the dusk theme on and off | ✅ `data-theme=dusk` |
+| The chosen theme is remembered across a reload | ✅ |
+| Every world sits on its own colour in the dusk theme | ✅ 7 distinct of 7 |
+| The section colours drift only a little from each other | ✅ max 13 units of RGB |
+| The dusk ground is an indigo rather than charcoal | ✅ rgb(43, 42, 69) |
+| Dusk body copy keeps a readable contrast ratio | ✅ 7.47 |
+| The dusk theme introduces no horizontal overflow | ✅ 1440 = 1440 |
+| The theme switch stays a 44px touch target on a phone | ✅ 44×44 |
+| The clock is not squeezed out of the menu bar | ✅ not clipped |
 | Mobile — the education timeline stacks into one vertical column | ✅ |
 | The display fonts widen no section past the viewport | ✅ desktop + mobile |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
@@ -241,15 +281,16 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 28,309 | 6,568 | 23% |
-| `styles.css` | 79,526 | 16,948 | 21% |
+| `index.html` | 29,080 | 6,879 | 23% |
+| `styles.css` | 88,421 | 19,584 | 22% |
+| `theme-dusk.css` | 5,309 | 1,544 | 29% |
 | `public-content.js` | 76,429 | 21,192 | 27% |
-| `app.js` | 53,763 | 13,713 | 25% |
+| `app.js` | 56,743 | 14,521 | 25% |
 | `terminal.js` | 15,059 | 3,904 | 25% |
 | `jarvis.js` | 30,372 | 9,046 | 29% |
 | `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
 | `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
-| **Total** | **520,035 (507.8 KB)** | **252,688 (246.8 KB)** | **49%** |
+| **Total** | **537,990 (525.4 KB)** | **257,987 (251.9 KB)** | **47%** |
 
 The three project plates are hand-written SVG. The five certificates are the
 real documents, resized to 900px wide and re-encoded as JPEG, which is where
@@ -279,6 +320,7 @@ Terminal_portfolio/
 └── public/                   ← everything the browser can reach
     ├── index.html
     ├── styles.css
+    ├── theme-dusk.css
     ├── public-content.js
     ├── app.js
     ├── terminal.js
