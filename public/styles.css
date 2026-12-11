@@ -882,29 +882,81 @@ button { font: inherit; color: inherit; }
 
 .exp__records { display: grid; gap: 0; }
 
+/* Each role is a disclosure. The header row is always visible; the
+ * detail below it opens and closes on click. */
 .role {
-  display: grid;
-  grid-template-columns: minmax(0, 168px) minmax(0, 1fr);
-  gap: clamp(1rem, 2.4vw, 2.2rem);
-  padding: clamp(1.3rem, 2.8vw, 2rem) 0;
   border-top: 1px solid var(--desk-line);
 }
-.role:first-child { border-top: 0; padding-top: 0; }
+.role:first-child { border-top: 0; }
 
-.role__meta { min-width: 0; }
+.role__head {
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  width: 100%;
+  margin: 0;
+  padding: clamp(.85rem, 1.8vw, 1.15rem) 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.role__head:hover { background: rgba(233, 227, 214, .035); }
+.role__head:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.role:first-child .role__head { padding-top: .2rem; }
+
+.role__head-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .15rem .55rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.role__head-sub {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.role__chevron {
+  flex: 0 0 auto;
+  width: .5rem;
+  height: .5rem;
+  margin-left: auto;
+  border-right: 1.5px solid var(--bone-faint);
+  border-bottom: 1.5px solid var(--bone-faint);
+  transform: rotate(-45deg) translate(-.1rem, -.1rem);
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.role.is-open .role__chevron {
+  transform: rotate(45deg) translate(-.15rem, -.15rem);
+  border-color: var(--amber);
+}
+
 .role__period {
-  margin: 0 0 .25rem;
   font-family: var(--mono);
   font-size: .74rem;
   color: var(--bone-faint);
 }
 .role__company {
-  margin: 0 0 .4rem;
   font-size: .82rem;
   color: var(--bone-soft);
 }
+.role__sep { color: var(--bone-ghost); }
 .role__badge {
   display: inline-block;
+  flex: 0 0 auto;
   padding: .1rem .45rem;
   border-radius: 4px;
   font-family: var(--mono);
@@ -917,12 +969,27 @@ button { font: inherit; color: inherit; }
 }
 
 .role__title {
-  margin: 0 0 .4rem;
   font-size: clamp(1.05rem, 1rem + .45vw, 1.32rem);
   font-weight: 650;
   color: var(--bone);
   letter-spacing: -.01em;
 }
+
+/* The panel animates open and closed instead of snapping. */
+.role__body {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  padding-left: 0;
+  transition: max-height var(--dur-slow) var(--ease), opacity var(--dur) var(--ease),
+              padding var(--dur-slow) var(--ease);
+}
+.role.is-open .role__body {
+  max-height: 60rem;
+  opacity: 1;
+  padding: .2rem 0 clamp(1.1rem, 2.6vw, 1.6rem);
+}
+
 .role__summary {
   margin: 0 0 1rem;
   max-width: 68ch;
@@ -995,16 +1062,34 @@ button { font: inherit; color: inherit; }
 .role__cases b { color: var(--bone); font-weight: 600; }
 
 @media (max-width: 900px) {
-  .world--experience .world__body { grid-template-columns: 1fr; }
+  /* minmax(0, 1fr) rather than 1fr: the rail is a scroll strip, and an
+   * auto-sized track would widen to the rail's content width instead of
+   * letting it scroll. */
+  .world--experience .world__body { grid-template-columns: minmax(0, 1fr); }
+  /* On narrow screens the rail becomes a compact index strip so it does
+   * not compete with the collapsible records below it. */
   .exp__rail {
     display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
+    flex-wrap: nowrap;
+    gap: .35rem;
+    overflow-x: auto;
     border-top: 0;
     margin-bottom: 1rem;
+    padding-bottom: .25rem;
+    -webkit-overflow-scrolling: touch;
   }
-  .exp__rail li { border: 1px solid var(--desk-line); border-radius: 5px; padding: .4rem .6rem; }
-  .role { grid-template-columns: 1fr; gap: .8rem; }
+  .exp__rail li {
+    flex: 0 0 auto;
+    padding: .3rem .5rem;
+    white-space: nowrap;
+    font-size: .66rem;
+  }
+  .exp__rail b { display: inline; }
+  .exp__rail li b::after { content: " ·"; color: var(--bone-ghost); }
+  /* On narrow screens the header stacks so the title keeps its own line. */
+  .role__head { gap: .5rem; }
+  .role__head-main { gap: .1rem; }
+  .role__title { flex: 1 0 100%; }
 }
 
 /* ======================================================================

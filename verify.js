@@ -23,7 +23,7 @@ const path = require('path');
 
 const HOST = '::1';
 const PORT = 9222;
-const URL_TARGET = process.argv[2] || 'http://127.0.0.1:3030/';
+const URL_TARGET = process.argv[2] || 'http://127.0.0.1:5500/';
 const OUTDIR = process.argv[3] || path.join(__dirname, '.verify-shots');
 
 fs.mkdirSync(OUTDIR, { recursive: true });
@@ -207,7 +207,7 @@ function check(name, pass, detail) {
   check('zero console errors', consoleErrors.length === 0, consoleErrors.join(' | ') || 'none');
   check('zero failed network requests', failedRequests.length === 0, failedRequests.join(' | ') || 'none');
 
-  const externalReqs = requestUrls.filter((u) => !u.startsWith('http://127.0.0.1:3030') && !u.startsWith('data:'));
+  const externalReqs = requestUrls.filter((u) => !u.startsWith('http://127.0.0.1:5500') && !u.startsWith('data:'));
   check('no external network requests (no APIs)', externalReqs.length === 0,
     externalReqs.join(', ') || 'none');
 
@@ -874,6 +874,86 @@ function check(name, pass, detail) {
     !/github\.com/i.test(finLinks[0]),
     Array.isArray(finLinks) ? JSON.stringify(finLinks) : finLinks);
 
+  /* ---------------- 4c. experience roles are collapsible ---------------- */
+  const roles = await evalJS(
+    `(function(){
+      return Array.from(document.querySelectorAll('#timeline .role')).map(function(r){
+        var h=r.querySelector('.role__head');
+        var p=r.querySelector('.role__body');
+        var title=h?(h.querySelector('.role__title')||{}).textContent:'';
+        return {
+          id:r.getAttribute('data-role'),
+          title:title||'',
+          expanded:h?h.getAttribute('aria-expanded'):null,
+          open:r.classList.contains('is-open'),
+          isButton:h?h.tagName.toLowerCase()==='button':false,
+          hasChevron:h?!!h.querySelector('.role__chevron'):false,
+          controls:h?h.getAttribute('aria-controls'):null,
+          panelId:p?p.id:null,
+          hasSummary:p?!!p.querySelector('.role__summary'):false
+        };
+      });
+    })()`
+  );
+  const expRoleCount = Array.isArray(roles) ? roles.length : 0;
+  check('every experience role renders as a collapsible record',
+    expRoleCount > 0 && roles.every((r) => r.isButton && r.hasChevron &&
+      r.expanded !== null && r.controls && r.panelId),
+    Array.isArray(roles) ? JSON.stringify(roles.map((r) => r.title)) : 'none');
+  check('the top role starts open and every other role starts closed',
+    expRoleCount > 0 && roles[0].expanded === 'true' && roles[0].open === true &&
+    roles.slice(1).every((r) => r.expanded === 'false' && r.open === false),
+    Array.isArray(roles)
+      ? JSON.stringify(roles.map((r) => `${r.title}:${r.expanded}`))
+      : 'none');
+  check('the role header shows the position as its title',
+    expRoleCount > 0 && roles.every((r) =>
+      /Engineer|Developer/i.test(r.title) && r.title.length > 3),
+    Array.isArray(roles) ? JSON.stringify(roles.map((r) => r.title)) : 'none');
+
+  /* Clicking a closed role opens it; clicking again closes it. */
+  const toggled = await evalJS(
+    `(function(){
+      var heads=Array.from(document.querySelectorAll('#timeline .role__head'));
+      var out=[];
+      heads.forEach(function(h){
+        var rec=h.closest('.role');
+        var before=h.getAttribute('aria-expanded');
+        h.click();
+        var afterOpen=h.getAttribute('aria-expanded');
+        h.click();
+        var afterClose=h.getAttribute('aria-expanded');
+        out.push({
+          title:(h.querySelector('.role__title')||{}).textContent,
+          before:before, afterOpen:afterOpen, afterClose:afterClose,
+          clsOpen:rec.classList.contains('is-open')
+        });
+      });
+      return out;
+    })()`
+  );
+  /* Each click must flip the state, and the second click must put it
+   * back where it started. The top role starts open, so its first click
+   * closes it — the direction depends on the starting state. */
+  check('clicking a role header toggles it, and clicking again restores it',
+    Array.isArray(toggled) && toggled.length > 0 &&
+    toggled.every((r) => r.afterOpen !== r.before && r.afterClose === r.before),
+    Array.isArray(toggled) ? JSON.stringify(toggled) : 'none');
+
+  /* The closed panel must not be readable content on the page. */
+  const roleClosedHeight = await evalJS(
+    `(function(){
+      var recs=Array.from(document.querySelectorAll('#timeline .role'));
+      var r=recs[1];
+      if(!r) return 'no second role';
+      var p=r.querySelector('.role__body');
+      return getComputedStyle(p).maxHeight+'|'+getComputedStyle(p).opacity;
+    })()`
+  );
+  check('a closed role panel is collapsed and invisible',
+    /^0px\|0$/.test(roleClosedHeight) || /^0px\|0(?:\.0+)?$/.test(roleClosedHeight),
+    roleClosedHeight);
+
   /* The visible email text must be the bare address, never a mailto: URL.
    * The href stays a mailto: so clicking still opens the mail client. */
   const mailRows = await evalJS(
@@ -1003,6 +1083,65 @@ function check(name, pass, detail) {
   check('desktop full-page screenshot captured',
     fs.existsSync(path.join(OUTDIR, 'desktop-full.png')), `${fullH}px tall`);
 
+  /* Screenshots of the Experience section in both states, so the
+   * collapsed layout and the expanded layout can be compared. */
+  await ws.call('Emulation.setDeviceMetricsOverride', {
+    width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
+  });
+  await sleep(500);
+  const expBox = await evalJS(
+    `(function(){
+      var s=document.getElementById('experience');
+      var r=s.getBoundingClientRect();
+      return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+    })()`
+  );
+  const eb = JSON.parse(expBox);
+  const expClip = { x: eb.x, y: eb.y, width: eb.w, height: Math.min(eb.h, 1600), scale: 1 };
+  const expCollapsed = await ws.call('Page.captureScreenshot', { format: 'png', clip: expClip, captureBeyondViewport: true });
+  fs.writeFileSync(path.join(OUTDIR, 'experience-collapsed.png'), Buffer.from(expCollapsed.data, 'base64'));
+  check('experience section screenshot captured (collapsed)',
+    fs.existsSync(path.join(OUTDIR, 'experience-collapsed.png')), `${Math.round(expClip.height)}px tall`);
+
+  const expCollapsedH = await evalJS(
+    `Math.round(document.getElementById('experience').getBoundingClientRect().height)`
+  );
+  await evalJS(
+    `document.querySelectorAll('#timeline .role__head').forEach(function(h){` +
+    `if(h.getAttribute('aria-expanded')!=='true')h.click();}); 1`
+  );
+  await sleep(700);
+  const expExpandedH = await evalJS(
+    `Math.round(document.getElementById('experience').getBoundingClientRect().height)`
+  );
+  const expBox2 = await evalJS(
+    `(function(){
+      var r=document.getElementById('experience').getBoundingClientRect();
+      return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+    })()`
+  );
+  const eb2 = JSON.parse(expBox2);
+  const expExpanded = await ws.call('Page.captureScreenshot', {
+    format: 'png',
+    clip: { x: eb2.x, y: eb2.y, width: eb2.w, height: Math.min(eb2.h, 1600), scale: 1 },
+    captureBeyondViewport: true
+  });
+  fs.writeFileSync(path.join(OUTDIR, 'experience-expanded.png'), Buffer.from(expExpanded.data, 'base64'));
+  check('experience section screenshot captured (expanded)',
+    fs.existsSync(path.join(OUTDIR, 'experience-expanded.png')), `${Math.round(eb2.h)}px tall`);
+
+  /* Collapsing the roles must make the section measurably shorter. */
+  check('collapsing the roles makes the experience section shorter',
+    expExpandedH > expCollapsedH,
+    `collapsed ${expCollapsedH}px vs expanded ${expExpandedH}px`);
+
+  /* Put the page back the way it was for the remaining checks. */
+  await evalJS(
+    `document.querySelectorAll('#timeline .role__head').forEach(function(h,i){` +
+    `if(i!==0&&h.getAttribute('aria-expanded')==='true')h.click();}); 1`
+  );
+  await sleep(400);
+
   /* ---------------- 9. layout: mobile ---------------- */
   await ws.call('Emulation.setDeviceMetricsOverride', {
     width: 390, height: 844, deviceScaleFactor: 2, mobile: true
@@ -1111,6 +1250,62 @@ function check(name, pass, detail) {
     `return {w:Math.round(r.width),h:Math.round(r.height)};})()`
   );
   check('mobile: terminal is usable width', mobileTerm.w > 250, `${mobileTerm.w}px wide`);
+
+  /* The Experience headers stack on a narrow screen. Capture the section
+   * so the mobile layout can be checked by eye as well as by measure. */
+  const mExpBox = await evalJS(
+    `(function(){
+      var s=document.getElementById('experience');
+      var r=s.getBoundingClientRect();
+      return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+    })()`
+  );
+  const meb = JSON.parse(mExpBox);
+  const mExpShot = await ws.call('Page.captureScreenshot', {
+    format: 'png',
+    clip: { x: meb.x, y: meb.y, width: meb.w, height: Math.min(meb.h, 1400), scale: 1 },
+    captureBeyondViewport: true
+  });
+  fs.writeFileSync(path.join(OUTDIR, 'experience-mobile.png'), Buffer.from(mExpShot.data, 'base64'));
+  check('mobile: experience section screenshot captured',
+    fs.existsSync(path.join(OUTDIR, 'experience-mobile.png')), `${Math.round(meb.w)}px wide`);
+
+  /* No role header may overflow its container on a narrow screen. */
+  const mRoleOverflow = await evalJS(
+    `(function(){
+      var bad=[];
+      document.querySelectorAll('#timeline .role__head').forEach(function(h){
+        if(h.scrollWidth > h.clientWidth + 2) bad.push(h.scrollWidth+'>'+h.clientWidth);
+      });
+      return bad.join(',') || 'none';
+    })()`
+  );
+  check('mobile: no role header overflows its row', mRoleOverflow === 'none', mRoleOverflow);
+
+  /* The rail scrolls inside itself; it must not widen the section. */
+  const mWidths = await evalJS(
+    `(function(){
+      var sec=document.getElementById('experience');
+      var rail=document.getElementById('expRail');
+      var body=document.querySelector('#timeline .role__body');
+      return JSON.stringify({
+        sec: Math.round(sec.getBoundingClientRect().width),
+        secScroll: sec.scrollWidth,
+        railClient: rail.clientWidth,
+        railScroll: rail.scrollWidth,
+        bodyClient: body?body.clientWidth:0,
+        bodyScroll: body?body.scrollWidth:0,
+        vw: window.innerWidth
+      });
+    })()`
+  );
+  const mw = JSON.parse(mWidths);
+  check('mobile: the experience section does not widen past the viewport',
+    mw.secScroll <= mw.vw + 2 && mw.bodyScroll <= mw.bodyClient + 2,
+    mWidths);
+  check('mobile: the role rail scrolls inside itself rather than overflowing',
+    mw.railScroll >= mw.railClient && mw.railClient <= mw.vw + 2,
+    mWidths);
 
   /* ---------------- 10. reduced motion ---------------- */
   /* The reduced-motion preference must be in effect BEFORE the page loads,

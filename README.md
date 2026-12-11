@@ -5,10 +5,10 @@ vanilla HTML, CSS and JavaScript. No frameworks, no TypeScript, no build step, n
 dependencies, no network calls, no API keys, no paid services.
 
 ```sh
-python3 serve.py --host 127.0.0.1 --port 3030
+python3 serve.py --host 127.0.0.1 --port 5500
 ```
 
-Then open **http://localhost:3030/**. Stop it with `Ctrl+C` in the same terminal.
+Then open **http://localhost:5500/**. Stop it with `Ctrl+C` in the same terminal.
 
 ---
 
@@ -26,7 +26,7 @@ placeholder images, no generic card grid.
 | Hero | Cycled headline — the `<h1>` always reads **“I write code that…”** — with an expressive inline-SVG robot labelled **Ask Shounak** |
 | Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
-| Experience | Pathao and Devfirm roles, in an editorial paper timeline |
+| Experience | Pathao and Devfirm roles as collapsible records — click a role title to open it |
 | Education | Paper-style sheet, with an honest note about the year discrepancy |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | Certificates, courses and presentations, listed by name — no unverified assets |
@@ -147,7 +147,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**187 checks passed. 0 failed.**
+**208 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -164,6 +164,13 @@ local server.
 | Last Call — email shown as the bare address, click still opens the mail client | ✅ |
 | Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
 | Pathao role dated from Dec 2023 in the hero facts | ✅ |
+| Experience — every role is a collapsible disclosure with a chevron | ✅ 5 roles |
+| Experience — top role starts open, the rest start closed | ✅ |
+| Experience — clicking a header opens it, clicking again restores it | ✅ |
+| Experience — a closed panel is collapsed and invisible | ✅ max-height 0, opacity 0 |
+| Experience — collapsing the roles shortens the section | ✅ 1240px collapsed vs 3198px expanded |
+| Experience — mobile section does not widen past the viewport | ✅ scrollW 388 vs 390 |
+| Experience — mobile role rail scrolls inside itself | ✅ rail 353px client / 1679px scroll |
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
 | `todo.txt` present under Workstation in `#todoFile` | ✅ |

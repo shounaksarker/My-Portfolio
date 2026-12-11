@@ -6,7 +6,7 @@ WHY THIS EXISTS
 ---------------
 `python3 -m http.server` serves EVERY file in the directory it is pointed
 at. That would make this repository's private review notes
-(LOCAL_CONTENT_REVIEW.md) readable at http://localhost:3030/... — which is
+(LOCAL_CONTENT_REVIEW.md) readable at http://localhost:5500/... — which is
 exactly what must not happen.
 
 This server instead:
@@ -20,7 +20,7 @@ Nothing outside `public/` is reachable, so private notes, the CV, the
 verification harness and the review files can never be fetched.
 
 Usage:
-    python3 serve.py [--port 3030] [--host 127.0.0.1]
+    python3 serve.py [--port 5500] [--host 127.0.0.1]
 
 Binds to loopback only by default.
 """
@@ -135,7 +135,7 @@ class Server(socketserver.ThreadingTCPServer):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=3030)
+    parser.add_argument("--port", type=int, default=5500)
     parser.add_argument("--host", default="127.0.0.1")
     args = parser.parse_args()
 

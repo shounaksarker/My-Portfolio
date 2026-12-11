@@ -295,3 +295,11 @@ The education year is resolved and is no longer on this list.
   tracking / "static page") to be removed from the public copy. The
   removal is a presentation decision, not a claim about the site's
   behaviour.
+- **Updated** when the owner asked for the Experience section to become
+  collapsible. Each role is now a disclosure — the header shows the
+  position, company and period, and the detail opens on click. The top
+  role starts open; every other role starts closed. **No copy was
+  changed**, only how it is presented.
+- **Updated** when the owner asked for the local server to run on port
+  5500 instead of 3030. The default in `serve.py` and the target in
+  `verify.js` were both changed.

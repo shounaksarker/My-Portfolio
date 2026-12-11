@@ -316,14 +316,34 @@
       var role = el('article', 'role');
       role.setAttribute('data-role', C.experience[i].id);
 
-      var meta = el('div', 'role__meta');
-      meta.appendChild(el('p', 'role__period', C.experience[i].periodShort));
-      meta.appendChild(el('p', 'role__company', C.experience[i].companyFull));
-      if (C.experience[i].current) meta.appendChild(el('span', 'role__badge', 'current'));
-      role.appendChild(meta);
+      /* The record is a disclosure: the header is the only thing shown
+       * until the reader asks for it. The top role starts open so the
+       * section never reads as an empty list. */
+      var open = i === 0;
+      var panelId = 'role-panel-' + C.experience[i].id;
+
+      var head = el('button', 'role__head');
+      head.type = 'button';
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      head.setAttribute('aria-controls', panelId);
+
+      var headMain = el('span', 'role__head-main');
+      headMain.appendChild(el('span', 'role__title', C.experience[i].position));
+      var headSub = el('span', 'role__head-sub');
+      headSub.appendChild(el('span', 'role__company', C.experience[i].companyFull));
+      headSub.appendChild(el('span', 'role__sep', '·'));
+      headSub.appendChild(el('span', 'role__period', C.experience[i].periodShort));
+      headMain.appendChild(headSub);
+      head.appendChild(headMain);
+
+      if (C.experience[i].current) head.appendChild(el('span', 'role__badge', 'current'));
+      head.appendChild(el('span', 'role__chevron'));
+      role.appendChild(head);
 
       var body = el('div', 'role__body');
-      body.appendChild(el('h3', 'role__title', C.experience[i].position));
+      body.id = panelId;
+      body.setAttribute('role', 'region');
+      body.setAttribute('aria-label', C.experience[i].position);
       body.appendChild(el('p', 'role__summary', C.experience[i].summary));
 
       var ul = el('ul', 'role__bullets');
@@ -358,6 +378,21 @@
 
       role.appendChild(body);
       list.appendChild(role);
+
+      /* The panel animates open and closed rather than snapping, and the
+       * header keeps its accessible state in step with the animation. */
+      if (open) role.classList.add('is-open');
+
+      head.addEventListener('click', (function (record, panel, btn) {
+        return function () {
+          var isOpen = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+          record.classList.toggle('is-open', !isOpen);
+          /* Keep the panel out of the tab order and the accessibility
+           * tree while it is closed. */
+          panel.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+        };
+      })(role, body, head));
     }
   }
 
