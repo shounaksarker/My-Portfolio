@@ -524,11 +524,49 @@
   function renderEducation() {
     var e = C.education;
     setText('eduDegree', e.degree);
-    setText('eduField', e.field);
+    setText('eduField', e.fieldHand || e.field);
+    setText('eduCardAbbr', e.degreeShort);
+    setText('eduCardTitle', e.degreeFull);
+    setText('eduCardNote', e.detail);
     setText('eduInst', e.institutionFull);
-    setText('eduYear', e.displayYear);
-    setText('eduDetail', e.detail);
+    setText('eduYears', e.yearPerOldPortfolio);
+    setText('eduNote', e.sourceNote);
     setText('eduStampYear', e.displayYear);
+
+    /* The two earlier records become small taped index cards. */
+    var side = $('eduPriorCards');
+    if (side) {
+      clear(side);
+      (e.priorRecords || []).forEach(function (r) {
+        var card = el('article', 'card card--small');
+        card.setAttribute('aria-label', r.title + ', ' + r.years);
+
+        var tape = el('span', 'card__tape');
+        tape.setAttribute('aria-hidden', 'true');
+        card.appendChild(tape);
+
+        card.appendChild(el('p', 'card__abbr', r.abbr));
+        card.appendChild(el('h3', 'card__title', r.title));
+        card.appendChild(el('p', 'card__note', r.note));
+        card.appendChild(el('p', 'card__inst', r.institution));
+        card.appendChild(el('p', 'card__years', r.years));
+
+        side.appendChild(card);
+      });
+    }
+
+    /* The dashed timeline under the cards. */
+    var tl = $('eduTimeline');
+    if (tl) {
+      clear(tl);
+      (e.timeline || []).forEach(function (stop) {
+        var li = el('li', 'edu-timeline__stop' + (stop.state === 'now' ? ' is-now' : ''));
+        li.appendChild(el('span', 'edu-timeline__dot'));
+        li.appendChild(el('span', 'edu-timeline__label', stop.label));
+        li.appendChild(el('span', 'edu-timeline__years', stop.years));
+        tl.appendChild(li);
+      });
+    }
   }
 
   /* ================================================================== */

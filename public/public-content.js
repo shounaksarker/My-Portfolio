@@ -450,7 +450,9 @@ window.PUBLIC_CONTENT = {
      * CV, so no new claim is introduced. */
     degree: 'B.Sc.',
     degreeFull: 'Bachelor of Science',
+    degreeShort: 'B.Sc. ECE',
     field: 'Electronics & Communication Engineering',
+    fieldHand: 'electronics & communication',
     institution: 'Institute of Science and Technology',
     institutionFull: 'Institute of Science & Technology (National University)',
     yearPerCv: '2023',
@@ -464,6 +466,37 @@ window.PUBLIC_CONTENT = {
       'The course finished in 2021, but the final examinations were delayed by ' +
       'the pandemic and held much later, so the degree was awarded in 2023. The ' +
       'older public portfolio lists 2018–2021 for the same degree.',
+
+    /* The earlier records, taken verbatim from the owner's own public
+     * portfolio (ssraj.vercel.app/about). No school name, year or subject
+     * here is invented — each string comes from that source. */
+    priorRecords: [
+      {
+        key: 'hsc',
+        abbr: 'HSC',
+        title: 'Higher Secondary Certificate',
+        institution: 'Govt. Science College',
+        years: '2016 — 2017',
+        note: 'Science curriculum with an emphasis on mathematics and physics.'
+      },
+      {
+        key: 'ssc',
+        abbr: 'SSC',
+        title: 'Secondary School Certificate',
+        institution: "Motijheel Govt. Boys' High School",
+        years: '2011 — 2015',
+        note: 'A foundation in science and logical reasoning.'
+      }
+    ],
+
+    /* The dashed timeline under the cards. The last stop is "now" — the
+     * owner works as a Software Engineer at Pathao. */
+    timeline: [
+      { label: 'SSC', years: '2011 — 2015', state: 'past' },
+      { label: 'HSC', years: '2016 — 2017', state: 'past' },
+      { label: 'B.Sc. ECE', years: '2018 — 2021', state: 'past' },
+      { label: 'Software', years: 'Now', state: 'now' }
+    ]
   },
 
   /* =======================================================================
@@ -1137,16 +1170,22 @@ window.PUBLIC_CONTENT = {
           'He studied Electronics & Communication Engineering at the Institute of ' +
           'Science & Technology (National University). His course finished in ' +
           '2021, but the final examinations were delayed by the pandemic and ' +
-          'held much later, so the degree was awarded in 2023.',
+          'held much later, so the degree was awarded in 2023.\n' +
+          'Before that he sat HSC at Govt. Science College (2016 — 2017) and ' +
+          'SSC at Motijheel Govt. Boys\' High School (2011 — 2015).',
         bn:
           'তিনি ইনস্টিটিউট অব সায়েন্স অ্যান্ড টেকনোলজি (ন্যাশনাল ইউনিভার্সিটি) থেকে ' +
           'ইলেকট্রনিক্স ও কমিউনিকেশন ইঞ্জিনিয়ারিং পড়েছেন। কোর্স শেষ হয়েছিল ২০২১ ' +
           'সালে, কিন্তু করোনা মহামারির কারণে ফাইনাল পরীক্ষা অনেক পরে অনুষ্ঠিত হয়, ' +
-          'তাই ডিগ্রি হাতে পান ২০২৩ সালে।',
+          'তাই ডিগ্রি হাতে পান ২০২৩ সালে।\n' +
+          'তার আগে তিনি Govt. Science College থেকে HSC পড়েন (২০১৬ — ২০১৭) আর ' +
+          'Motijheel Govt. Boys\' High School থেকে SSC (২০১১ — ২০১৫)।',
         bl:
           'Institute of Science & Technology (National University)-te Electronics ' +
           '& Communication Engineering porchen. Course sheshechilo 2021-e, kintu ' +
-          'corona-r karone final exam onek porer hoye, tai degree hote pey 2023-e.',
+          'corona-r karone final exam onek porer hoye, tai degree hote pey 2023-e.\n' +
+          'Tar ageo Government Science College-e HSC (2016 — 2017) ar Motijheel ' +
+          'Govt. Boys\' High School-e SSC (2011 — 2015) korechen.',
         links: [{ label: 'Education', target: '#education' }],
       },
       skills: {

@@ -177,6 +177,7 @@ unverified drafts, not as facts.**
 |---|---|
 | CV (as given in the brief) | **2023** |
 | `ssraj.vercel.app/about` (public, chunk `352-*.js`) | **2018 — 2021** |
+| LinkedIn (own profile, `linkedin.com/in/shounaksarker`) | **2018 – 2023** |
 
 Both refer to the same B.Sc. in Electronics & Communication Engineering at
 the Institute of Science & Technology. The public source also states the
@@ -190,6 +191,16 @@ discrepancy is unresolved. The Jarvis `education` answer repeats this.
 **Action needed:** confirm the true year, then set `education.displayYear`
 and `education.sourceNote` in `public/public-content.js` and update the
 Jarvis `education` answer in the same file.
+
+**Note added later.** The owner's own LinkedIn profile lists the degree as
+**2018 – 2023** — the course years from the public source and the award
+year from the CV, which is exactly what the pandemic note on the page
+already explains. That reading is consistent with every source, so the
+discrepancy may be a wording problem rather than a factual one. It is
+still **open**, because the LinkedIn page could not be fetched in full
+(it is behind a CAPTCHA) and only the search snippet was readable. The
+page text was **not** changed on the strength of a snippet: `displayYear`
+stays **2023** and the honest note stays visible.
 
 ### 3.2 Job title vs. the public source
 
@@ -304,7 +315,10 @@ Pathao URL; none is presented as a portfolio project here.
    their own printed dates; see 2.9 and section 5. "React Basic" is
    **Nov 1, 2022**, not 2023.
 3. **LinkedIn reachability** — confirm `linkedin.com/in/shounaksarker/`
-   resolves for a logged-out human.
+   resolves for a logged-out human. A search snippet of the profile was
+   readable and shows the degree as **2018 – 2023**, but the page itself
+   is behind a CAPTCHA, so it could not be checked directly. That snippet
+   is the reason the education year now looks reconcilable (see 3.1).
 4. **E-sheba deployment** — is there a live URL under Shounak's own domain?
    If yes, add it to `projects[2].links` and drop the "deployment URL
    returned 404" note.
@@ -315,8 +329,15 @@ Pathao URL; none is presented as a portfolio project here.
 7. ~~**Museum certificate years**~~ — **resolved.** The Museum now shows the
    owner's five real certificates with the dates printed on them; see 2.9.
 
-The education year is resolved and is no longer on this list. The
-certificate years are resolved for the same reason.
+The certificate years are resolved for the same reason.
+
+**The education year is still open**, but it is now narrow. Three sources
+agree the course ran 2018–2021 and the award was 2023; the only thing
+missing is the owner's own confirmation of which year the certificate
+carries. The public page states both numbers and explains the difference,
+so nothing is misstated either way. The HSC and SSC records on the new
+Education cards are **not** part of this — they come from the owner's own
+public portfolio and are not in dispute.
 
 ---
 
@@ -403,3 +424,30 @@ certificate years are resolved for the same reason.
   answers already carried the full subject unchanged. The degree and the
   field are still read from `public-content.js`, so the CV remains the one
   place to edit.
+- **Updated** when the owner shared a reference image for the Education
+  section — taped index cards on ruled paper, with a dashed timeline
+  running across the bottom from SSC to "Software now". The section was
+  rebuilt to match: one large card for the degree, two smaller cards for
+  HSC and SSC, washi tape across the top of each, a red margin band down
+  the left of the sheet, and the dashed timeline with an amber "now" stop.
+- **The two earlier records are sourced, not invented.** `priorRecords` in
+  `public/public-content.js` is taken verbatim from the owner's own
+  public portfolio (`ssraj.vercel.app/about`, chunk `352-*.js`):
+  HSC at Govt. Science College, 2016 — 2017; SSC at Motijheel Govt.
+  Boys' High School, 2011 — 2015. The chunk also carries a description
+  for each — the HSC record mentions mathematics and physics and
+  programming contests, the SSC record a foundation in science and
+  logical reasoning — and short forms of those are used in the cards.
+  **Nothing was invented**: no school, year, subject or detail on the
+  cards appears that is not in that source.
+- **The degree years on the card are the public source's, not the CV's.**
+  The card shows **2018 — 2021** because that is what the source states
+  for the degree period, while the stamp and the note below still show
+  **2023**, the CV's award year. The footnote under the timeline explains
+  the difference — the course finished in 2021 and the examinations were
+  delayed by the pandemic — so the two numbers are not left to look
+  contradictory. `sourceNote` was defined in the content file from the
+  start but **never rendered on the page**; it is now shown, which closes
+  a gap where the open year discrepancy was visible only in Jarvis.
+- **The Jarvis `education` answer now mentions HSC and SSC** in English,
+  Bangla and Banglish, with a deep link to the section.

@@ -1422,6 +1422,67 @@ function check(name, pass, detail) {
     eduType.field && eduType.field.family === 'Caveat',
     JSON.stringify(eduType.field));
 
+  /* The education section is built as taped index cards over a dashed
+   * timeline. These checks keep that structure honest. */
+  const eduCards = JSON.parse(await evalJS(
+    `(function(){
+      var main=document.querySelector('#education .card--main');
+      var smalls=document.querySelectorAll('#education .card--small');
+      var tapes=document.querySelectorAll('#education .card__tape');
+      var stops=document.querySelectorAll('#eduTimeline .edu-timeline__stop');
+      var labels=Array.prototype.map.call(stops,function(s){
+        var l=s.querySelector('.edu-timeline__label');
+        return l ? l.textContent.trim() : '';
+      });
+      var years=Array.prototype.map.call(stops,function(s){
+        var y=s.querySelector('.edu-timeline__years');
+        return y ? y.textContent.trim() : '';
+      });
+      var now=document.querySelector('#eduTimeline .is-now');
+      return JSON.stringify({
+        main: !!main,
+        mainText: main ? main.innerText.replace(/\\s+/g,' ').trim() : '',
+        smalls: smalls.length,
+        smallTexts: Array.prototype.map.call(smalls,function(c){
+          return c.innerText.replace(/\\s+/g,' ').trim();
+        }),
+        tapes: tapes.length,
+        stops: stops.length,
+        labels: labels,
+        years: years,
+        hasNow: !!now
+      });
+    })()`
+  ));
+  check('the education section shows one main degree card',
+    eduCards.main === true, eduCards.mainText.slice(0, 120));
+  check('the education section shows the two earlier records as index cards',
+    eduCards.smalls === 2, eduCards.smallTexts.map((t) => t.slice(0, 40)).join(' | '));
+  check('the earlier records name the HSC and SSC',
+    /HSC/.test(eduCards.smallTexts.join(' ')) && /SSC/.test(eduCards.smallTexts.join(' ')),
+    eduCards.smallTexts.join(' | '));
+  check('the earlier records carry their institutions and years',
+    /Govt\. Science College/.test(eduCards.smallTexts.join(' ')) &&
+    /Motijheel/.test(eduCards.smallTexts.join(' ')) &&
+    /2011 — 2015/.test(eduCards.smallTexts.join(' ')) &&
+    /2016 — 2017/.test(eduCards.smallTexts.join(' ')),
+    eduCards.smallTexts.join(' | '));
+  check('every card is taped to the page',
+    eduCards.tapes === eduCards.smalls + 1, `${eduCards.tapes} tapes`);
+  check('the education timeline has four stops ending at the present',
+    eduCards.stops === 4 && eduCards.hasNow === true,
+    eduCards.labels.join(' → '));
+  check('the education timeline runs SSC, HSC, B.Sc. ECE, then Software',
+    eduCards.labels.join(',') === 'SSC,HSC,B.Sc. ECE,Software',
+    eduCards.labels.join(', '));
+  check('the education timeline shows the sourced year ranges',
+    eduCards.years.join(',') === '2011 — 2015,2016 — 2017,2018 — 2021,Now',
+    eduCards.years.join(', '));
+  check('the education year discrepancy is stated on the page',
+    /2023/.test(await evalJS(
+      `(document.getElementById('eduNote')||{}).innerText || ''`)),
+    'note present');
+
   /* Each world keeps its own display face. */
   const worldFaces = JSON.parse(await evalJS(
     `(function(){
@@ -1896,7 +1957,7 @@ function check(name, pass, detail) {
   const mEduBox = JSON.parse(mEduBoxJson);
   const mEduShot = await ws.call('Page.captureScreenshot', {
     format: 'png',
-    clip: { x: mEduBox.x, y: mEduBox.y, width: mEduBox.w, height: Math.min(mEduBox.h, 900), scale: 1 },
+    clip: { x: mEduBox.x, y: mEduBox.y, width: mEduBox.w, height: Math.min(mEduBox.h, 2200), scale: 1 },
     captureBeyondViewport: true
   });
   fs.writeFileSync(path.join(OUTDIR, 'education-mobile.png'), Buffer.from(mEduShot.data, 'base64'));
@@ -1926,6 +1987,34 @@ function check(name, pass, detail) {
   check('mobile: the education subject fits the viewport',
     mEduType.field && mEduType.field.right <= mEduType.vw + 1,
     JSON.stringify(mEduType.field));
+
+  /* The timeline turns into a single vertical column on a narrow screen. */
+  const mEduTimeline = JSON.parse(await evalJS(
+    `(function(){
+      var tl=document.getElementById('eduTimeline');
+      var stops=document.querySelectorAll('#eduTimeline .edu-timeline__stop');
+      if(!tl) return JSON.stringify({cols:0, stops:0});
+      var cs=getComputedStyle(tl);
+      var tops=Array.prototype.map.call(stops,function(s){
+        return Math.round(s.getBoundingClientRect().top);
+      });
+      var sameRow=tops.length>1 && tops.every(function(t){ return Math.abs(t-tops[0])<4; });
+      var cs2=getComputedStyle(tl,'::before');
+      return JSON.stringify({
+        cols:cs.gridTemplateColumns.split(' ').length,
+        stops:stops.length,
+        sameRow:sameRow,
+        ruleVertical:cs2.borderLeftWidth!=='0px' && cs2.borderTopWidth==='0px',
+        secScroll:document.getElementById('education').scrollWidth
+      });
+    })()`
+  ));
+  check('mobile: the education timeline stacks into one column',
+    mEduTimeline.cols === 1 && mEduTimeline.stops === 4,
+    JSON.stringify(mEduTimeline));
+  check('mobile: the education timeline runs down the side',
+    mEduTimeline.ruleVertical === true && mEduTimeline.sameRow === false,
+    JSON.stringify(mEduTimeline));
   check('mobile: the education section does not widen past the viewport',
     mEduType.secScroll <= mEduType.sec + 1,
     `section ${mEduType.sec} / scroll ${mEduType.secScroll}`);

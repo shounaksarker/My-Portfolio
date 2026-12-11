@@ -352,11 +352,27 @@
           <p class="notebook__label">Qualification</p>
           <p class="notebook__degree" id="eduDegree"></p>
           <p class="notebook__field" id="eduField"></p>
-          <p class="notebook__inst" id="eduInst"></p>
-          <p class="notebook__year" id="eduYear"></p>
         </div>
+
+        <div class="cards">
+          <article class="card card--main" aria-labelledby="eduCardTitle">
+            <span class="card__tape" aria-hidden="true"></span>
+            <p class="card__abbr" id="eduCardAbbr"></p>
+            <h3 class="card__title" id="eduCardTitle"></h3>
+            <p class="card__note" id="eduCardNote"></p>
+            <p class="card__meta">
+              <span class="card__inst" id="eduInst"></span>
+              <span class="card__years" id="eduYears"></span>
+            </p>
+          </article>
+
+          <div class="cards__side" id="eduPriorCards"></div>
+        </div>
+
+        <ol class="edu-timeline" id="eduTimeline" aria-label="Education timeline"></ol>
+
         <div class="notebook__body">
-          <p class="notebook__detail" id="eduDetail"></p>
+          <p class="notebook__note" id="eduNote"></p>
           <div class="notebook__stamp" aria-hidden="true">
             <svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.5">
               <rect x="11" y="11" width="20" height="20" rx="3"/>

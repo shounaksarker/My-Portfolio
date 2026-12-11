@@ -1454,7 +1454,8 @@ button { font: inherit; color: inherit; }
   margin: clamp(1.4rem, 3vw, 2.4rem) clamp(1.1rem, 3vw, 2.4rem) clamp(1.6rem, 3.4vw, 2.6rem);
   background: var(--paper);
   color: var(--ink);
-  border-left: 26px solid var(--paper-deep);
+  /* the red margin band down the left edge of the sheet */
+  border-left: 26px solid #b8543c;
   box-shadow: 0 1px 0 rgba(255, 255, 255, .6) inset;
 }
 
@@ -1536,8 +1537,183 @@ button { font: inherit; color: inherit; }
   line-height: 1.75;
   color: var(--ink-soft);
 }
-.notebook__note {
+
+/* ---------------------------------------------------------------------
+ * Education index cards — the degree and the two earlier records, taped
+ * to the page like index cards. Each card carries a strip of washi tape
+ * across its top edge.
+ * ------------------------------------------------------------------ */
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.2vw, 1.8rem);
+  align-items: start;
+  margin: 0 0 clamp(1.6rem, 3vw, 2.4rem);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #fbf7ec;
+  border: 1px solid var(--paper-edge);
+  border-radius: 3px;
+  padding: clamp(1.5rem, 2.6vw, 2.3rem) clamp(1.2rem, 2.2vw, 1.9rem) clamp(1.3rem, 2.2vw, 1.8rem);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, .85) inset,
+    0 10px 22px -12px rgba(34, 31, 27, .5),
+    0 2px 5px -2px rgba(34, 31, 27, .22);
+}
+
+/* the strip of tape */
+.card__tape {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: clamp(78px, 26%, 130px);
+  height: 26px;
+  transform: translateX(-50%) rotate(-1.6deg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 42%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(214, 196, 138, .92) 0 7px,
+      rgba(226, 210, 158, .88) 7px 14px
+    );
+  border-left: 1px solid rgba(160, 142, 90, .3);
+  border-right: 1px solid rgba(160, 142, 90, .3);
+  box-shadow: 0 1px 3px rgba(34, 31, 27, .22);
+  opacity: .95;
+}
+.card--small .card__tape { transform: translateX(-50%) rotate(2.2deg); }
+
+.card__abbr {
+  margin: 0 0 .45rem;
+  font-family: var(--font-marker);
+  font-size: clamp(1.5rem, 1.1rem + 1.9vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #1d3f9c;
+}
+.card--main .card__abbr { font-size: clamp(2.3rem, 1.4rem + 4.4vw, 4.4rem); }
+
+.card__title {
+  margin: 0 0 .5rem;
+  font-family: var(--font-scribe);
+  font-size: clamp(1.05rem, .95rem + .55vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.card--main .card__title { font-size: clamp(1.25rem, 1rem + .9vw, 1.9rem); }
+
+.card__note {
+  margin: 0 0 .9rem;
+  font-family: var(--serif);
+  font-size: clamp(.92rem, .88rem + .2vw, 1.02rem);
+  line-height: 1.62;
+  color: var(--ink-soft);
+}
+
+.card__meta {
   margin: 0;
+  padding-top: .4rem;
+}
+
+.card__inst {
+  margin: 0 0 .2rem;
+  display: block;
+  font-family: var(--font-scribe);
+  font-size: clamp(1rem, .95rem + .45vw, 1.35rem);
+  font-weight: 500;
+  color: var(--ink);
+}
+.card__years {
+  margin: 0;
+  display: inline-block;
+  font-family: var(--font-marker);
+  font-size: clamp(.95rem, .9rem + .2vw, 1.15rem);
+  color: #8a3f28;
+  border-bottom: 1px solid rgba(138, 63, 40, .4);
+  padding-bottom: .08rem;
+}
+
+.card--small .card__years { margin-top: .35rem; }
+
+.cards__side {
+  display: grid;
+  gap: clamp(.9rem, 1.8vw, 1.4rem);
+}
+
+/* ---------------------------------------------------------------------
+ * The dashed timeline under the cards.
+ * ------------------------------------------------------------------ */
+.edu-timeline {
+  position: relative;
+  margin: 0 0 clamp(1.8rem, 3.2vw, 2.6rem);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.4rem, 1.4vw, 1.2rem);
+}
+
+/* the dashed rule that runs behind the stops */
+.edu-timeline::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 6%;
+  right: 6%;
+  height: 0;
+  border-top: 2px dashed rgba(34, 31, 27, .32);
+}
+
+.edu-timeline__stop {
+  position: relative;
+  padding-top: 1.5rem;
+  text-align: center;
+}
+
+.edu-timeline__dot {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: #fbf7ec;
+  border: 2px solid rgba(34, 31, 27, .45);
+}
+
+.edu-timeline__label {
+  display: block;
+  font-family: var(--font-marker);
+  font-size: clamp(.92rem, .86rem + .3vw, 1.18rem);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.edu-timeline__years {
+  display: block;
+  margin-top: .15rem;
+  font-family: var(--font-mono);
+  font-size: clamp(.66rem, .63rem + .16vw, .78rem);
+  letter-spacing: .04em;
+  color: var(--ink-faint);
+}
+
+/* the last stop — where he is now */
+.edu-timeline__stop.is-now .edu-timeline__dot {
+  background: #c8892f;
+  border-color: #a06b1c;
+  box-shadow: 0 0 0 4px rgba(200, 137, 47, .22);
+}
+.edu-timeline__stop.is-now .edu-timeline__label { color: #8a5a12; }
+.edu-timeline__stop.is-now .edu-timeline__years { color: var(--ink-soft); }
+
+.notebook__note {
+  margin: 0 0 clamp(1.4rem, 2.6vw, 2rem);
   padding: .9rem 1.1rem;
   border-left: 3px solid #8a3f28;
   background: rgba(138, 63, 40, .06);
@@ -1546,6 +1722,7 @@ button { font: inherit; color: inherit; }
   font-size: .76rem;
   line-height: 1.62;
   color: var(--ink-soft);
+  max-width: 68ch;
 }
 
 /* ======================================================================
@@ -2625,3 +2802,38 @@ button { font: inherit; color: inherit; }
 }
 .notebook__stamp small { font-size: .7em; }
 @media (max-width: 950px) { .notebook__stamp { position: static; margin: 1.5rem 0 .5rem auto; width: 118px; } }
+
+/* Education cards stack on a narrow screen, and the timeline becomes a
+ * vertical run so no stop is squeezed out of sight. */
+@media (max-width: 860px) {
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards__side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .cards__side { grid-template-columns: minmax(0, 1fr); }
+
+  .edu-timeline {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding-left: 1.9rem;
+  }
+  /* the rule now runs down the left instead of across */
+  .edu-timeline::before {
+    top: .6rem;
+    bottom: .6rem;
+    left: 7px;
+    right: auto;
+    height: auto;
+    width: 0;
+    border-top: 0;
+    border-left: 2px dashed rgba(34, 31, 27, .32);
+  }
+  .edu-timeline__stop {
+    text-align: left;
+    padding: 0 0 1.25rem;
+  }
+  .edu-timeline__dot {
+    top: .28rem;
+    left: -1.9rem;
+  }
+}

@@ -27,7 +27,7 @@ placeholder images, no generic card grid.
 | Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
 | Experience | Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
-| Education | Paper-style sheet, with an honest note about the year discrepancy — the degree set in Permanent Marker, the subject in handwriting |
+| Education | Ruled paper with a red margin band — the degree and the two earlier records as taped index cards, over a dashed timeline from SSC to Software |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | The real certificates, framed as exhibits on a gallery wall, each with its own plaque |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
@@ -59,7 +59,7 @@ placeholder rather than inventing copy when a value is missing.
 | `experience` | Roles, employers, dates, bullets |
 | `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and an illustration each |
 | `skills` | Skill groups |
-| `education` | Degree (`B.Sc.`), field (the full subject), institution, `displayYear`, `sourceNote` |
+| `education` | Degree (`B.Sc.`), field (the full subject), institution, `displayYear`, `sourceNote`, plus `priorRecords` (HSC, SSC) and `timeline` |
 | `exhibits` | Museum records — the real certificates, framed with their issuer and date |
 | `workshop` | The three tool configs |
 | `todo` | The `todo.txt` lines and their labels |
@@ -157,7 +157,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**268 checks passed. 0 failed.**
+**279 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -193,6 +193,11 @@ local server.
 | Display webfonts load, and each world has its own face | ✅ 7 worlds |
 | Education degree set in Permanent Marker at display size | ✅ 89.6px |
 | Education subject set in Caveat, full text visible | ✅ |
+| Education — the degree and two earlier records render as taped index cards | ✅ 3 cards, 3 tapes |
+| Education — the two earlier records name their institution and years | ✅ HSC 2016–2017, SSC 2011–2015 |
+| Education — timeline runs SSC → HSC → B.Sc. ECE → Software | ✅ 4 stops |
+| Education — the year discrepancy is stated on the page | ✅ |
+| Mobile — the education timeline stacks into one vertical column | ✅ |
 | The display fonts widen no section past the viewport | ✅ desktop + mobile |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
 | Every project illustration loads and has alt text | ✅ |
@@ -227,15 +232,15 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 27,719 | 6,426 | 23% |
-| `styles.css` | 74,078 | 15,715 | 21% |
-| `public-content.js` | 74,625 | 20,604 | 27% |
-| `app.js` | 52,333 | 13,314 | 25% |
+| `index.html` | 28,309 | 6,568 | 23% |
+| `styles.css` | 79,526 | 16,948 | 21% |
+| `public-content.js` | 76,429 | 21,192 | 27% |
+| `app.js` | 53,763 | 13,713 | 25% |
 | `terminal.js` | 15,059 | 3,904 | 25% |
 | `jarvis.js` | 30,372 | 9,046 | 29% |
 | `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
 | `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
-| **Total** | **510,763 (498.8 KB)** | **250,326 (244.5 KB)** | **49%** |
+| **Total** | **520,035 (507.8 KB)** | **252,688 (246.8 KB)** | **49%** |
 
 The three project plates are hand-written SVG. The five certificates are the
 real documents, resized to 900px wide and re-encoded as JPEG, which is where
