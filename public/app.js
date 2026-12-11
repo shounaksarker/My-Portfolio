@@ -957,9 +957,62 @@
     setText('passContact', C.identity.email);
   }
 
+  /* Stroke icons in the site's line style — no filled brand marks, so the
+   * palette stays charcoal, bone and one muted amber. */
+  var FOOT_ICONS = {
+    email:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="2.6" y="5" width="18.8" height="14" rx="2.2"/><path d="M3.2 6.6 12 13l8.8-6.4"/></svg>',
+    linkedin:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="2.4"/>' +
+      '<path d="M7.4 10.6v6.2"/><path d="M7.4 7.4v.02"/>' +
+      '<path d="M11.4 16.8v-6.2M11.4 13.1c0-1.4 1-2.4 2.4-2.4s2.4 1 2.4 2.4v3.7"/></svg>',
+    facebook:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M14.6 3.2h-2A3.2 3.2 0 0 0 9.4 6.4V9.6H7.2v3.1h2.2v8.1h3.2v-8.1h2.4l.5-3.1h-2.9V7.1a1 1 0 0 1 1-1h1.9z"/></svg>'
+  };
+
   function renderFooter() {
-    setText('footNote', C.footer.note);
-    setText('footColophon', C.footer.colophon);
+    setText('footCopyright', C.footer.copyright);
+
+    var list = $('footLinks');
+    clear(list);
+
+    var icons = [
+      { label: 'Email', url: C.links.email, icon: FOOT_ICONS.email },
+      { label: 'LinkedIn', url: C.links.linkedin, icon: FOOT_ICONS.linkedin },
+      { label: 'Facebook', url: C.links.facebook, icon: FOOT_ICONS.facebook }
+    ];
+
+    for (var i = 0; i < icons.length; i++) {
+      (function (item) {
+        var li = el('li');
+        var a = el('a', 'foot__link');
+        a.href = item.url;
+        if (item.url.indexOf('mailto:') !== 0) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
+        a.setAttribute('aria-label', item.label);
+        var icon = el('span', 'foot__icon');
+        icon.innerHTML = item.icon;
+        icon.setAttribute('aria-hidden', 'true');
+        a.appendChild(icon);
+        li.appendChild(a);
+        list.appendChild(li);
+      })(icons[i]);
+    }
+
+    /* The support page is a personal page rather than a profile, so it gets
+     * a readable label instead of an icon. */
+    var supportLi = el('li');
+    var support = el('a', 'foot__support', C.footer.supportLabel);
+    support.href = C.links.support;
+    support.target = '_blank';
+    support.rel = 'noopener noreferrer';
+    supportLi.appendChild(support);
+    list.appendChild(supportLi);
   }
 
   /* ================================================================== */

@@ -143,7 +143,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**171 checks passed. 0 failed.**
+**177 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -159,6 +159,8 @@ local server.
 | Workstation placed above Experience | ✅ terminal @1169px, Experience @1840px |
 | Terminal and `todo.txt` within the first two screenfuls | ✅ |
 | Last Call — email, GitHub, LinkedIn visible | ✅ |
+| Footer — copyright with year, three social icons, support link | ✅ |
+| Footer — old note and colophon removed | ✅ |
 | Forbidden public claims absent; FinTracker has no repo link | ✅ |
 | Private files not served | ✅ 404 |
 | Unsafe API scan (`eval` / `new Function` / string `setTimeout`) | ✅ clean |

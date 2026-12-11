@@ -722,6 +722,44 @@ function check(name, pass, detail) {
     check('Last Call shows GitHub', gh.length === 1, gh.length ? gh[0].href : 'not found');
   }
 
+  /* ---------------- 6c-bis. footer: copyright, icons, support --------- */
+  const foot = await evalJS(
+    `(function(){
+      var f = document.querySelector('.foot');
+      if (!f) return null;
+      var links = Array.prototype.map.call(f.querySelectorAll('a'), function (a) {
+        return { href: a.getAttribute('href') || '', label: a.getAttribute('aria-label') || (a.textContent || '').trim() };
+      });
+      return {
+        copyright: (document.getElementById('footCopyright') || {}).textContent || '',
+        links: links,
+        iconCount: f.querySelectorAll('.foot__icon svg').length,
+        hasOldNote: /Built by hand with vanilla/i.test(f.innerText),
+        hasOldColophon: /has not been consulted on the copy/i.test(f.innerText)
+      };
+    })()`
+  );
+  check('footer shows the copyright with the year',
+    foot && /©\s*2026/.test(foot.copyright) && /Shounak/i.test(foot.copyright),
+    foot ? JSON.stringify(foot.copyright) : 'no footer');
+  check('footer shows three social icons', foot && foot.iconCount === 3,
+    foot ? `${foot.iconCount} icons` : 'no footer');
+  const footHrefs = foot ? foot.links.map((l) => l.href) : [];
+  check('footer links to email, LinkedIn and Facebook',
+    footHrefs.some((h) => /^mailto:/i.test(h)) &&
+    footHrefs.some((h) => /linkedin\.com/i.test(h)) &&
+    footHrefs.some((h) => /facebook\.com/i.test(h)),
+    footHrefs.join(' | '));
+  check('footer links to the support page',
+    footHrefs.some((h) => /supportkori\.com\/shounak/i.test(h)),
+    footHrefs.join(' | '));
+  check('footer no longer shows the old note or colophon',
+    foot && !foot.hasOldNote && !foot.hasOldColophon,
+    foot ? `note=${foot.hasOldNote} colophon=${foot.hasOldColophon}` : 'no footer');
+  check('footer social links have accessible names',
+    foot && foot.links.filter((l) => /^mailto:|^https?:/i.test(l.href)).every((l) => l.label.length > 0),
+    foot ? JSON.stringify(foot.links.map((l) => l.label)) : 'no footer');
+
   /* ---------------- 6d. no unsupported claims in public copy ----------- */
   const forbidden = [
     /under three seconds/i,

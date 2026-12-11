@@ -54,6 +54,8 @@ window.PUBLIC_CONTENT = {
   links: {
     github: 'https://github.com/shounaksarker',
     linkedin: 'https://www.linkedin.com/in/shounaksarker/',
+    facebook: 'https://www.facebook.com/shounak.sarker.4',
+    support: 'https://www.supportkori.com/shounak',
     email: 'mailto:shounaksarker@gmail.com',
     emailRaw: 'shounaksarker@gmail.com',
     oldPortfolio: 'https://ssraj.vercel.app/about',
@@ -1209,11 +1211,7 @@ window.PUBLIC_CONTENT = {
    * 15. FOOTER
    * ===================================================================== */
   footer: {
-    note:
-      'Built by hand with vanilla HTML, CSS and JavaScript. No frameworks, no ' +
-      'build step, no tracking.',
-    colophon:
-      'Set in the browser using system serif and monospace faces. The cat is ' +
-      'drawn in SVG and has not been consulted on the copy.',
+    copyright: '© 2026 Rajanya Sarker Shounak',
+    supportLabel: 'Support',
   },
 };

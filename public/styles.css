@@ -2006,8 +2006,55 @@ button { font: inherit; color: inherit; }
   margin: 0 auto;
   text-align: center;
 }
-.foot__note { margin: 0 0 .4rem; font-size: .82rem; color: var(--bone-faint); }
-.foot__colophon { margin: 0; font-family: var(--mono); font-size: .7rem; color: var(--bone-ghost); }
+.foot__copy { margin: 0 0 .9rem; font-size: .82rem; color: var(--bone-faint); }
+
+.foot__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+}
+
+.foot__link {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  border: 1px solid var(--desk-line);
+  color: var(--bone-faint);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              background var(--dur) var(--ease);
+}
+.foot__link:hover,
+.foot__link:focus-visible {
+  color: var(--amber-lit);
+  border-color: var(--amber-deep);
+  background: rgba(233, 227, 214, .05);
+}
+.foot__icon { display: block; }
+.foot__icon svg { width: 1.05rem; height: 1.05rem; display: block; }
+
+.foot__support {
+  font-family: var(--mono);
+  font-size: .74rem;
+  letter-spacing: .06em;
+  text-transform: lowercase;
+  color: var(--bone-ghost);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.foot__support:hover,
+.foot__support:focus-visible {
+  color: var(--amber-lit);
+  border-bottom-color: var(--amber-deep);
+}
 
 /* ======================================================================
    REDUCED MOTION
