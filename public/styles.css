@@ -861,35 +861,137 @@ button { font: inherit; color: inherit; }
   align-items: start;
 }
 
+/* The rail mirrors the records: a dot on a line for each role. The
+ * item for whichever record is open is marked, and its line grows. */
 .exp__rail {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--desk-line);
 }
-.exp__rail li {
-  display: block;
+.exp__rail-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: .6rem;
+  align-items: start;
   padding: .55rem 0;
-  border-bottom: 1px solid var(--desk-line);
   font-family: var(--mono);
   font-size: .72rem;
   color: var(--bone-ghost);
   transition: color var(--dur) var(--ease);
 }
-.exp__rail li.is-current { color: var(--amber); }
-.exp__rail b { display: block; color: var(--bone-soft); font-weight: 600; }
-.exp__rail li.is-current b { color: var(--bone); }
+.exp__rail-item.is-current { color: var(--amber); }
+.exp__rail-label { min-width: 0; position: relative; z-index: 1; }
+.exp__rail-label b { display: block; color: var(--bone-soft); font-weight: 600; }
+.exp__rail-item.is-current .exp__rail-label b { color: var(--bone); }
+.exp__rail-item.is-active { color: var(--bone); }
+.exp__rail-item.is-active .exp__rail-label b { color: var(--amber); }
+
+/* The mark is a dot with a line running down from it. The line reaches
+ * the next item, so the column reads as one continuous rule. */
+.exp__rail-mark {
+  position: relative;
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin-top: .28rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--bone-ghost);
+  background: var(--desk-deep);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+              transform var(--dur) var(--ease);
+  justify-self: center;
+  z-index: 1;
+}
+/* The line is drawn on the item, not the mark, so it reaches the next
+ * dot whatever height the label takes. */
+.exp__rail-item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 6.5px;
+  top: 1.5rem;
+  bottom: -.55rem;
+  width: 1px;
+  background: var(--desk-line);
+  transition: background var(--dur-slow) var(--ease), width var(--dur-slow) var(--ease);
+  z-index: 0;
+}
+.exp__rail-item.is-active:not(:last-child)::after {
+  background: var(--amber-deep);
+  width: 2px;
+}
+.exp__rail-item.is-active .exp__rail-mark {
+  border-color: var(--amber);
+  background: var(--amber);
+  transform: scale(1.25);
+}
+.exp__rail-item.is-active:not(:last-child) .exp__rail-mark::after {
+  background: var(--amber-deep);
+  width: 2px;
+}
 
 .exp__records { display: grid; gap: 0; }
 
 /* Each role is a disclosure. The header row is always visible; the
- * detail below it opens and closes on click. */
+ * detail below it opens and closes on click. The rule between records
+ * is drawn by the spine, so the column reads as one continuous line. */
 .role {
-  border-top: 1px solid var(--desk-line);
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: .8rem;
+  align-items: start;
 }
-.role:first-child { border-top: 0; }
+.role + .role .role__head { border-top: 1px solid var(--desk-line); }
+
+/* The spine: a dot on the left of each record with a rule running down
+ * to the next one, so the list reads as a single line of history. */
+.role__spine {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.role__dot {
+  position: absolute;
+  left: 50%;
+  top: 1.35rem;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bone-ghost);
+  background: var(--desk-deep);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+              transform var(--dur) var(--ease);
+  z-index: 1;
+}
+/* The rule is drawn on the record, not on the spine, so it can run past
+ * the record's own height and meet the next record's dot. */
+.role::before {
+  content: "";
+  position: absolute;
+  left: 10.5px;
+  top: 1.35rem;
+  bottom: -1.9rem;
+  width: 1px;
+  background: var(--desk-line);
+  transition: background var(--dur-slow) var(--ease), width var(--dur-slow) var(--ease);
+  pointer-events: none;
+}
+.role:last-child::before { display: none; }
+.role.is-open::before {
+  background: var(--amber-deep);
+  width: 2px;
+}
+.role:last-child .role__spine::after { display: none; }
+.role.is-open .role__dot {
+  border-color: var(--amber);
+  background: var(--amber);
+  transform: scale(1.25);
+}
 
 .role__head {
+  grid-column: 2;
   display: flex;
   align-items: center;
   gap: .7rem;
@@ -977,6 +1079,7 @@ button { font: inherit; color: inherit; }
 
 /* The panel animates open and closed instead of snapping. */
 .role__body {
+  grid-column: 2;
   overflow: hidden;
   max-height: 0;
   opacity: 0;
@@ -1078,15 +1181,21 @@ button { font: inherit; color: inherit; }
     padding-bottom: .25rem;
     -webkit-overflow-scrolling: touch;
   }
-  .exp__rail li {
+  .exp__rail-item {
     flex: 0 0 auto;
+    display: block;
     padding: .3rem .5rem;
     white-space: nowrap;
     font-size: .66rem;
+    border: 1px solid var(--desk-line);
+    border-radius: 5px;
   }
-  .exp__rail b { display: inline; }
-  .exp__rail li b::after { content: " ·"; color: var(--bone-ghost); }
+  .exp__rail-label b { display: inline; }
+  .exp__rail-label b::after { content: " ·"; color: var(--bone-ghost); }
+  /* The horizontal strip has no line to draw, so the dot is hidden. */
+  .exp__rail-mark { display: none; }
   /* On narrow screens the header stacks so the title keeps its own line. */
+  .role { grid-template-columns: 18px minmax(0, 1fr); column-gap: .6rem; }
   .role__head { gap: .5rem; }
   .role__head-main { gap: .1rem; }
   .role__title { flex: 1 0 100%; }

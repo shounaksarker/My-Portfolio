@@ -301,15 +301,32 @@
     var list = $('timeline');
     clear(list);
 
-    /* the small role rail down the left */
+    /* The rail down the left mirrors the records. Each item carries a
+     * dot on a line, and the rail item for whichever role is open is
+     * marked, so the two columns read as one timeline. */
     var rail = $('expRail');
     clear(rail);
+    var railItems = [];
     for (var r = 0; r < C.experience.length; r++) {
       var rr = C.experience[r];
-      var li = el('li', rr.current ? 'is-current' : null);
-      li.appendChild(el('b', null, rr.position));
-      li.appendChild(document.createTextNode(rr.company + ' · ' + rr.periodShort));
+      var li = el('li', 'exp__rail-item' + (rr.current ? ' is-current' : ''));
+      li.setAttribute('data-role', rr.id);
+      var mark = el('span', 'exp__rail-mark');
+      mark.setAttribute('aria-hidden', 'true');
+      li.appendChild(mark);
+      var label = el('span', 'exp__rail-label');
+      label.appendChild(el('b', null, rr.position));
+      label.appendChild(document.createTextNode(rr.company + ' · ' + rr.periodShort));
+      li.appendChild(label);
       rail.appendChild(li);
+      railItems.push(li);
+    }
+
+    /* Opening a record marks the matching rail item. */
+    function markRail(roleId) {
+      for (var m = 0; m < railItems.length; m++) {
+        railItems[m].classList.toggle('is-active', railItems[m].getAttribute('data-role') === roleId);
+      }
     }
 
     for (var i = 0; i < C.experience.length; i++) {
@@ -321,6 +338,12 @@
        * section never reads as an empty list. */
       var open = i === 0;
       var panelId = 'role-panel-' + C.experience[i].id;
+
+      /* The dot and the line that joins this record to the next one. */
+      var spine = el('span', 'role__spine');
+      spine.setAttribute('aria-hidden', 'true');
+      spine.appendChild(el('span', 'role__dot'));
+      role.appendChild(spine);
 
       var head = el('button', 'role__head');
       head.type = 'button';
@@ -382,8 +405,9 @@
       /* The panel animates open and closed rather than snapping, and the
        * header keeps its accessible state in step with the animation. */
       if (open) role.classList.add('is-open');
+      if (open) markRail(C.experience[i].id);
 
-      head.addEventListener('click', (function (record, panel, btn) {
+      head.addEventListener('click', (function (record, panel, btn, roleId) {
         return function () {
           var isOpen = btn.getAttribute('aria-expanded') === 'true';
           btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
@@ -391,8 +415,20 @@
           /* Keep the panel out of the tab order and the accessibility
            * tree while it is closed. */
           panel.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
+          /* Opening a record marks its line on the rail. Closing it
+           * hands the mark back to whichever record is still open. */
+          if (!isOpen) {
+            markRail(roleId);
+          } else {
+            var openId = null;
+            var recs = list.querySelectorAll('.role.is-open');
+            for (var q = 0; q < recs.length; q++) {
+              openId = recs[q].getAttribute('data-role');
+            }
+            markRail(openId);
+          }
         };
-      })(role, body, head));
+      })(role, body, head, C.experience[i].id));
     }
   }
 

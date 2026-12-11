@@ -311,6 +311,11 @@ The education year is resolved and is no longer on this list.
 - **Updated** when the owner asked for the local server to run on port
   5500 instead of 3030. The default in `serve.py` and the target in
   `verify.js` were both changed.
+- **Updated** when the owner asked for the Experience records to read as a
+  timeline. Each record and each rail item now carries a dot on a continuous
+  rule, and opening a record moves the rail mark to the same role — the dot
+  fills with the accent colour and the line below it thickens. **No copy
+  was changed**, only how it is drawn.
 - **Updated** when the owner confirmed the FinTracker deployment is live.
   The card now reads **Live** with a **Live app** link, and every mention of
   a "staging build" was removed from the copy, including the Jarvis answers

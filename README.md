@@ -26,7 +26,7 @@ placeholder images, no generic card grid.
 | Hero | Cycled headline — the `<h1>` always reads **“I write code that…”** — with an expressive inline-SVG robot labelled **Ask Shounak** |
 | Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
-| Experience | Pathao and Devfirm roles as collapsible records — click a role title to open it |
+| Experience | Pathao and Devfirm roles as a dot-and-line timeline — click a role title to open it |
 | Education | Paper-style sheet, with an honest note about the year discrepancy |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | Certificates, courses and presentations — each certificate carries its own illustration |
@@ -147,7 +147,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**220 checks passed. 0 failed.**
+**228 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -165,6 +165,10 @@ local server.
 | Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
 | Pathao role dated from Dec 2023 in the hero facts | ✅ |
 | Experience — every role is a collapsible disclosure with a chevron | ✅ 5 roles |
+| Experience — every record and rail item carries a timeline dot | ✅ 5 and 5 |
+| Experience — the rule reaches the next dot with no gap | ✅ |
+| Experience — opening a record moves the rail mark to the same role | ✅ |
+| Experience — the marked rail line grows to 2px and the dot fills | ✅ |
 | Experience — top role starts open, the rest start closed | ✅ |
 | Experience — clicking a header opens it, clicking again restores it | ✅ |
 | Experience — a closed panel is collapsed and invisible | ✅ max-height 0, opacity 0 |

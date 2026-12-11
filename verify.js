@@ -945,6 +945,153 @@ function check(name, pass, detail) {
       /Engineer|Developer/i.test(r.title) && r.title.length > 3),
     Array.isArray(roles) ? JSON.stringify(roles.map((r) => r.title)) : 'none');
 
+  /* ---------------- 4d. the experience timeline ---------------- */
+  /* Every record carries a dot, and the rail mirrors the records with
+   * a dot on a line for each role. */
+  const timeline = await evalJS(
+    `(function(){
+      var recs = Array.from(document.querySelectorAll('#timeline .role'));
+      var railItems = Array.from(document.querySelectorAll('#expRail .exp__rail-item'));
+      return {
+        recDots: recs.filter(function(r){return !!r.querySelector('.role__dot');}).length,
+        recs: recs.length,
+        railItems: railItems.length,
+        railDots: railItems.filter(function(i){return !!i.querySelector('.exp__rail-mark');}).length,
+        railIds: railItems.map(function(i){return i.getAttribute('data-role');}),
+        recIds: recs.map(function(r){return r.getAttribute('data-role');}),
+        active: railItems.filter(function(i){return i.classList.contains('is-active');})
+                        .map(function(i){return i.getAttribute('data-role');})
+      };
+    })()`
+  );
+  check('every record carries a timeline dot',
+    timeline.recs > 0 && timeline.recDots === timeline.recs,
+    `${timeline.recDots} dots for ${timeline.recs} records`);
+
+  /* The rule drawn on one record must reach the dot of the next, so the
+   * column reads as one unbroken line rather than separate stubs. */
+  const spineGaps = await evalJS(
+    `(function(){
+      var recs = Array.from(document.querySelectorAll('#timeline .role'));
+      var out = [];
+      for (var i = 0; i < recs.length - 1; i++) {
+        var dotA = recs[i].querySelector('.role__dot').getBoundingClientRect();
+        var dotB = recs[i+1].querySelector('.role__dot').getBoundingClientRect();
+        /* The rule is the record's own ::before, so it is measured from
+         * the record box, not from the spine element. */
+        var rec = recs[i].getBoundingClientRect();
+        var before = getComputedStyle(recs[i], '::before');
+        var bottom = before.bottom;
+        var lineBottom = (bottom && bottom !== 'auto')
+          ? rec.bottom - parseFloat(bottom)
+          : rec.bottom;
+        out.push({
+          gap: Math.round(dotB.top - dotA.bottom),
+          recBottom: Math.round(rec.bottom),
+          lineBottom: Math.round(lineBottom),
+          nextDotTop: Math.round(dotB.top),
+          reaches: lineBottom >= dotB.top - 2,
+          lineWidth: before.width
+        });
+      }
+      return out;
+    })()`
+  );
+  check('the rule reaches the next dot with no gap',
+    Array.isArray(spineGaps) && spineGaps.length > 0 &&
+    spineGaps.every((g) => g.reaches),
+    Array.isArray(spineGaps) ? JSON.stringify(spineGaps) : 'none');
+  check('the rail mirrors the records, one item each',
+    timeline.railItems === timeline.recs &&
+    timeline.railDots === timeline.railItems &&
+    timeline.railIds.join(',') === timeline.recIds.join(','),
+    JSON.stringify({ rail: timeline.railItems, recs: timeline.recs, railIds: timeline.railIds }));
+  check('the rail marks the role that is open',
+    timeline.active.length === 1 && timeline.active[0] === timeline.recIds[0],
+    JSON.stringify(timeline.active));
+
+  /* Opening a different record must move the rail mark to it. */
+  const railSync = await evalJS(
+    `(function(){
+      var heads = Array.from(document.querySelectorAll('#timeline .role__head'));
+      var out = [];
+      for (var i = 1; i < heads.length; i++) {
+        heads[i].click();
+        var items = Array.from(document.querySelectorAll('#expRail .exp__rail-item'));
+        var active = items.filter(function(x){return x.classList.contains('is-active');});
+        var line = active[0] ? getComputedStyle(active[0], '::after').width : null;
+        var dot = active[0] ? getComputedStyle(active[0].querySelector('.exp__rail-mark')).backgroundColor : null;
+        out.push({
+          index: i,
+          activeCount: active.length,
+          activeId: active[0] ? active[0].getAttribute('data-role') : null,
+          recId: heads[i].closest('.role').getAttribute('data-role'),
+          lineWidth: line,
+          dot: dot
+        });
+      }
+      return out;
+    })()`
+  );
+  /* The line width is animated, so let the transition settle before it
+   * is measured. The last rail item has no line below it, so the second
+   * role is the one whose line can grow. */
+  await evalJS(
+    `(function(){
+      var heads = Array.from(document.querySelectorAll('#timeline .role__head'));
+      /* Close everything first, then open the second role, which has a
+       * rail line below it. */
+      heads.forEach(function(h){
+        if(h.getAttribute('aria-expanded')==='true') h.click();
+      });
+      heads[1].click();
+      return 1;
+    })()`
+  );
+  await sleep(700);
+  const railSyncSettled = await evalJS(
+    `(function(){
+      var items = Array.from(document.querySelectorAll('#expRail .exp__rail-item'));
+      var active = items.filter(function(x){return x.classList.contains('is-active');});
+      if(!active[0]) return 'none';
+      var after = getComputedStyle(active[0], '::after');
+      var mark = getComputedStyle(active[0].querySelector('.exp__rail-mark'));
+      return JSON.stringify({
+        id: active[0].getAttribute('data-role'),
+        isLast: active[0] === items[items.length-1],
+        lineWidth: after.width,
+        lineBg: after.backgroundColor,
+        dotBg: mark.backgroundColor,
+        dotBorder: mark.borderTopColor
+      });
+    })()`
+  );
+  check('opening a record moves the rail mark to the same role',
+    Array.isArray(railSync) && railSync.length > 0 &&
+    railSync.every((r) => r.activeCount === 1 && r.activeId === r.recId),
+    Array.isArray(railSync) ? JSON.stringify(railSync) : 'none');
+  const settled = JSON.parse(railSyncSettled);
+  check('the marked rail line grows to two pixels',
+    settled.isLast === false && settled.lineWidth === '2px',
+    railSyncSettled);
+  check('the marked rail dot fills with the accent colour',
+    settled.dotBg && settled.dotBg !== 'rgb(20, 18, 16)' &&
+    settled.dotBorder === settled.dotBg,
+    railSyncSettled);
+
+  /* Put the section back the way it was. */
+  await evalJS(
+    `(function(){
+      var heads = Array.from(document.querySelectorAll('#timeline .role__head'));
+      heads.forEach(function(h,i){
+        var want = (i===0);
+        if((h.getAttribute('aria-expanded')==='true') !== want) h.click();
+      });
+      return 1;
+    })()`
+  );
+  await sleep(300);
+
   /* Clicking a closed role opens it; clicking again closes it. */
   const toggled = await evalJS(
     `(function(){
@@ -974,12 +1121,24 @@ function check(name, pass, detail) {
     toggled.every((r) => r.afterOpen !== r.before && r.afterClose === r.before),
     Array.isArray(toggled) ? JSON.stringify(toggled) : 'none');
 
-  /* The closed panel must not be readable content on the page. */
+  /* The closed panel must not be readable content on the page. The
+   * collapse is animated, so let it settle before it is measured. */
+  await evalJS(
+    `(function(){
+      var recs=Array.from(document.querySelectorAll('#timeline .role'));
+      var r=recs[2];
+      if(!r) return 0;
+      var h=r.querySelector('.role__head');
+      if(h.getAttribute('aria-expanded')==='true') h.click();
+      return 1;
+    })()`
+  );
+  await sleep(700);
   const roleClosedHeight = await evalJS(
     `(function(){
       var recs=Array.from(document.querySelectorAll('#timeline .role'));
-      var r=recs[1];
-      if(!r) return 'no second role';
+      var r=recs[2];
+      if(!r) return 'no third role';
       var p=r.querySelector('.role__body');
       return getComputedStyle(p).maxHeight+'|'+getComputedStyle(p).opacity;
     })()`
@@ -1225,6 +1384,50 @@ function check(name, pass, detail) {
   fs.writeFileSync(path.join(OUTDIR, 'experience-collapsed.png'), Buffer.from(expCollapsed.data, 'base64'));
   check('experience section screenshot captured (collapsed)',
     fs.existsSync(path.join(OUTDIR, 'experience-collapsed.png')), `${Math.round(expClip.height)}px tall`);
+
+  /* A shot with a mid-list role open, so the rail mark moving is
+   * visible in the picture and not only in the measurements. */
+  await evalJS(
+    `(function(){
+      var heads=Array.from(document.querySelectorAll('#timeline .role__head'));
+      heads.forEach(function(h){
+        if(h.getAttribute('aria-expanded')==='true') h.click();
+      });
+      heads[1].click();
+      return 1;
+    })()`
+  );
+  await sleep(800);
+  const expSelBox = JSON.parse(await evalJS(
+    `(function(){
+      var r=document.getElementById('experience').getBoundingClientRect();
+      return JSON.stringify({x:r.x+window.scrollX,y:r.y+window.scrollY,w:r.width,h:r.height});
+    })()`
+  ));
+  const expSelected = await ws.call('Page.captureScreenshot', {
+    format: 'png',
+    clip: {
+      x: expSelBox.x, y: expSelBox.y, width: expSelBox.w,
+      height: Math.min(expSelBox.h, 1600), scale: 1
+    },
+    captureBeyondViewport: true
+  });
+  fs.writeFileSync(path.join(OUTDIR, 'experience-selected.png'), Buffer.from(expSelected.data, 'base64'));
+  check('experience section screenshot captured (second role open)',
+    fs.existsSync(path.join(OUTDIR, 'experience-selected.png')), `${Math.round(expSelBox.h)}px tall`);
+
+  /* Put the top role back open. */
+  await evalJS(
+    `(function(){
+      var heads=Array.from(document.querySelectorAll('#timeline .role__head'));
+      heads.forEach(function(h,i){
+        var want=(i===0);
+        if((h.getAttribute('aria-expanded')==='true')!==want) h.click();
+      });
+      return 1;
+    })()`
+  );
+  await sleep(600);
 
   const expCollapsedH = await evalJS(
     `Math.round(document.getElementById('experience').getBoundingClientRect().height)`
