@@ -1,3 +1,9 @@
 node_modules/
 screenshots/
 public/
+
+# Scratch space: screenshots, debug scripts and reference captures made
+# while building. The two committed portfolio shots stay.
+work/*
+!work/portfolio-1440.png
+!work/portfolio-390.png

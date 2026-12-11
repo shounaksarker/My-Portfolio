@@ -42,6 +42,16 @@
   --font-marker: "Permanent Marker", "Comic Sans MS", cursive;
   /* The typewriter face for the ruled paper. */
   --font-type: "Courier Prime", "Courier New", Courier, monospace;
+  /* The condensed poster face for the lanyard badges. */
+  --font-poster: "Bebas Neue", "Arial Narrow", "Haettenschweiler", sans-serif;
+  /* The heavy slab face for the workbench. */
+  --font-slab: "Archivo Black", "Arial Black", system-ui, sans-serif;
+  /* The pixel face for the arcade cabinet. */
+  --font-pixel: "Press Start 2P", "Courier New", monospace;
+  /* The high-contrast serif for the gallery. */
+  --font-gallery: "Playfair Display", Georgia, "Times New Roman", serif;
+  /* The technical face for the contact window. */
+  --font-signal: "Share Tech Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-bangla: "Hind Siliguri", "Noto Sans Bengali", "Bangla MN", "Nirmala UI",
     "Kalpurush", sans-serif;
 
@@ -152,6 +162,11 @@
   font-display: swap;
 }
 
+/* The world faces — Bebas Neue, Archivo Black, Press Start 2P, Playfair
+   Display and Share Tech Mono — are not declared here. They are fetched and
+   registered when their world is opened, so the first paint does not pay for
+   five headings the visitor may never scroll to. See `js/world-faces.js`. */
+
 @font-face {
   font-family: "Chakra Petch";
   src: url("/assets/fonts/chakrapetch-700.woff2") format("woff2");
@@ -199,6 +214,12 @@ body {
   font-size: 16px;
   line-height: 25px;
   -webkit-font-smoothing: antialiased;
+  /* The menu bar is fixed to the top, so the page starts below it, and the
+     dock is fixed to the bottom, so the page ends above it. The dock is
+     58px tall on a desktop screen and 40px on a phone, so the padding
+     leaves a clear gap under the last line of the footer. */
+  padding-top: 30px;
+  padding-bottom: 96px;
 }
 
 img {

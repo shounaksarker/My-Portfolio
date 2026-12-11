@@ -1,0 +1,321 @@
+/* ==========================================================================
+   The operating system shell
+   The menu bar, the dock and the wipe that carries the visitor between one
+   world and the next.
+   ========================================================================== */
+
+/* ---------- Menu bar ---------- */
+
+.menubar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 30px;
+  padding: 0 12px;
+  color: #b9b2a1;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: #0b0b0c;
+  border-bottom: 1px solid #26231d;
+}
+
+.mb-brand {
+  color: #ffb000;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* The menu bar is operating-system chrome. Its colours are its own, not the
+   world's — a world sets `--ink` for its own paper, and a dark label on the
+   dark bar would disappear. */
+.mb-app {
+  color: #cfc8bb;
+}
+
+.mb-sp {
+  flex: 1;
+}
+
+.mb-clock {
+  font-variant-numeric: tabular-nums;
+  color: #e8e2d6;
+}
+
+/* ---------- Dock ---------- */
+
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  padding: 0 8px;
+  padding-bottom: env(safe-area-inset-bottom);
+  pointer-events: none;
+}
+
+.dock-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  pointer-events: auto;
+  background: #0b0b0c;
+  border: 2px solid #f2ecdf;
+  border-radius: 14px;
+  box-shadow: 5px 5px #000000b3;
+}
+
+.dock-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  color: #0b0b0c;
+  background: var(--c, #f2ecdf);
+  border: 2px solid #000;
+  border-radius: 9px;
+  transform-origin: 50% 100%;
+  transition: transform 0.12s ease-out;
+}
+
+/* The little letter that stands for the world. Each world has a one
+   character mark so the dock reads as a row of app icons rather than a list
+   of words. */
+.dock-item::before {
+  content: attr(data-mark);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* The running dot, the way a dock marks the open application. */
+.dock-item.on::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  background: var(--c, #f2ecdf);
+  border-radius: 50%;
+}
+
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 2px 7px;
+  color: #000;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  background: #f2ecdf;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.1s, transform 0.1s;
+}
+
+@media (hover: hover) {
+  .dock-item:hover {
+    transform: translateY(-6px) scale(1.06);
+  }
+
+  .dock-item:hover .dock-tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.dock-item:focus-visible {
+  outline: 2px solid #ffb000;
+  outline-offset: 2px;
+}
+
+/* ---------- The wipe ---------- */
+
+/* The screen folds away into the world being left and unfolds into the one
+   being opened. The cells are sized in CSS and the timing is in the shell
+   script, so both stay in step. */
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.wipe-cell {
+  flex: 1;
+  background: var(--wipe-tone, #ffb000);
+  transform-origin: 50% 0;
+}
+
+.wipe.is-closing,
+.wipe.is-opening {
+  visibility: visible;
+}
+
+.wipe.is-closing .wipe-cell {
+  animation: wipe-fold 340ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+.wipe.is-opening .wipe-cell {
+  animation: wipe-unfold 340ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 18ms);
+}
+
+@keyframes wipe-fold {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes wipe-unfold {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Each world folds into its own material. The notebook is paper, the arcade
+   is a scanline, the badges are a yellow stripe, the globe is a sphere. */
+.wipe.k-notebook .wipe-cell {
+  background: repeating-linear-gradient(#f6f1e4 0 31px, #b9cbe6 31px 32px);
+  border-left: 3px double #d1301f;
+}
+
+.wipe.k-badges .wipe-cell {
+  background: #ffb000;
+  border-bottom: 10px solid #16140f;
+}
+
+.wipe.k-bench .wipe-cell {
+  background: radial-gradient(circle at 50% 30px, #8a6a3b 0 4px, #0000 5px) 0 0 / 100% 60px, #c9a46b;
+  border-right: 3px solid #5b4524;
+}
+
+.wipe.k-arcade .wipe-cell {
+  background: repeating-linear-gradient(#050505 0 3px, #12121a 3px 4px);
+  box-shadow: inset 0 0 0 4px #ffe600;
+}
+
+.wipe.k-museum .wipe-cell {
+  background: radial-gradient(circle at 50% 40%, #2a1d12 0, #0c0807 60%);
+}
+
+.wipe.k-globe .wipe-cell {
+  background: radial-gradient(circle, #04110f 0 40%, #0a3b2e 40.3%, #04110f 41% 100%);
+  border-radius: 50%;
+  width: 260vmax;
+  height: 260vmax;
+  margin: -130vmax 0 0 -130vmax;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.wipe.k-window .wipe-cell {
+  background: #e8412c;
+  border-left: 6px dotted #f4efe6;
+}
+
+.wipe.k-projects .wipe-cell {
+  background: #7fd39a;
+  box-shadow: -30px 0 #0b0b0c;
+}
+
+.wipe.k-desk .wipe-cell {
+  background: #7a4f96;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 820px) {
+  .menubar {
+    gap: 8px;
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+
+  /* The blurb does not fit on a phone. */
+  .mb-app {
+    display: none;
+  }
+
+  .dock-row {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .dock-item {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+  }
+
+  .dock-item::before {
+    font-size: 12px;
+  }
+}
+
+/* Nine worlds do not fit on a narrow phone, so the dock shrinks again and
+   the row is allowed to scroll sideways if the viewport is narrower still. */
+@media (max-width: 420px) {
+  .dock {
+    padding: 0 4px;
+  }
+
+  .dock-row {
+    gap: 3px;
+    padding: 5px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .dock-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .dock-item {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border-width: 1px;
+    flex: 0 0 auto;
+  }
+
+  .dock-item::before {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wipe.is-closing .wipe-cell,
+  .wipe.is-opening .wipe-cell {
+    animation-duration: 0.01ms;
+    animation-delay: 0ms;
+  }
+
+  .dock-item,
+  .dock-tip {
+    transition: none;
+  }
+}

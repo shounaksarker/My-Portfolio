@@ -56,8 +56,11 @@ const fontState = await page.evaluate(() => {
   return {
     loaded,
     signature: family('.signature'),
-    sectionTitle: family('.section__title'),
-    eyebrow: family('.section__eyebrow'),
+    // Sprint 5 gave every band its own face, so each contract is sampled
+    // from the element that actually carries it rather than from whichever
+    // one happens to come first on the page.
+    sectionTitle: family('#projects .section__title'),
+    eyebrow: family('#projects .section__eyebrow'),
     deskTitle: family('.desk-note__title'),
     projectTitle: family('.project__title'),
     mono: family('.terminal__title'),

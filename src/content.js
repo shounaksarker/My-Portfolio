@@ -381,12 +381,112 @@ export const lastCall = {
   line: 'Want to talk about a platform problem?',
 };
 
+/**
+ * The arcade cabinet.
+ *
+ * The cabinet is a small game that uses the real project list: each project
+ * is a cartridge, and the scoreboard is what each one is worth. The visitor
+ * plays it, and the high-score table is the same table as the projects list.
+ */
+export const arcade = {
+  eyebrow: 'Insert coin',
+  title: 'The Arcade',
+  blurb:
+    'Two cartridges on the shelf, one cabinet, and a scoreboard that reads like a project list. Play it — the leaderboard is real.',
+  cabinetLabel: 'prizebond cabinet — press start',
+  scoreLabel: 'SCORE',
+  levelLabel: 'LEVEL',
+  livesLabel: 'LIVES',
+  highScoreLabel: 'HIGH SCORE',
+  startLabel: 'START',
+  readyText: 'READY',
+  overText: 'GAME OVER',
+  pressStart: 'PRESS START',
+  controls: 'Arrow keys to steer · Space to fire · P to pause',
+  cartridges: [
+    {
+      id: 'prizebond',
+      label: 'PRIZEBOND',
+      year: '2023',
+      kind: 'shooter',
+      score: 3000,
+      accent: '#ffe600',
+      blurb: 'Fire through a stack of prize bonds. Every hit is one indexed query.',
+    },
+    {
+      id: 'fintracker',
+      label: 'FINTRACK',
+      year: '2024',
+      kind: 'invader',
+      score: 5000,
+      accent: '#7fd39a',
+      blurb: 'Defend the ledger from six columns of spending. Rows march closer.',
+    },
+  ],
+  leaderboard: [
+    { rank: 1, name: 'FINTRACK', score: 5000, tag: 'ledger defence' },
+    { rank: 2, name: 'PRIZEBOND', score: 3000, tag: 'indexed search' },
+    { rank: 3, name: 'SHARED API', score: 2500, tag: 'one contract' },
+    { rank: 4, name: 'SSR PASS', score: 2000, tag: 'one fetch layer' },
+  ],
+};
+
+/**
+ * The globe.
+ *
+ * A Three.js sphere with the places the work actually reaches. Each pin is a
+ * real place from the roles: the office in Dhaka, the training rollout across
+ * Bangladesh and Nepal, and the platform's users.
+ */
+export const globe = {
+  eyebrow: 'Coordinates',
+  title: 'The Globe',
+  blurb:
+    'A small planet with the places this work reaches pinned to it. Spin it, or pick a pin.',
+  pins: [
+    {
+      id: 'dhaka',
+      label: 'Dhaka',
+      country: 'Bangladesh',
+      lat: 23.81,
+      lon: 90.41,
+      note: 'The base. Platform frontend, support tooling, and the desk this site is built from.',
+    },
+    {
+      id: 'nepal',
+      label: 'Kathmandu',
+      country: 'Nepal',
+      lat: 27.71,
+      lon: 85.32,
+      note: 'Rides went here — rental rides and autos, on the same product surface as Bangladesh.',
+    },
+    {
+      id: 'kolkata',
+      label: 'Kolkata',
+      country: 'India',
+      lat: 22.57,
+      lon: 88.36,
+      note: 'Where the early E-sheba work was presented, before it reached city hall.',
+    },
+    {
+      id: 'london',
+      label: 'London',
+      country: 'United Kingdom',
+      lat: 51.51,
+      lon: -0.13,
+      note: 'The coursework side of the tree — Coursera certificates graded 95% and 97%.',
+    },
+  ],
+  readout: 'Globe — drag to spin, tap a pin to read',
+};
+
 /** The three quick commands shown on a wide screen. */
 export const terminalExamples = ['help', 'work', 'projects'];
 
 /**
- * The full Sprint 2 command set, offered as tap targets. A phone has no Tab
- * key and no Ctrl+R, so every command has to be reachable by tapping.
+ * The full command set, offered as tap targets. A phone has no Tab key and no
+ * Ctrl+R, so every command has to be reachable by tapping — including the
+ * world jumps.
  */
 export const terminalCommands = [
   'ls',
@@ -394,6 +494,7 @@ export const terminalCommands = [
   'tree',
   'whoami --verbose',
   'open museum',
+  'open arcade',
   'theme',
   'clear',
 ];

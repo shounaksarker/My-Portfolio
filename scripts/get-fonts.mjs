@@ -85,6 +85,17 @@ const jobs = [
   // Courier Prime — the typewriter face for the ruled paper sheet.
   ['Courier+Prime:wght@400;700', { family: 'Courier Prime', weight: 400, style: 'normal', out: 'courierprime-400.woff2' }],
   ['Courier+Prime:wght@400;700', { family: 'Courier Prime', weight: 700, style: 'normal', out: 'courierprime-700.woff2' }],
+  // Bebas Neue — the condensed poster face for the lanyard badges.
+  ['Bebas+Neue', { family: 'Bebas Neue', weight: 400, style: 'normal', out: 'bebasneue-400.woff2' }],
+  // Archivo Black — the heavy slab face for the workbench.
+  ['Archivo+Black', { family: 'Archivo Black', weight: 400, style: 'normal', out: 'archivoblack-400.woff2' }],
+  // Press Start 2P — the pixel face for the arcade cabinet.
+  ['Press+Start+2P', { family: 'Press Start 2P', weight: 400, style: 'normal', out: 'pressstart2p-400.woff2' }],
+  // Playfair Display — the high-contrast serif for the gallery. Only the
+  // regular weight is used on the site.
+  ['Playfair+Display:wght@400', { family: 'Playfair Display', weight: 400, style: 'normal', out: 'playfairdisplay-400.woff2' }],
+  // Share Tech Mono — the technical face for the contact window.
+  ['Share+Tech+Mono', { family: 'Share Tech Mono', weight: 400, style: 'normal', out: 'sharetechmono-400.woff2' }],
 ];
 
 await mkdir(outDir, { recursive: true });

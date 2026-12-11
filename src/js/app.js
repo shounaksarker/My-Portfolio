@@ -11,6 +11,9 @@ import { createTerminal } from './terminal.js';
 import { createJarvis } from './jarvis.js';
 import { initMotion } from './motion.js';
 import { restoreTheme } from './themes.js';
+import { createShell } from './shell.js';
+import { createArcade } from './arcade.js';
+import { loadWorldFace } from './world-faces.js';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -280,6 +283,28 @@ function initJarvisTriggers() {
   if (trigger) trigger.addEventListener('click', () => jarvis.open());
 }
 
+/* ---------- The lanyards ---------- */
+
+function initLanyards() {
+  const badges = document.querySelectorAll('.lanyard__badge');
+  for (const badge of badges) {
+    // The badge turns over on hover on a pointer, and on tap everywhere else.
+    badge.setAttribute('tabindex', '0');
+    badge.setAttribute('role', 'button');
+    badge.setAttribute('aria-label', 'Turn this badge over');
+
+    const toggle = () => badge.classList.toggle('is-flipped');
+
+    badge.addEventListener('click', toggle);
+    badge.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggle();
+      }
+    });
+  }
+}
+
 /* ---------- Deep-link handling ---------- */
 
 function initDeepLinks() {
@@ -319,6 +344,64 @@ initLightbox();
 initJarvisTriggers();
 initDeepLinks();
 initMotion();
+initLanyards();
+
+// The shell owns the world switching. The terminal asks it to open a world,
+// so the dock, the wipe and the terminal always agree.
+const shell = createShell({
+  onOpen: (id) => {
+    // The host is told which world is opening, so anything that world needs
+    // can start loading while the wipe is still folding: the globe's Three.js
+    // bundle, and the face that world writes its headings in.
+    if (id === 'globe') initGlobe();
+    loadWorldFace(id);
+  },
+  onEnter: (id) => {
+    // A world scrolled into view rather than opened still needs its face.
+    loadWorldFace(id);
+  },
+});
+if (shell) {
+  window.shounakShell = shell;
+  document.documentElement.dataset.world = shell.current;
+}
+
+/* ---------- The arcade ---------- */
+
+// The cabinet is built straight away — the canvas is small and the game only
+// draws when the visitor presses start.
+const arcade = createArcade({
+  canvas: document.querySelector('#arcade-canvas'),
+  overlay: document.querySelector('#arcade-overlay'),
+  startButton: document.querySelector('#arcade-start'),
+  scoreEl: document.querySelector('#arcade-score'),
+  highEl: document.querySelector('#arcade-high'),
+  levelEl: document.querySelector('#arcade-level'),
+  livesEl: document.querySelector('#arcade-lives'),
+});
+if (arcade) window.shounakArcade = arcade;
+
+/* ---------- The globe ---------- */
+
+// Three is a large module and the globe is the last world on the page, so it
+// is only fetched the first time the visitor opens it.
+let globe = null;
+let globeStarted = false;
+
+async function initGlobe() {
+  if (globeStarted) return;
+  globeStarted = true;
+  const { createGlobe } = await import('./globe.js');
+  if (!document.body.contains(document.querySelector('#globe-canvas'))) return;
+  globe = createGlobe({
+    canvas: document.querySelector('#globe-canvas'),
+    pinButtons: document.querySelectorAll('[data-pin]'),
+  });
+  if (globe) window.shounakGlobe = globe;
+}
+
+// The globe is also started when the visitor lands straight on it by hash.
+if (window.location.hash === '#globe') initGlobe();
 
 const time = document.querySelector('#desk-time');
 if (time) {

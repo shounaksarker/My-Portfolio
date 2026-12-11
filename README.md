@@ -48,6 +48,7 @@ new build.
 | `npm run fonts` | download the self-hosted woff2 faces |
 | `npm run shoot` | screenshots at every breakpoint into `screenshots/` |
 | `node scripts/test-sprint2.mjs` | 61 Sprint 2 checks (section themes, terminal, mobile) |
+| `node scripts/test-sprint5.mjs` | 76 Sprint 5 checks (shell, dock, wipe, worlds, arcade, globe) |
 | `node scripts/measure.mjs` | transfer size, LCP, CLS, FCP |
 
 The test scripts need the server running. Start it in one terminal, then run
@@ -68,17 +69,24 @@ port you can omit it.
 ```
 src/
   content.js          single public content source — projects, roles, skills,
-                      exhibits, workshop and the assistant's answers
+                      exhibits, workshop, arcade, globe and the assistant's answers
   styles.css          tokens, typography, wrapper, header, buttons
   components.css      hero, robot, terminal, projects, workshop, museum, Jarvis
   studio.css          the six section themes (scoped per section id)
   experience.css      the /experience timeline
+  shell.css           the operating-system shell: menu bar, dock, wipe
+  worlds.css          the arcade, the globe, the lanyards, the bench, the window
   js/
     app.js            entry point: menu, headline cycle, workshop, readme,
                       copy-email, lightbox, deep links, theme restore
     motion.js         scroll reveals, hero parallax, the idle orbit drift
     terminal.js       allowlist command interpreter (never evaluates input)
     themes.js         section/page mood themes and localStorage persistence
+    worlds.js         the nine worlds: ids, labels, tones, faces, aliases
+    world-faces.js    the display faces, fetched when their world opens
+    shell.js          menu bar, dock, wipe transition, world tracking
+    arcade.js         the playable cabinet on a 320×240 canvas
+    globe.js          the Three.js globe, loaded only when the world opens
     jarvis.js         dialog panel, voice, focus management
     jarvis-intents.js curated intent map: English, বাংলা, Banglish
 scripts/
@@ -87,7 +95,7 @@ scripts/
   optimize-images.mjs AVIF/WebP generation
   get-fonts.mjs       downloads the self-hosted woff2 faces
   check-links.mjs     link verification
-  test-interactions.mjs, test-sprint1.mjs, test-sprint2.mjs
+  test-interactions.mjs, test-sprint1.mjs, test-sprint2.mjs, test-sprint5.mjs
   measure.mjs, shoot.mjs
 assets-source/        original exhibit images (not published)
 public/               build output — this is what you deploy
@@ -128,12 +136,69 @@ page-level tokens without needing extra selectors.
 
 | Section | Palette | Display face |
 |---|---|---|
-| `#experience` | slate / amber | Chakra Petch (technical) |
-| `#projects` | dark terminal phosphor | JetBrains Mono |
+| `#experience` | dark brass / gold | Bebas Neue (poster) |
+| `#projects` | dark terminal phosphor | Permanent Marker |
 | `#education` | warm paper / ink | Instrument Serif |
-| `#workshop` | copper pegboard | Chakra Petch |
-| `#museum` | charcoal / gold | Instrument Serif |
-| `#contact` | lilac accent | Instrument Serif |
+| `#workshop` | bench leather / copper | Archivo Black |
+| `#museum` | charcoal / gold | Playfair Display |
+| `#arcade` | black / CRT yellow | Press Start 2P |
+| `#globe` | deep teal / signal green | Chakra Petch |
+| `#contact` | lilac accent | Share Tech Mono |
+
+### The shell
+
+The page is a small operating system. A fixed menu bar sits at the top with
+the system name, the name of the world you are in, and a live clock. A fixed
+dock sits at the bottom with one button per world. Switching worlds plays a
+twelve-cell wipe in the colour of the world being left, moves the page, and
+lifts the wipe away in the colour of the world being entered.
+
+| World | Dock mark | What it is |
+|---|---|---|
+| `desk` | ⌘ | the front desk — the hero |
+| `notebook` | N | education, on ruled paper |
+| `badges` | B | the roles, on lanyards |
+| `bench` | W | the tools, on a workbench |
+| `projects` | P | the work, on a terminal |
+| `arcade` | A | the high scores, on a cabinet |
+| `museum` | M | the exhibits, in a gallery |
+| `globe` | G | the map, on a globe |
+| `window` | C | the contact, in a window |
+
+The nine worlds are declared in one place, `src/js/worlds.js`, so the dock,
+the terminal, the wipe and the CSS all read from the same list. The terminal
+opens a world by name — `open arcade`, `open museum`, `open globe` — and the
+URL follows it, so a reload lands back in the same world.
+
+Scrolling by hand keeps the dock honest: the world whose band you are reading
+is the one that lights up.
+
+### The arcade
+
+A cabinet with a CRT, a marquee, a joystick and a working game. The game is
+drawn by hand on a 320×240 canvas — no library, no sprite sheet. Arrow keys
+steer, space fires, `P` pauses, and a phone steers by touch. The scoreboard
+on the wall is the project list, scored.
+
+### The globe
+
+A Three.js wire globe with the places this work reaches pinned to it. Three is
+vendored into `public/assets/vendor/three` by the build and imported lazily,
+so it is only fetched the first time the globe world is opened and costs
+nothing on the initial load.
+
+### World faces
+
+The five display faces the worlds write in — Bebas Neue, Archivo Black, Press
+Start 2P, Playfair Display and Share Tech Mono — are not declared as plain
+`@font-face` rules. Every world heading is in the document, so plain rules
+would make the browser fetch all five on the first paint, including faces for
+bands the visitor may never scroll to.
+
+They are fetched through the `FontFace` API in `src/js/world-faces.js` and
+registered when their world is opened or scrolled into. Until then the
+heading sits in its fallback, which is close enough that the swap is not
+noticed. That is 68 KB the first paint does not pay for.
 
 ### The marker voice
 
@@ -143,7 +208,8 @@ at sixty pixels, and a marker does. The scale and tracking are pulled in
 slightly because the marker is wider than a serif at the same size.
 
 Sentences keep the serif. The `/experience` page title and the closing line
-are read, not labelled, so they stay in Instrument Serif.
+are read, not labelled, so they stay in Instrument Serif. The gallery takes
+the high-contrast Playfair instead: a wall label is not a scrawl.
 
 ### The education band
 
@@ -193,7 +259,7 @@ The terminal is an allowlist interpreter. It never evaluates the input.
 | `whoami --verbose` | the full profile |
 | `work` | the experience stories |
 | `projects` | the project cards |
-| `open <target>` | resolve a project, section or experience story |
+| `open <target>` | resolve a project, section, experience story or world |
 | `skills` | the skill list |
 | `education` | the education timeline |
 | `museum` | the museum exhibits |
@@ -216,6 +282,11 @@ The terminal is an allowlist interpreter. It never evaluates the input.
 
 The terminal boots by typing its startup lines. Clicking or typing in it skips
 the boot.
+
+`open` also takes a world. `open arcade`, `open museum` and `open globe` hand
+over to the shell, which plays the wipe and carries the visitor there. The
+aliases are generous — `open gallery` finds the museum, `open lanyards` finds
+the badges, `open home` returns to the desk.
 
 ### On a phone
 

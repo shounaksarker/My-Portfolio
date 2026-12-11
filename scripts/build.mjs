@@ -43,9 +43,11 @@ const {
   lastCall,
   terminalExamples,
   terminalCommands,
+  arcade,
+  globe,
 } = contentModule;
 
-const CSS = ['styles.css', 'components.css', 'experience.css', 'studio.css']
+const CSS = ['styles.css', 'components.css', 'experience.css', 'studio.css', 'shell.css', 'worlds.css']
   .map((file) => `<link rel="stylesheet" href="/assets/${file}">`)
   .join('\n  ');
 
@@ -75,6 +77,36 @@ function desktopHeader() {
 </header>`;
 }
 
+/**
+ * The operating system chrome.
+ *
+ * The menu bar sits above the page and the dock floats below it. The dock is
+ * built by the shell script from the world registry, so the markup here is
+ * only the empty frame it fills.
+ */
+function shellMarkup() {
+  return `<div class="menubar" role="banner">
+  <span class="mb-brand">shounak_os</span>
+  <span class="mb-app">the front desk — who this is</span>
+  <span class="mb-sp"></span>
+  <span class="mb-clock" aria-label="Time">00:00</span>
+</div>
+<div class="wipe" aria-hidden="true"></div>`;
+}
+
+/**
+ * The dock sits at the end of the body rather than the start.
+ *
+ * The menu bar is at the top of the screen and the dock is at the bottom, so
+ * this keeps the reading order and the tab order the same: the brand link
+ * first, the page, then the worlds.
+ */
+function dockMarkup() {
+  return `<div class="dock">
+  <div class="dock-row" role="navigation" aria-label="Worlds"></div>
+</div>`;
+}
+
 
 function todoMarkup() {
   return `<aside class="desk-note" aria-label="Todo list">
@@ -87,7 +119,7 @@ function todoMarkup() {
 
 function heroMarkup() {
   const first = headlinePhrases[0];
-  return `<section class="hero">
+  return `<section class="hero" data-world="desk">
   <div class="wrapper">
     <div class="hero__grid">
       <div class="hero__lead">
@@ -137,15 +169,48 @@ function terminalMarkup() {
   </section>`;
 }
 
-function experiencePreviewMarkup() {
-  const current = roles[0];
-  return `<section class="section" id="experience">
+/**
+ * The lanyards.
+ *
+ * Each role is a badge on a lanyard. The front of the badge carries the
+ * position and the dates; turning it over shows the scope and the stack.
+ */
+function lanyardsMarkup() {
+  return `<section class="section lanyards-world" id="experience" data-world="badges">
   <div class="wrapper">
-    
+    <p class="section__eyebrow">Badges</p>
     <h2 class="section__title">Work experience</h2>
+    <p class="lanyards-world__blurb">Five roles, five badges on a hook. Turn one over to read what it actually covered.</p>
+
+    <div class="lanyard-rack">
+      ${roles
+        .map(
+          (role, index) => `<article class="lanyard" data-lanyard="${esc(role.id)}" style="--lanyard-index:${index}">
+        <span class="lanyard__strap" aria-hidden="true"></span>
+        <span class="lanyard__clip" aria-hidden="true"></span>
+        <div class="lanyard__badge">
+          <div class="lanyard__face lanyard__face--front">
+            <span class="lanyard__org">${esc(role.company)}</span>
+            <strong class="lanyard__position">${esc(role.position)}</strong>
+            <span class="lanyard__dates">${esc(role.startDate)} – ${esc(role.endDate)}</span>
+            <span class="lanyard__hint">turn over ↻</span>
+          </div>
+          <div class="lanyard__face lanyard__face--back">
+            <p class="lanyard__scope">${esc(role.scope)}</p>
+            <ul class="lanyard__stack">
+              ${role.technologies.map((tech) => `<li>${esc(tech)}</li>`).join('')}
+            </ul>
+            <span class="lanyard__hint">turn back ↻</span>
+          </div>
+        </div>
+      </article>`,
+        )
+        .join('\n      ')}
+    </div>
+
     <div class="exp-preview">
-      <p class="exp-preview__company">${esc(current.company)} · ${esc(current.startDate)} – ${esc(
-        current.endDate,
+      <p class="exp-preview__company">${esc(roles[0].company)} · ${esc(roles[0].startDate)} – ${esc(
+        roles[0].endDate,
       )}</p>
       ${experiencePreview
         .map(
@@ -163,8 +228,9 @@ function experiencePreviewMarkup() {
 }
 
 function projectsMarkup() {
-  return `<section class="section" id="projects">
+  return `<section class="section" id="projects" data-world="projects">
   <div class="wrapper">
+    <p class="section__eyebrow">The work</p>
     <h2 class="section__title">Selected projects</h2>
     <div class="projects">
       ${projects
@@ -203,7 +269,7 @@ function projectsMarkup() {
 }
 
 function educationMarkup() {
-  return `<section class="section" id="education">
+  return `<section class="section" id="education" data-world="notebook">
   <div class="edu-desk">
     <div class="edu-props" aria-hidden="true">
       <span class="edu-prop edu-prop--ring"></span>
@@ -255,12 +321,21 @@ function educationMarkup() {
 </section>`;
 }
 
-function workshopMarkup() {
-  return `<section class="section" id="workshop">
+/**
+ * The bench.
+ *
+ * The workshop is a workbench: the tools hang on a pegboard above it, and
+ * picking one puts its card on the bench below.
+ */
+function benchMarkup() {
+  return `<section class="section bench-world" id="workshop" data-world="bench">
   <div class="wrapper">
-    <p class="section__eyebrow">Tools I reach for</p>
-    <h2 class="section__title">The Workshop</h2>
-    <div class="workshop">
+    <p class="section__eyebrow">The bench</p>
+    <h2 class="section__title">Tools I reach for</h2>
+    <p class="bench-world__blurb">Six tools, hung on the board. Pick one and it comes down to the bench so you can read what it was used for.</p>
+
+    <div class="pegboard">
+      <div class="pegboard__holes" aria-hidden="true"></div>
       <div class="workshop__tools" role="tablist" aria-label="Workshop tools">
         ${workshop
           .map(
@@ -268,10 +343,17 @@ function workshopMarkup() {
               tool.id,
             )}" aria-controls="workshop-panel" aria-selected="${index === 0 ? 'true' : 'false'}" tabindex="${
               index === 0 ? '0' : '-1'
-            }" data-tool="${esc(tool.id)}">${esc(tool.label)}</button>`,
+            }" data-tool="${esc(tool.id)}">
+          <span class="workshop__tool-mark" aria-hidden="true"></span>
+          <span class="workshop__tool-label">${esc(tool.label)}</span>
+        </button>`,
           )
           .join('\n        ')}
       </div>
+    </div>
+
+    <div class="bench">
+      <div class="bench__surface" aria-hidden="true"></div>
       <div class="workshop__panel" id="workshop-panel" role="tabpanel" aria-labelledby="tool-${esc(
         workshop[0].id,
       )}" tabindex="0">
@@ -319,12 +401,100 @@ function exhibitMarkup(exhibit) {
 }
 
 function museumMarkup() {
-  return `<section class="museum" id="museum">
+  return `<section class="museum" id="museum" data-world="museum">
   <div class="wrapper">
     <h2 class="museum__title">The Museum</h2>
     <p class="museum__intro">A presentation in Dhaka and two milestones from my early frontend work.</p>
     <div class="museum__grid">
       ${exhibits.map(exhibitMarkup).join('\n      ')}
+    </div>
+  </div>
+</section>`;
+}
+
+function arcadeMarkup() {
+  return `<section class="section arcade-world" id="arcade" data-world="arcade">
+  <div class="wrapper">
+    <p class="section__eyebrow">${esc(arcade.eyebrow)}</p>
+    <h2 class="section__title">${esc(arcade.title)}</h2>
+    <p class="arcade-world__blurb">${esc(arcade.blurb)}</p>
+
+    <div class="cabinet">
+      <div class="cabinet__marquee">
+        <span class="cabinet__marquee-brand">SHQ-OS</span>
+        <span class="cabinet__marquee-title">${esc(arcade.cabinetLabel)}</span>
+      </div>
+      <div class="cabinet__screen">
+        <div class="crt">
+          <canvas class="crt__canvas" id="arcade-canvas" width="320" height="240" role="img" aria-label="Arcade game. Press start, then use the arrow keys and space to play."></canvas>
+          <div class="crt__overlay" id="arcade-overlay">
+            <p class="crt__ready">${esc(arcade.pressStart)}</p>
+            <button class="crt__start" id="arcade-start" type="button">${esc(arcade.startLabel)}</button>
+          </div>
+          <div class="crt__scanlines" aria-hidden="true"></div>
+          <div class="crt__glass" aria-hidden="true"></div>
+        </div>
+        <div class="cabinet__hud" aria-hidden="true">
+          <span><b>${esc(arcade.scoreLabel)}</b> <i id="arcade-score">0000</i></span>
+          <span><b>${esc(arcade.highScoreLabel)}</b> <i id="arcade-high">0000</i></span>
+          <span><b>${esc(arcade.levelLabel)}</b> <i id="arcade-level">1</i></span>
+          <span><b>${esc(arcade.livesLabel)}</b> <i id="arcade-lives">♥♥♥</i></span>
+        </div>
+      </div>
+      <div class="cabinet__panel">
+        <div class="cabinet__controls" aria-hidden="true">
+          <span class="cabinet__stick"></span>
+          <span class="cabinet__buttons"><i></i><i></i><i></i></span>
+        </div>
+        <p class="cabinet__controls-note">${esc(arcade.controls)}</p>
+      </div>
+    </div>
+
+    <div class="arcade-world__below">
+      <div class="cart-shelf" role="list" aria-label="Cartridges">
+        ${arcade.cartridges.map((cart) => `<button class="cart" type="button" role="listitem" data-cart="${esc(cart.id)}" style="--cart-accent:${esc(cart.accent)}">
+          <span class="cart__label">${esc(cart.label)}</span>
+          <span class="cart__year">${esc(cart.year)}</span>
+          <span class="cart__blurb">${esc(cart.blurb)}</span>
+        </button>`).join('\n        ')}
+      </div>
+
+      <div class="scoreboard">
+        <h3 class="scoreboard__title">High scores</h3>
+        <ol class="scoreboard__list">
+          ${arcade.leaderboard.map((row) => `<li class="scoreboard__row">
+            <span class="scoreboard__rank">${row.rank}</span>
+            <span class="scoreboard__name">${esc(row.name)}</span>
+            <span class="scoreboard__tag">${esc(row.tag)}</span>
+            <span class="scoreboard__score">${row.score}</span>
+          </li>`).join('\n          ')}
+        </ol>
+        <p class="scoreboard__note">The leaderboard is the project list, scored. Nothing here is a filler number.</p>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+function globeMarkup() {
+  return `<section class="section globe-world" id="globe" data-world="globe">
+  <div class="wrapper">
+    <p class="section__eyebrow">${esc(globe.eyebrow)}</p>
+    <h2 class="section__title">${esc(globe.title)}</h2>
+    <p class="globe-world__blurb">${esc(globe.blurb)}</p>
+
+    <div class="globe-stage">
+      <div class="globe-canvas-wrap">
+        <canvas class="globe-canvas" id="globe-canvas" aria-label="A globe with the places this work reaches pinned to it" role="img"></canvas>
+        <p class="globe-canvas__hint">${esc(globe.readout)}</p>
+      </div>
+      <div class="globe-pins">
+        ${globe.pins.map((pin) => `<button class="globe-pin" type="button" data-pin="${esc(pin.id)}" data-lat="${pin.lat}" data-lon="${pin.lon}">
+          <span class="globe-pin__label">${esc(pin.label)}</span>
+          <span class="globe-pin__country">${esc(pin.country)}</span>
+          <span class="globe-pin__note">${esc(pin.note)}</span>
+        </button>`).join('\n        ')}
+      </div>
     </div>
   </div>
 </section>`;
@@ -348,18 +518,35 @@ function readmeMarkup() {
 </section>`;
 }
 
-function lastCallMarkup() {
-  return `<section class="wrapper last-call" id="contact">
-  <h2 class="last-call__title">${esc(lastCall.heading)}</h2>
-  <p class="last-call__line">${esc(lastCall.line)}</p>
-  <div class="last-call__actions">
-    <a class="btn btn--primary" href="mailto:${esc(profile.email)}">Email</a>
-    <button class="btn btn--quiet" type="button" id="copy-email">Copy email</button>
-    <a class="btn btn--quiet" href="${esc(profile.linkedin)}" rel="noopener">LinkedIn</a>
-    <a class="btn btn--quiet" href="${esc(profile.github)}" rel="noopener">GitHub</a>
-    <a class="btn btn--quiet" href="${esc(profile.cv)}">CV</a>
+/**
+ * The window.
+ *
+ * The contact is an application window: a title bar with the usual three
+ * buttons, and the body of the app underneath it.
+ */
+function windowMarkup() {
+  return `<section class="section window-world" id="contact" data-world="window">
+  <div class="wrapper">
+    <div class="os-window">
+      <div class="os-window__bar">
+        <span class="os-window__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="os-window__title">contact — ${esc(profile.name)}</span>
+        <span class="os-window__meta">${esc(profile.location)}</span>
+      </div>
+      <div class="os-window__body">
+        <h2 class="last-call__title">${esc(lastCall.heading)}</h2>
+        <p class="last-call__line">${esc(lastCall.line)}</p>
+        <div class="last-call__actions">
+          <a class="btn btn--primary" href="mailto:${esc(profile.email)}">Email</a>
+          <button class="btn btn--quiet" type="button" id="copy-email">Copy email</button>
+          <a class="btn btn--quiet" href="${esc(profile.linkedin)}" rel="noopener">LinkedIn</a>
+          <a class="btn btn--quiet" href="${esc(profile.github)}" rel="noopener">GitHub</a>
+          <a class="btn btn--quiet" href="${esc(profile.cv)}">CV</a>
+        </div>
+        <p class="last-call__email">${esc(profile.email)}</p>
+      </div>
+    </div>
   </div>
-  <p class="last-call__email">${esc(profile.email)}</p>
 </section>`;
 }
 
@@ -414,6 +601,7 @@ function page({ title, description, bodyClass = '', main, header: headerMarkup }
 <noscript><style>.terminal .terminal__body{display:block}.terminal__toggle,.companion__label,.hero__cycle,.terminal__prompt,.terminal__hint,.terminal__examples{display:none}</style></noscript>
 </head>
 <body class="${bodyClass}">
+${shellMarkup()}
 ${headerMarkup}
 <main id="main">
 ${main}
@@ -426,6 +614,7 @@ ${main}
 </footer>
 ${jarvisMarkup()}
 ${lightboxMarkup()}
+${dockMarkup()}
 <script type="module" src="/assets/js/app.js"></script>
 </body>
 </html>
@@ -434,19 +623,23 @@ ${lightboxMarkup()}
 
 const homeMain = `${heroMarkup()}
 
-${experiencePreviewMarkup()}
+${lanyardsMarkup()}
 
 ${projectsMarkup()}
 
 ${educationMarkup()}
 
-${workshopMarkup()}
+${benchMarkup()}
 
 ${museumMarkup()}
 
+${arcadeMarkup()}
+
+${globeMarkup()}
+
 ${readmeMarkup()}
 
-${lastCallMarkup()}`;
+${windowMarkup()}`;
 
 const home = page({
   title: `${profile.name} — ${profile.title}`,
@@ -546,7 +739,7 @@ await writeFile(path.join(outDir, 'experience', 'index.html'), experience, 'utf8
 
 // Copy stylesheets and JS modules into the served tree.
 await mkdir(path.join(outDir, 'assets'), { recursive: true });
-for (const file of ['styles.css', 'components.css', 'experience.css', 'studio.css']) {
+for (const file of ['styles.css', 'components.css', 'experience.css', 'studio.css', 'shell.css', 'worlds.css']) {
   await copyFile(path.join(srcDir, file), path.join(outDir, 'assets', file));
 }
 
@@ -555,6 +748,18 @@ for (const file of ['styles.css', 'components.css', 'experience.css', 'studio.cs
 // to keep the relative import in app.js valid.
 await cp(path.join(srcDir, 'js'), path.join(outDir, 'assets', 'js'), { recursive: true });
 await copyFile(path.join(srcDir, 'content.js'), path.join(outDir, 'assets', 'content.js'));
+
+// Three.js is vendored rather than loaded from a CDN: the globe has to work
+// offline and the site has no third-party request at runtime. The build's
+// entry imports its core module relatively, so both files sit together.
+const threeDir = path.join(outDir, 'assets', 'vendor', 'three');
+await mkdir(threeDir, { recursive: true });
+for (const file of ['three.module.js', 'three.core.js']) {
+  await copyFile(
+    path.join(root, 'node_modules', 'three', 'build', file),
+    path.join(threeDir, file),
+  );
+}
 
 // Favicon: a tiny original robot-head mark.
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#17241E"/><rect x="8" y="9" width="16" height="12" rx="4" fill="#FFFEFA" stroke="#A2DBAC" stroke-width="2"/><rect x="12" y="13" width="2" height="4" fill="#A2DBAC"/><rect x="18" y="13" width="2" height="4" fill="#A2DBAC"/></svg>`;

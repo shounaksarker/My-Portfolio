@@ -14,6 +14,7 @@ import {
   headlinePhrases,
 } from '../content.js';
 import { THEMES, applyTheme, currentTheme } from './themes.js';
+import { resolveWorld, worldById, WORLD_IDS } from './worlds.js';
 
 const HELP = [
   ['help', 'list commands with one-line descriptions'],
@@ -22,7 +23,7 @@ const HELP = [
   ['pwd', 'print the working directory'],
   ['work / work workload', 'show experience links / open the workload story'],
   ['projects', 'list both personal projects with links'],
-  ['open <target>', 'go to a project, a section or a story'],
+  ['open <target>', 'go to a project, a section, a story or a world'],
   ['skills mysql', 'show a skill example and its project link'],
   ['education / museum', 'navigate to the named section'],
   ['cat readme.txt', 'expand and focus the readme'],
@@ -77,6 +78,8 @@ const ARGUMENT_TARGETS = [
   'amber',
   'noir',
   '--verbose',
+  // The worlds, so `open <Tab>` offers every destination the shell knows.
+  ...WORLD_IDS,
 ];
 
 /**
@@ -425,6 +428,19 @@ export function createTerminal({ output, input, form, examples, onAsk }) {
 
     open(argument) {
       const target = argument.toLowerCase();
+
+      // A world. The shell owns the transition, so the terminal asks it to
+      // open one and lets the wipe carry the visitor there.
+      const world = resolveWorld(target);
+      if (world) {
+        const meta = worldById(world);
+        render([
+          line(`Opening ${meta.label} — ${meta.blurb}`),
+          line('The screen will fold. One moment.'),
+        ]);
+        window.shounakShell?.open(world);
+        return;
+      }
 
       // A project card.
       const project = projects.find((item) => item.id === target);

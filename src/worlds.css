@@ -1,0 +1,1064 @@
+/* ==========================================================================
+   The new worlds: the arcade and the globe.
+   Each one gets a room of its own — a cabinet and a planet — and the palette
+   is set by the world's tone so the wipe, the dock and the section agree.
+   ========================================================================== */
+
+/* ---------- World tone variables ---------- */
+
+.arcade-world {
+  --world-tone: #ffe600;
+  --world-deep: #0a0a0c;
+  --world-ink: #f4f0d8;
+}
+
+.globe-world {
+  --world-tone: #38ffb0;
+  --world-deep: #04110f;
+  --world-ink: #d8fff0;
+}
+
+/* ---------- The arcade ---------- */
+
+.arcade-world {
+  padding: 96px 0 140px;
+  background:
+    radial-gradient(circle at 50% 0, #1c1620 0, #0a0a0c 62%),
+    var(--world-deep);
+  color: var(--world-ink);
+  font-family: var(--font-mono);
+}
+
+.arcade-world .section__eyebrow {
+  color: var(--world-tone);
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.arcade-world .section__title {
+  font-family: var(--font-pixel);
+  font-size: clamp(19px, 3.4vw, 34px);
+  color: var(--world-tone);
+  text-shadow: 3px 3px 0 #b8a800;
+  letter-spacing: 0.02em;
+}
+
+.arcade-world__blurb {
+  max-width: 62ch;
+  margin: 0 0 44px;
+  color: #b9b2a1;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* --- The cabinet --- */
+
+.cabinet {
+  display: grid;
+  gap: 0;
+  width: min(100%, 620px);
+  margin: 0 auto 56px;
+  padding: 14px 14px 0;
+  background: linear-gradient(180deg, #2a2430, #17141c);
+  border: 3px solid #3d3546;
+  border-radius: 16px 16px 8px 8px;
+  box-shadow:
+    0 24px 60px #00000099,
+    inset 0 1px 0 #ffffff1a;
+}
+
+.cabinet__marquee {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background: #0d0b10;
+  border: 2px solid #554b60;
+  border-radius: 8px;
+}
+
+.cabinet__marquee-brand {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--world-tone);
+}
+
+.cabinet__marquee-title {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #8b8199;
+  letter-spacing: 0.08em;
+}
+
+.cabinet__screen {
+  padding: 14px;
+  background: #0d0b10;
+  border: 2px solid #554b60;
+  border-radius: 12px;
+}
+
+/* --- The CRT --- */
+
+.crt {
+  position: relative;
+  overflow: hidden;
+  /* The screen is 4:3, but it is capped so the whole cabinet fits a laptop
+     screen without the visitor having to scroll to see the panel. */
+  aspect-ratio: 4 / 3;
+  max-width: 460px;
+  margin: 0 auto;
+  background: #050507;
+  border: 10px solid #14121a;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 60px #000000,
+    inset 0 0 120px #00000080;
+}
+
+.crt__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* The scanlines and the glass are drawn over the canvas so the picture looks
+   like it is on glass rather than on a page. */
+.crt__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    #00000000 0 2px,
+    #00000059 2px 4px
+  );
+  mix-blend-mode: multiply;
+}
+
+.crt__glass {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 18%, #ffffff26 0, #ffffff08 22%, #0000 46%),
+    radial-gradient(ellipse at 50% 50%, #0000 58%, #000000a6 100%);
+}
+
+.crt__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #050507cc;
+  font-family: var(--font-pixel);
+  transition: opacity 0.18s ease-out;
+}
+
+.crt__overlay[hidden] {
+  display: none;
+}
+
+.crt__ready {
+  margin: 0;
+  font-size: clamp(11px, 2.4vw, 15px);
+  color: var(--world-tone);
+  text-shadow: 0 0 12px #ffe600aa;
+  animation: crt-blink 1.1s steps(2, end) infinite;
+}
+
+@keyframes crt-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.crt__start {
+  padding: 12px 26px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: #0a0a0c;
+  background: var(--world-tone);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #7a6f00;
+  transition: transform 0.1s ease-out, box-shadow 0.1s ease-out;
+}
+
+.crt__start:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 #7a6f00;
+}
+
+.crt__start:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #7a6f00;
+}
+
+/* --- The HUD --- */
+
+.cabinet__hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 14px 4px 4px;
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  color: #6f6880;
+}
+
+.cabinet__hud b {
+  color: #8b8199;
+  font-weight: 400;
+}
+
+.cabinet__hud i {
+  color: var(--world-tone);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- The panel --- */
+
+.cabinet__panel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 14px 24px;
+}
+
+.cabinet__controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cabinet__stick {
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle at 50% 40%, #6b6079, #2a2430 70%);
+  border: 2px solid #554b60;
+  border-radius: 50%;
+}
+
+.cabinet__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.cabinet__buttons i {
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 40% 35%, #ff8f8f, #c03030 70%);
+  border: 2px solid #554b60;
+  border-radius: 50%;
+}
+
+.cabinet__buttons i:nth-child(2) {
+  background: radial-gradient(circle at 40% 35%, #ffe08f, #c09030 70%);
+}
+
+.cabinet__buttons i:nth-child(3) {
+  background: radial-gradient(circle at 40% 35%, #8fffc0, #30a070 70%);
+}
+
+.cabinet__controls-note {
+  margin: 0;
+  font-size: 11px;
+  color: #6f6880;
+}
+
+/* --- Below the cabinet --- */
+
+.arcade-world__below {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 40px;
+  align-items: start;
+}
+
+/* --- The cartridge shelf --- */
+
+.cart-shelf {
+  display: grid;
+  gap: 14px;
+}
+
+.cart {
+  display: grid;
+  gap: 5px;
+  padding: 16px 18px;
+  text-align: left;
+  font-family: var(--font-mono);
+  color: var(--world-ink);
+  background: linear-gradient(180deg, #1d1a24, #131119);
+  border: 2px solid #3d3546;
+  border-left: 6px solid var(--cart-accent, #ffe600);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.14s ease-out, border-color 0.14s ease-out;
+}
+
+.cart:hover,
+.cart:focus-visible {
+  transform: translateX(4px);
+  border-color: var(--cart-accent, #ffe600);
+}
+
+.cart__label {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--cart-accent, #ffe600);
+}
+
+.cart__year {
+  font-size: 11px;
+  color: #6f6880;
+}
+
+.cart__blurb {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #b9b2a1;
+}
+
+.cart[aria-pressed='true'] {
+  border-color: var(--cart-accent, #ffe600);
+  box-shadow: 0 0 0 1px var(--cart-accent, #ffe600);
+}
+
+/* --- The scoreboard --- */
+
+.scoreboard {
+  padding: 20px 22px;
+  background: #0f0d13;
+  border: 2px solid #3d3546;
+  border-radius: 12px;
+}
+
+.scoreboard__title {
+  margin: 0 0 14px;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--world-tone);
+  letter-spacing: 0.1em;
+}
+
+.scoreboard__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.scoreboard__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+  background: #17141c;
+  border-radius: 6px;
+}
+
+.scoreboard__rank {
+  color: #6f6880;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard__name {
+  color: var(--world-ink);
+  letter-spacing: 0.04em;
+}
+
+.scoreboard__tag {
+  font-size: 10.5px;
+  color: #6f6880;
+}
+
+.scoreboard__score {
+  color: var(--world-tone);
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreboard__note {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #6f6880;
+}
+
+/* ---------- The globe ---------- */
+
+.globe-world {
+  padding: 96px 0 104px;
+  background:
+    radial-gradient(circle at 50% 30%, #0a2c25 0, #04110f 58%),
+    var(--world-deep);
+  color: var(--world-ink);
+}
+
+.globe-world .section__eyebrow {
+  color: var(--world-tone);
+  font-family: var(--font-tech);
+  letter-spacing: 0.2em;
+}
+
+.globe-world .section__title {
+  font-family: var(--font-tech);
+  font-weight: 700;
+  color: var(--world-tone);
+  text-shadow: 0 0 24px #38ffb060;
+}
+
+.globe-world__blurb {
+  max-width: 62ch;
+  margin: 0 0 40px;
+  color: #9fc4b6;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.globe-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.globe-canvas-wrap {
+  position: relative;
+  width: 100%;
+  /* The planet is a square, but it is capped so it never grows taller than
+     the room the cards beside it take up. */
+  max-width: min(100%, 400px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.globe-canvas:active {
+  cursor: grabbing;
+}
+
+.globe-canvas__hint {
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #4f8a76;
+}
+
+.globe-pins {
+  display: grid;
+  gap: 12px;
+}
+
+.globe-pin {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  text-align: left;
+  font-family: var(--font-mono);
+  color: var(--world-ink);
+  background: #061a16;
+  border: 1px solid #14453a;
+  border-left: 4px solid #14453a;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.16s ease-out, background 0.16s ease-out,
+    transform 0.16s ease-out;
+}
+
+.globe-pin:hover,
+.globe-pin:focus-visible {
+  transform: translateX(4px);
+  border-left-color: var(--world-tone);
+  background: #08241e;
+}
+
+.globe-pin[aria-pressed='true'] {
+  border-left-color: var(--world-tone);
+  background: #0b2f27;
+  box-shadow: 0 0 0 1px #38ffb03d;
+}
+
+.globe-pin__label {
+  font-size: 15px;
+  color: var(--world-tone);
+  letter-spacing: 0.04em;
+}
+
+.globe-pin__country {
+  font-size: 11px;
+  color: #4f8a76;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.globe-pin__note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #9fc4b6;
+}
+
+/* ---------- The lanyards ---------- */
+
+.lanyards-world {
+  padding: 96px 0 104px;
+  background:
+    radial-gradient(circle at 20% 0%, #2b2418 0, #16130e 58%),
+    #16130e;
+  color: #f2e9d8;
+}
+
+.lanyards-world .section__eyebrow {
+  color: #ffb000;
+  font-family: var(--font-poster);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+}
+
+.lanyards-world .section__title {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(34px, 6vw, 62px);
+  letter-spacing: 0.01em;
+  color: #ffcf5c;
+  text-transform: uppercase;
+}
+
+.lanyards-world__blurb {
+  max-width: 58ch;
+  margin: 0 0 46px;
+  color: #b6a888;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* The rack: a hook rail with the badges hanging off it. */
+
+.lanyard-rack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(178px, 1fr));
+  gap: 26px 20px;
+  margin: 0 0 64px;
+  padding: 22px 0 0;
+  border-top: 5px solid #6b5a34;
+  border-radius: 4px;
+  box-shadow: 0 8px 18px #00000059;
+}
+
+.lanyard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Each badge hangs a little differently, the way lanyards do. */
+  transform: rotate(calc((var(--lanyard-index) - 2) * 1.1deg));
+}
+
+/* The strap goes up to the rail. */
+.lanyard__strap {
+  width: 8px;
+  height: 34px;
+  background: linear-gradient(180deg, #ffb000, #b87a00);
+  border-radius: 3px 3px 0 0;
+}
+
+.lanyard__clip {
+  width: 16px;
+  height: 10px;
+  margin-bottom: -1px;
+  background: #b8b0a0;
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 #00000033;
+}
+
+/* The badge itself, with a face that turns over. */
+
+.lanyard__badge {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.4, 0.1, 0.2, 1);
+  cursor: pointer;
+}
+
+.lanyard:hover .lanyard__badge,
+.lanyard__badge:focus-visible,
+.lanyard__badge.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.lanyard__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 16px 14px;
+  backface-visibility: hidden;
+  border-radius: 8px;
+}
+
+.lanyard__face--front {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #1b1607;
+  background: linear-gradient(160deg, #ffd97a, #ffb000 62%, #e08f00);
+  border: 2px solid #7a5a00;
+  box-shadow: 0 6px 14px #00000059;
+}
+
+.lanyard__face--back {
+  transform: rotateY(180deg);
+  justify-content: flex-start;
+  color: #f2e9d8;
+  background: #241d10;
+  border: 2px solid #6b5a34;
+  box-shadow: 0 6px 14px #00000059;
+}
+
+.lanyard__org {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.lanyard__position {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: clamp(19px, 2vw, 26px);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.lanyard__dates {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+.lanyard__hint {
+  margin-top: auto;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.lanyard__scope {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #d9cbaa;
+}
+
+.lanyard__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lanyard__stack li {
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #ffcf5c;
+  background: #00000047;
+  border: 1px solid #6b5a34;
+  border-radius: 4px;
+}
+
+/* The old preview block still sits under the rack. */
+.lanyards-world .exp-preview {
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .lanyards-world {
+    padding: 72px 0 80px;
+  }
+
+  .lanyard-rack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanyard__badge {
+    transition: none;
+  }
+}
+
+/* ---------- The bench ---------- */
+
+.bench-world {
+  padding: 88px 0 96px;
+  background:
+    linear-gradient(180deg, #2a1c12 0, #1d130c 40%),
+    #1d130c;
+  color: #f3e6d6;
+}
+
+.bench-world .section__eyebrow {
+  color: #ff6a13;
+  font-family: var(--font-slab);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.bench-world .section__title {
+  font-family: var(--font-slab);
+  font-weight: 400;
+  font-size: clamp(30px, 5vw, 54px);
+  letter-spacing: -0.015em;
+  color: #ff8f4d;
+  text-transform: uppercase;
+}
+
+.bench-world__blurb {
+  max-width: 58ch;
+  margin: 0 0 40px;
+  color: #c3a98d;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* The pegboard: a hardboard panel with holes in it, and the tools on pegs. */
+
+.pegboard {
+  position: relative;
+  margin: 0 0 34px;
+  padding: 26px 24px 24px;
+  background:
+    repeating-linear-gradient(90deg, #6b4526 0 2px, #7d5230 2px 4px),
+    #7d5230;
+  border: 3px solid #4a2d17;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 2px 0 #ffffff1f,
+    0 10px 26px #00000066;
+}
+
+.pegboard__holes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #3a2211 0 2px, #0000 2.5px);
+  background-size: 18px 18px;
+  opacity: 0.55;
+}
+
+.workshop__tools {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 14px;
+}
+
+.workshop__tool {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 74px;
+  padding: 10px 12px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: #f3e6d6;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.16s ease-out;
+}
+
+.workshop__tool:hover,
+.workshop__tool:focus-visible {
+  transform: translateY(-4px);
+}
+
+/* The peg the tool hangs on. */
+.workshop__tool-mark {
+  width: 46px;
+  height: 46px;
+  background: linear-gradient(150deg, #ff9a5c, #ff6a13 60%, #c44a06);
+  border: 2px solid #2a1508;
+  border-radius: 8px 8px 14px 14px;
+  box-shadow:
+    inset 0 2px 0 #ffffff4d,
+    0 5px 10px #00000073;
+}
+
+.workshop__tool[aria-selected='true'] .workshop__tool-mark {
+  background: linear-gradient(150deg, #ffd08a, #ffb45c 60%, #e08420);
+  box-shadow:
+    inset 0 2px 0 #ffffff80,
+    0 0 0 3px #ffd08a4d,
+    0 5px 12px #00000073;
+}
+
+.workshop__tool-label {
+  padding: 3px 8px;
+  background: #1a0f07b3;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.workshop__tool[aria-selected='true'] .workshop__tool-label {
+  color: #ffd08a;
+  background: #00000073;
+}
+
+/* The bench: a wooden surface with the chosen tool's card on it. */
+
+.bench {
+  position: relative;
+  padding-top: 18px;
+}
+
+.bench__surface {
+  height: 16px;
+  margin-bottom: -2px;
+  background: linear-gradient(180deg, #b5783c, #8a5527 55%, #5d3714);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 #ffffff33,
+    0 8px 20px #00000073;
+}
+
+.workshop__panel {
+  padding: 30px 32px 34px;
+  background: linear-gradient(180deg, #33241a, #241811);
+  border: 1px solid #5a3d24;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 14px 34px #00000059;
+}
+
+.workshop__panel-title {
+  margin: 0 0 10px;
+  font-family: var(--font-slab);
+  font-weight: 400;
+  font-size: clamp(20px, 2.6vw, 28px);
+  color: #ff8f4d;
+  letter-spacing: -0.01em;
+}
+
+.workshop__panel-body {
+  margin: 0 0 16px;
+  max-width: 66ch;
+  color: #dcc6ad;
+  font-size: 15.5px;
+  line-height: 1.68;
+}
+
+.bench-world .text-link {
+  color: #ffb45c;
+}
+
+/* ---------- The window ---------- */
+
+.window-world {
+  padding: 96px 0 110px;
+  background:
+    radial-gradient(ellipse at 50% 0, #221a2e 0, #14101c 62%),
+    #14101c;
+  color: #e6dced;
+}
+
+.os-window {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  background: #1c1728;
+  border: 1px solid #3d3350;
+  border-radius: 10px;
+  box-shadow:
+    0 30px 70px #00000080,
+    0 0 0 1px #ffffff0f inset;
+  overflow: hidden;
+}
+
+/* The title bar with the three buttons. */
+.os-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 16px;
+  background: linear-gradient(180deg, #2c2439, #241d2f);
+  border-bottom: 1px solid #3d3350;
+}
+
+.os-window__dots {
+  display: flex;
+  gap: 7px;
+}
+
+.os-window__dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4a3f5e;
+}
+
+.os-window__dots i:first-child {
+  background: #e8412c;
+}
+
+.os-window__dots i:nth-child(2) {
+  background: #ffb000;
+}
+
+.os-window__dots i:nth-child(3) {
+  background: #7fd39a;
+}
+
+.os-window__title {
+  font-family: var(--font-signal);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  color: #d8c9e6;
+}
+
+.os-window__meta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6d5f85;
+}
+
+.os-window__body {
+  padding: 36px 36px 40px;
+}
+
+.window-world .last-call__title {
+  font-family: var(--font-signal);
+  font-weight: 400;
+  font-size: clamp(24px, 3.6vw, 38px);
+  letter-spacing: 0.02em;
+  color: #e8412c;
+  margin: 0 0 8px;
+}
+
+.window-world .last-call__line {
+  margin: 0 0 26px;
+  font-size: 16px;
+  color: #a294b8;
+}
+
+.window-world .last-call__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.window-world .btn--primary {
+  background: #e8412c;
+  color: #fff4f1;
+}
+
+.window-world .btn--quiet {
+  background: #2a2237;
+  color: #d8c9e6;
+  border: 1px solid #453a5c;
+}
+
+.window-world .btn--quiet:hover {
+  background: #342a45;
+}
+
+.window-world .last-call__email {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #6d5f85;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 900px) {
+  .arcade-world__below,
+  .globe-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .globe-canvas-wrap {
+    max-width: 460px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .arcade-world,
+  .globe-world {
+    padding: 72px 0 80px;
+  }
+
+  .cabinet {
+    padding: 12px 12px 0;
+    border-radius: 12px 12px 6px 6px;
+  }
+
+  .crt {
+    border-width: 6px;
+    border-radius: 12px;
+  }
+
+  .cabinet__panel {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .scoreboard__row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+  }
+
+  .scoreboard__tag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt__ready {
+    animation: none;
+  }
+
+  .cart,
+  .globe-pin {
+    transition: none;
+  }
+}

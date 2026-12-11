@@ -100,8 +100,8 @@ check(
   sections.museum.face,
 );
 check(
-  '#workshop uses the technical face',
-  /Chakra Petch|--font-tech/.test(sections.workshop.face),
+  '#workshop uses the bench face',
+  /Archivo Black|--font-slab/.test(sections.workshop.face),
   sections.workshop.face,
 );
 
@@ -127,8 +127,10 @@ check(
   titleFaces.projects,
 );
 check(
-  'the Museum title renders in the marker face',
-  /Permanent Marker/.test(titleFaces.museum || ''),
+  // Sprint 5 gave the gallery its own voice: a high-contrast serif, the
+  // face a wall label would be set in.
+  'the Museum title renders in the gallery face',
+  /Playfair Display/.test(titleFaces.museum || ''),
   titleFaces.museum,
 );
 check(
@@ -583,7 +585,16 @@ const mobileCommands = await mobile.evaluate(() => {
     tooSmall: buttons.filter((b) => b.getBoundingClientRect().height < 28).length,
   };
 });
-const expectedCommands = ['ls', 'pwd', 'tree', 'whoami --verbose', 'open museum', 'theme', 'clear'];
+const expectedCommands = [
+  'ls',
+  'pwd',
+  'tree',
+  'whoami --verbose',
+  'open museum',
+  'open arcade',
+  'theme',
+  'clear',
+];
 check(
   'mobile offers the whole Sprint 2 command set',
   expectedCommands.every((cmd) => mobileCommands.commands.includes(cmd)),
