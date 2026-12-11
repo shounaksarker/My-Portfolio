@@ -92,10 +92,6 @@
       if (dockItems[d].getAttribute('data-dock') === appId) dockItems[d].setAttribute('aria-current', 'true');
       else dockItems[d].removeAttribute('aria-current');
     }
-    var railItems = document.querySelectorAll('.rail__item');
-    for (var r = 0; r < railItems.length; r++) {
-      railItems[r].classList.toggle('is-active', railItems[r].getAttribute('data-rail') === appId);
-    }
   }
 
   /* ------------------------------------------------------------------ */
@@ -304,7 +300,6 @@
   function renderExperience() {
     var list = $('timeline');
     clear(list);
-    setText('experienceNote', C.experienceNote);
 
     /* the small role rail down the left */
     var rail = $('expRail');
@@ -373,7 +368,6 @@
   function renderProjects() {
     var list = $('projectsList');
     clear(list);
-    setText('projectsNote', C.projectsNote);
 
     for (var i = 0; i < C.projects.length; i++) {
       var p = C.projects[i];
@@ -418,7 +412,6 @@
   function renderSkills() {
     var list = $('skillsList');
     clear(list);
-    setText('skillsNote', C.skillsNote);
 
     for (var i = 0; i < C.skills.length; i++) {
       var g = C.skills[i];
@@ -1099,16 +1092,6 @@
       '<path d="M9 11.2h6M9 13.6h3.4"/></svg>'
   };
 
-  var RAIL_ICONS = {
-    terminal: DOCK_ICONS.terminal,
-    experience: DOCK_ICONS.experience,
-    projects: DOCK_ICONS.projects,
-    workshop: DOCK_ICONS.workshop,
-    museum: DOCK_ICONS.museum,
-    notebook: DOCK_ICONS.notebook,
-    lastcall: DOCK_ICONS.lastcall
-  };
-
   function initDock() {
     var inner = $('dock');
     if (!inner) return;
@@ -1177,41 +1160,6 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* THE DESKTOP SHORTCUT RAIL                                           */
-  /* ------------------------------------------------------------------ */
-
-  function initRail() {
-    var rail = $('rail');
-    if (!rail) return;
-
-    var items = [
-      { id: 'terminal', label: 'Terminal', target: '#terminal' },
-      { id: 'projects', label: 'Projects', target: '#projects' },
-      { id: 'notebook', label: 'Education', target: '#education' },
-      { id: 'workshop', label: 'Workshop', target: '#workshop' },
-      { id: 'museum', label: 'Museum', target: '#museum' },
-      { id: 'lastcall', label: 'Contact', target: '#lastcall' }
-    ];
-
-    for (var i = 0; i < items.length; i++) {
-      (function (item) {
-        var a = el('a', 'rail__item');
-        a.href = item.target;
-        a.setAttribute('data-rail', item.id);
-        var icon = el('span', 'rail__icon');
-        icon.innerHTML = RAIL_ICONS[item.id] || '';
-        icon.setAttribute('aria-hidden', 'true');
-        a.appendChild(icon);
-        a.appendChild(el('span', 'rail__label', item.label));
-        a.addEventListener('click', function () {
-          setActiveApp(item.id);
-        });
-        rail.appendChild(a);
-      })(items[i]);
-    }
-  }
-
-  /* ------------------------------------------------------------------ */
   /* WATCHING WHICH APP IS IN VIEW                                      */
   /* ------------------------------------------------------------------ */
 
@@ -1263,7 +1211,6 @@
     initTerminal();
     initTodo();
     initWorkshop();
-    initRail();
     initDock();
     initClock();
     initSectionWatcher();

@@ -612,22 +612,6 @@ window.PUBLIC_CONTENT = {
   ],
 
   /* =======================================================================
-   * 12b. WORLD NOTES — one short editorial line per app window.
-   * ===================================================================== */
-  experienceNote:
-    'Five roles, newest first. Each one lists what was actually built, then ' +
-    'the specific case examples that went with it. Nothing here is a ' +
-    'rounded-up job description.',
-  projectsNote:
-    'Three projects written as cases: what the problem was, what it is built ' +
-    'from, and where you can go and look at it yourself.',
-  skillsNote:
-    'Grouped by what the work actually needs, with a note on what each group ' +
-    'is for. Read it as a description of the job, not a keyword list.',
-  museumIntro:
-    'Things that actually happened, as recorded on the public profile.',
-
-  /* =======================================================================
    * 12c. HERO — the robot's rotating hints, and the world titles.
    * ===================================================================== */
   askHints: [

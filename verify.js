@@ -590,6 +590,11 @@ function check(name, pass, detail) {
         menubarApp: (document.getElementById('menubarApp')||{}).textContent || '',
         dockItems: document.querySelectorAll('.dock__item').length,
         railItems: document.querySelectorAll('.rail__item').length,
+        railEl: !!document.getElementById('rail'),
+        railLabels: Array.prototype.map.call(
+          document.querySelectorAll('.dock__label'),
+          function (n) { return (n.textContent || '').trim(); }
+        ),
         robotArt: !!document.querySelector('#robot .robot__art'),
         robotPupils: document.querySelectorAll('#robot .robot__pupil').length,
         sticky: !!document.querySelector('.sticky'),
@@ -605,8 +610,12 @@ function check(name, pass, detail) {
     osShell.menubarApp.length > 0, `active app "${osShell.menubarApp}"`);
   check('V2: dock has all 8 applications', osShell.dockItems === 8,
     `${osShell.dockItems} items`);
-  check('V2: desktop shortcut rail rendered', osShell.railItems >= 5,
-    `${osShell.railItems} shortcuts`);
+  check('V2: desktop shortcut rail removed', osShell.railItems === 0 && !osShell.railEl,
+    `${osShell.railItems} shortcuts, element=${osShell.railEl}`);
+  check('V2: dock covers every app the rail used to duplicate',
+    ['Terminal', 'Notebook', 'Experience', 'Projects', 'Workshop', 'Museum', 'Last Call'].every(
+      function (label) { return osShell.railLabels.indexOf(label) !== -1; }),
+    osShell.railLabels.join(', '));
   check('V2: the robot is a real vector, not a flat icon',
     osShell.robotArt && osShell.robotPupils === 2,
     `svg=${osShell.robotArt} pupils=${osShell.robotPupils}`);

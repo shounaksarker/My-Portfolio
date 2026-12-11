@@ -231,9 +231,7 @@ button { font: inherit; color: inherit; }
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "copy stage"
-    "rail  rail";
+  grid-template-areas: "copy stage";
   gap: clamp(1.6rem, 4vw, 3.2rem) clamp(1.5rem, 4vw, 4rem);
   align-items: start;
   padding: clamp(2.2rem, 6vw, 4.4rem) var(--gut) clamp(1.6rem, 4vw, 2.6rem);
@@ -243,7 +241,6 @@ button { font: inherit; color: inherit; }
 
 .hero__copy { grid-area: copy; min-width: 0; }
 .hero__stage { grid-area: stage; }
-.rail { grid-area: rail; }
 
 .hero__eyebrow {
   display: inline-flex;
@@ -452,57 +449,10 @@ button { font: inherit; color: inherit; }
 @media (max-width: 980px) {
   .hero {
     grid-template-columns: 1fr;
-    grid-template-areas: "copy" "stage" "rail";
+    grid-template-areas: "copy" "stage";
   }
   .hero__stage { justify-content: center; }
   .robot { width: clamp(190px, 52vw, 260px); }
-}
-
-/* ======================================================================
-   SHORTCUT RAIL — desktop icons
-   ================================================================== */
-.rail {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(.5rem, 1.4vw, 1.1rem);
-  padding-top: clamp(1rem, 2.4vw, 1.6rem);
-  border-top: 1px solid var(--desk-line);
-}
-
-.rail__item {
-  display: grid;
-  justify-items: center;
-  gap: .45rem;
-  width: clamp(84px, 10vw, 104px);
-  padding: .7rem .3rem .55rem;
-  border-radius: 10px;
-  text-align: center;
-  text-decoration: none;
-  color: var(--bone-soft);
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
-}
-.rail__item:hover { background: rgba(233,227,214,.06); transform: translateY(-2px); }
-.rail__item.is-active { background: rgba(200,137,47,.12); color: var(--bone); }
-.rail__item.is-active .rail__label { color: var(--amber-lit); }
-
-.rail__icon {
-  width: 46px; height: 46px;
-  display: grid;
-  place-items: center;
-  border-radius: 10px;
-  border: 1px solid var(--desk-line);
-  background: linear-gradient(160deg, var(--desk-lift), var(--desk-deep));
-  color: var(--bone-soft);
-  box-shadow: inset 0 1px 0 rgba(233,227,214,.07), 0 4px 10px rgba(0,0,0,.35);
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
-}
-.rail__item:hover .rail__icon { color: var(--amber-lit); border-color: var(--amber-deep); }
-.rail__icon svg { width: 22px; height: 22px; display: block; }
-
-.rail__label {
-  font-size: .72rem;
-  line-height: 1.3;
-  color: var(--bone-faint);
 }
 
 /* ======================================================================
@@ -909,12 +859,6 @@ button { font: inherit; color: inherit; }
   grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
   gap: clamp(1.4rem, 3vw, 3rem);
   align-items: start;
-}
-
-.exp__lede {
-  margin: 0 0 1.4rem;
-  font-size: .92rem;
-  color: var(--bone-faint);
 }
 
 .exp__rail {
@@ -2060,7 +2004,7 @@ button { font: inherit; color: inherit; }
   padding: clamp(2.25rem, 4.2vw, 3.8rem) var(--gut) clamp(3rem, 7vw, 6rem);
   display: grid;
   grid-template-columns: minmax(0,1.8fr) minmax(0,1fr);
-  grid-template-areas: "copy stage" "terminal sticky" "rail rail";
+  grid-template-areas: "copy stage" "terminal sticky";
   column-gap: clamp(1.7rem, 5vw, 5.5rem);
   row-gap: 1.55rem;
   align-items: start;
@@ -2105,8 +2049,6 @@ button { font: inherit; color: inherit; }
 }
 .workspace #todo:hover, .workspace #todo:focus-within { transform: rotate(.5deg) translateY(-2px); }
 .workspace #todo .sticky__state, .workspace #todo .sticky__kicker { display: none; }
-.workspace .rail { margin-top: .1rem; padding-top: .9rem; }
-.workspace .rail__item { min-height: 44px; }
 @media (max-width: 940px) {
   .workspace { grid-template-columns: minmax(0,1.5fr) minmax(0,1fr); row-gap: 1.2rem; }
   .workspace .hero__headline { font-size: clamp(2.5rem, 6.3vw, 4rem); }
@@ -2115,7 +2057,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 680px) {
   .workspace {
     grid-template-columns: minmax(0,1fr);
-    grid-template-areas: "copy" "terminal" "stage" "sticky" "rail";
+    grid-template-areas: "copy" "terminal" "stage" "sticky";
     padding-top: 2.25rem;
     row-gap: 1.35rem;
   }
