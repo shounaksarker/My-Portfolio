@@ -1396,7 +1396,7 @@ function check(name, pass, detail) {
 
   const eduType = JSON.parse(await evalJS(
     `(function(){
-      var d=document.getElementById('eduDegree');
+      var d=document.getElementById('eduCardAbbr');
       var f=document.getElementById('eduField');
       var i=document.getElementById('eduInst');
       function info(el){
@@ -1483,6 +1483,61 @@ function check(name, pass, detail) {
       `(document.getElementById('eduNote')||{}).innerText || ''`)),
     'note present');
 
+  /* The note must live inside the degree card, not loose on the page. */
+  check('the year note is a slip inside the degree card',
+    await evalJS(
+      `(function(){
+        var n=document.getElementById('eduNote');
+        if(!n) return false;
+        var card=n.closest('.card--main');
+        return !!card && !!n.closest('.card');
+      })()`
+    ) === true,
+    'inside .card--main');
+
+  /* The fixed dock must not sit on the timeline. */
+  const eduDockClear = JSON.parse(await evalJS(
+    `(function(){
+      var tl=document.getElementById('eduTimeline');
+      var dock=document.querySelector('.dock');
+      var page=document.querySelector('#education .notebook__page');
+      if(!tl||!dock||!page) return JSON.stringify({});
+      var cs=getComputedStyle(page);
+      return JSON.stringify({
+        padBottom: parseFloat(cs.paddingBottom),
+        dockH: Math.round(dock.getBoundingClientRect().height),
+        timelineBottom: Math.round(tl.getBoundingClientRect().bottom + window.scrollY),
+        pageBottom: Math.round(page.getBoundingClientRect().bottom + window.scrollY)
+      });
+    })()`
+  ));
+  check('the education sheet leaves room for the dock below the timeline',
+    eduDockClear.padBottom >= eduDockClear.dockH,
+    `padding ${eduDockClear.padBottom}px vs dock ${eduDockClear.dockH}px`);
+
+  /* The rubber stamp must still read as a round stamp. */
+  const eduStamp = JSON.parse(await evalJS(
+    `(function(){
+      var st=document.getElementById('eduStampYear');
+      var s=st ? st.closest('.notebook__stamp') : null;
+      if(!s) return JSON.stringify({});
+      var cs=getComputedStyle(s);
+      var r=s.getBoundingClientRect();
+      return JSON.stringify({
+        w:Math.round(r.width), h:Math.round(r.height),
+        radius:cs.borderRadius,
+        border:cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor,
+        display:cs.display,
+        overflow:cs.overflow
+      });
+    })()`
+  ));
+  check('the engineering stamp reads as a round stamp',
+    eduStamp.w > 0 && eduStamp.h > 0 &&
+    Math.abs(eduStamp.w - eduStamp.h) <= 2 &&
+    /50%/.test(eduStamp.radius || ''),
+    JSON.stringify(eduStamp));
+
   /* Each world keeps its own display face. */
   const worldFaces = JSON.parse(await evalJS(
     `(function(){
@@ -1508,6 +1563,120 @@ function check(name, pass, detail) {
     check(`the ${id} world uses its own display face`,
       worldFaces[id] === want, `${worldFaces[id]} (wanted ${want})`);
   }
+
+  /* The Education sheet has a torn zig-zag top edge, and the world it
+   * sits on is a dark wood desk. */
+  const eduSheet = JSON.parse(await evalJS(
+    `(function(){
+      var nb=document.querySelector('#education .notebook');
+      var world=document.getElementById('education');
+      if(!nb) return JSON.stringify({});
+      var cs=getComputedStyle(nb,'::before');
+      var nbr=nb.getBoundingClientRect();
+      var wr=world.getBoundingClientRect();
+      return JSON.stringify({
+        content: cs.content,
+        height: parseFloat(cs.height),
+        top: cs.top,
+        background: cs.backgroundImage.slice(0,40),
+        paperTop: Math.round(nbr.top),
+        worldTop: Math.round(wr.top),
+        worldBg: getComputedStyle(world).backgroundColor
+      });
+    })()`
+  ));
+  check('the education sheet has a torn zig-zag top edge',
+    eduSheet.content !== 'none' && eduSheet.height >= 8 &&
+    /conic-gradient/.test(eduSheet.background || ''),
+    JSON.stringify(eduSheet));
+  check('the education sheet is inset on the desk, so the teeth show',
+    eduSheet.paperTop > eduSheet.worldTop,
+    `paper top ${eduSheet.paperTop} vs world top ${eduSheet.worldTop}`);
+  check('the education world sits on a dark desk',
+    /rgb\((\d+), (\d+), (\d+)\)/.test(eduSheet.worldBg || '') &&
+    (() => {
+      const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(eduSheet.worldBg);
+      return Number(m[1]) < 90 && Number(m[2]) < 70 && Number(m[3]) < 55;
+    })(),
+    eduSheet.worldBg);
+
+  /* Each card has its own tint, a black border and a black shadow. */
+  const cardTints = JSON.parse(await evalJS(
+    `(function(){
+      var out=[];
+      document.querySelectorAll('#education .card').forEach(function(c){
+        var cs=getComputedStyle(c);
+        out.push({
+          cls: c.className.replace(/\\s+/g,' ').trim(),
+          bg: cs.backgroundColor,
+          border: cs.borderTopWidth + ' ' + cs.borderTopStyle,
+          borderColor: cs.borderTopColor,
+          shadow: cs.boxShadow
+        });
+      });
+      return JSON.stringify(out);
+    })()`
+  ));
+  const tints = cardTints.map((c) => c.bg);
+  check('the education cards each have their own tint',
+    cardTints.length === 3 && new Set(tints).size === 3,
+    tints.join(' | '));
+  check('the education card tints are all pale',
+    cardTints.every((c) => {
+      const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c.bg);
+      if (!m) return false;
+      const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      return r > 200 && g > 190 && b > 150;
+    }),
+    tints.join(' | '));
+  check('every education card has a black border',
+    cardTints.every((c) => {
+      const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(c.borderColor);
+      return m && Number(m[1]) < 70 && Number(m[2]) < 70 && Number(m[3]) < 70 &&
+        parseFloat(c.border) >= 1.5;
+    }),
+    cardTints.map((c) => c.border + ' ' + c.borderColor).join(' | '));
+  check('every education card casts a black drop shadow',
+    cardTints.every((c) => {
+      /* The card carries a white inset highlight first, so look for a
+       * non-inset dark shadow behind it. */
+      const shadows = c.shadow.split(/,(?![^(]*\))/).map((s) => s.trim());
+      return shadows.some((s) => {
+        if (/inset/.test(s)) return false;
+        const m = /rgba?\((\d+), (\d+), (\d+)/.exec(s);
+        return m && Number(m[1]) < 80 && Number(m[2]) < 80 && Number(m[3]) < 80;
+      });
+    }),
+    cardTints[0] ? cardTints[0].shadow.slice(0, 80) : 'none');
+  check('the school and college names are written in red',
+    await evalJS(
+      `(function(){
+        var names=document.querySelectorAll('#education .card__inst');
+        if(!names.length) return false;
+        for(var i=0;i<names.length;i++){
+          var m=/rgb\\((\\d+), (\\d+), (\\d+)\\)/.exec(getComputedStyle(names[i]).color);
+          if(!m) return false;
+          if(!(Number(m[1]) > 140 && Number(m[2]) < 110 && Number(m[3]) < 100)) return false;
+        }
+        return true;
+      })()`
+    ) === true,
+    await evalJS(
+      `(function(){
+        var n=document.querySelector('#education .card__inst');
+        return n ? getComputedStyle(n).color : 'none';
+      })()`
+    ));
+  check('the tape is plain yellow',
+    await evalJS(
+      `(function(){
+        var t=document.querySelector('#education .card__tape');
+        if(!t) return false;
+        var bg=getComputedStyle(t).backgroundImage + ' ' + getComputedStyle(t).backgroundColor;
+        return /245, 215, 78/.test(bg) && !/repeating-linear-gradient/.test(bg);
+      })()`
+    ) === true,
+    'plain yellow, no stripes');
 
   /* The webfonts must not widen any section past the viewport. */
   const typeOverflow = JSON.parse(await evalJS(
@@ -1775,6 +1944,47 @@ function check(name, pass, detail) {
     void boxRaw;
   }
 
+  /* A viewport-sized shot taken with the education timeline scrolled into
+   * view, so the fixed dock can be seen next to the real timeline rather
+   * than only in a beyond-viewport clip. */
+  const eduScrollY = JSON.parse(await evalJS(
+    `(function(){
+      var f=document.querySelector('.edu-foot');
+      if(!f) return '0';
+      var r=f.getBoundingClientRect();
+      return String(Math.max(0, Math.round(r.top + window.scrollY - 120)));
+    })()`
+  ));
+  await evalJS(`window.scrollTo(0, ${eduScrollY}); 1`);
+  await sleep(700);
+  const eduScrolledShot = await ws.call('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUTDIR, 'education-timeline-viewport.png'),
+    Buffer.from(eduScrolledShot.data, 'base64'));
+  check('education timeline screenshot captured in a live viewport',
+    fs.existsSync(path.join(OUTDIR, 'education-timeline-viewport.png')),
+    `scrolled to ${eduScrollY}px`);
+  /* The dock must not sit on top of the timeline while it is in view. */
+  const dockClearance = JSON.parse(await evalJS(
+    `(function(){
+      var f=document.querySelector('.edu-foot');
+      var d=document.querySelector('.dock, .dockbar, #dock, .hud');
+      if(!f||!d) return '{}';
+      var fr=f.getBoundingClientRect();
+      var dr=d.getBoundingClientRect();
+      var overlap=Math.max(0, Math.min(fr.bottom,dr.bottom)-Math.max(fr.top,dr.top));
+      return JSON.stringify({
+        footTop:Math.round(fr.top), footBottom:Math.round(fr.bottom),
+        dockTop:Math.round(dr.top), dockBottom:Math.round(dr.bottom),
+        overlap:Math.round(overlap), vh:window.innerHeight
+      });
+    })()`
+  ));
+  check('the fixed dock does not cover the education timeline while scrolling',
+    dockClearance.overlap === 0 || dockClearance.dockTop > dockClearance.footBottom,
+    JSON.stringify(dockClearance));
+  await evalJS('window.scrollTo(0, 0); 1');
+  await sleep(300);
+
   /* Capture each world's title bar, so the display faces can be compared
    * side by side by eye and not only by computed style. */
   const titleBars = JSON.parse(await evalJS(
@@ -1966,7 +2176,7 @@ function check(name, pass, detail) {
 
   const mEduType = JSON.parse(await evalJS(
     `(function(){
-      var d=document.getElementById('eduDegree');
+      var d=document.getElementById('eduCardAbbr');
       var f=document.getElementById('eduField');
       var s=document.getElementById('education');
       var vw=document.documentElement.clientWidth;

@@ -523,7 +523,6 @@
 
   function renderEducation() {
     var e = C.education;
-    setText('eduDegree', e.degree);
     setText('eduField', e.fieldHand || e.field);
     setText('eduCardAbbr', e.degreeShort);
     setText('eduCardTitle', e.degreeFull);
@@ -538,7 +537,8 @@
     if (side) {
       clear(side);
       (e.priorRecords || []).forEach(function (r) {
-        var card = el('article', 'card card--small');
+        /* Each record gets its own tint, keyed off the record's key. */
+        var card = el('article', 'card card--small card--' + r.key);
         card.setAttribute('aria-label', r.title + ', ' + r.years);
 
         var tape = el('span', 'card__tape');

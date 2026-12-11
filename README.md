@@ -27,7 +27,7 @@ placeholder images, no generic card grid.
 | Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
 | Experience | Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
-| Education | Ruled paper with a red margin band — the degree and the two earlier records as taped index cards, over a dashed timeline from SSC to Software |
+| Education | A dark wood desk with a torn paper sheet on top — the degree and the two earlier records as pastel index cards (cream, mint, pink) held down with plain yellow tape, over a blue dashed timeline from SSC to Software with a round *engineering notebook* stamp |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | The real certificates, framed as exhibits on a gallery wall, each with its own plaque |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
@@ -157,7 +157,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**279 checks passed. 0 failed.**
+**293 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -194,9 +194,18 @@ local server.
 | Education degree set in Permanent Marker at display size | ✅ 89.6px |
 | Education subject set in Caveat, full text visible | ✅ |
 | Education — the degree and two earlier records render as taped index cards | ✅ 3 cards, 3 tapes |
+| Education — the three cards use three different pastel tints | ✅ cream / mint / pink |
+| Education — every education card has a black border and a black shadow | ✅ |
+| Education — the paper sits on a dark wood desk behind a torn top edge | ✅ |
+| Education — school and college names are written in red handwriting | ✅ |
+| Education — the tape is plain yellow, no stripes | ✅ |
 | Education — the two earlier records name their institution and years | ✅ HSC 2016–2017, SSC 2011–2015 |
 | Education — timeline runs SSC → HSC → B.Sc. ECE → Software | ✅ 4 stops |
+| Education — the timeline is a blue dashed rule with hollow stops and a red active stop | ✅ |
+| Education — the round engineering notebook stamp sits beside the timeline | ✅ 162×162, 50% radius |
 | Education — the year discrepancy is stated on the page | ✅ |
+| Education — the discrepancy note sits inside the B.Sc. card as its own slip | ✅ |
+| Education — the fixed dock never covers the timeline while scrolling | ✅ overlap 0px |
 | Mobile — the education timeline stacks into one vertical column | ✅ |
 | The display fonts widen no section past the viewport | ✅ desktop + mobile |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |

@@ -451,3 +451,36 @@ public portfolio and are not in dispute.
   a gap where the open year discrepancy was visible only in Jarvis.
 - **The Jarvis `education` answer now mentions HSC and SSC** in English,
   Bangla and Banglish, with a deep link to the section.
+
+- **Updated** when the owner asked for the Education section to be rebuilt
+  against a second, clearer reference image: the sheet now sits on a **dark
+  wood desk** with a **torn zigzag edge** along the top, and the three cards
+  use **three different light tints** — cream for the degree, mint for HSC,
+  pink for SSC — each with a **black border and a black drop shadow**, so
+  the ruled paper behind reads as a background rather than as the card.
+  The **institution names are now in red handwriting**, which separates
+  them from the body copy at a glance.
+- **The scotch tape was simplified.** The previous tape had a striped
+  texture; the owner's note asked for plain, simple yellow, and that is
+  what it is now.
+- **The year-discrepancy note moved into its own slip.** It used to sit
+  under the cards as a separate block. It is now a small note card
+  **inside** the B.Sc. card, which reclaims the vertical space and keeps
+  the caveat attached to the record it qualifies.
+- **The timeline was restyled** to match the reference: a **blue dashed**
+  rule, **hollow** circle stops for the past records, a **filled red**
+  stop for the current one, and italic year sub-labels under each stop.
+  A rotated **circular "ENGINEERING NOTEBOOK" stamp** now sits beside the
+  timeline.
+- **The dock clearance was measured, not assumed.** An earlier
+  beyond-viewport capture appeared to show the fixed dock covering the
+  timeline labels, which turned out to be an artifact of stitching the
+  full-height page into one image. A real-viewport capture (with the page
+  scrolled to the timeline) shows the timeline fully visible with the dock
+  at the bottom of the screen and **zero overlap**, and `verify.js` now
+  asserts that overlap is `0` rather than relying on a padded bottom
+  margin alone.
+- **Nothing about the facts changed in this pass.** The institution names,
+  the years, the `displayYear` of 2023, the `sourceNote` text and the
+  open LinkedIn caveat all carry over unchanged from the previous
+  rebuild — this was a visual pass only.
