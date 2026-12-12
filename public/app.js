@@ -59,6 +59,29 @@
     target.scrollIntoView({ behavior: behavior, block: 'start' });
   }
 
+  /* Jump to a world so that its own title bar lands exactly where it
+   * sticks. A world's bar is its first child and hangs below the menu
+   * bar, so scrolling the section to the very top of the viewport would
+   * leave the bar over the section's heading. Scrolling it down by the
+   * menu bar's height puts the bar in the strip it lives in. */
+  function scrollToWorld(selector) {
+    var target = document.querySelector(selector);
+    if (!target) return;
+    var bar = target.querySelector('.world__bar');
+    if (!bar) {
+      scrollToSection(selector);
+      return;
+    }
+    var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+    var top = target.getBoundingClientRect().top + global.scrollY - menubarHeight();
+    global.scrollTo({ top: Math.max(0, top), behavior: behavior });
+  }
+
+  function menubarHeight() {
+    var menubar = document.querySelector('.menubar');
+    return menubar ? Math.round(menubar.getBoundingClientRect().height) : 30;
+  }
+
   /* ================================================================== */
   /* MENU BAR                                                            */
   /* ================================================================== */
@@ -1380,7 +1403,7 @@
     }
 
     setActiveApp(appId);
-    scrollToSection(app.section);
+    scrollToWorld(app.section);
 
     /* Focus the terminal input so it is immediately usable. */
     if (appId === 'terminal') {
@@ -1389,6 +1412,72 @@
     }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* RELEASING THE SECTION BARS                                          */
+  /* ------------------------------------------------------------------ */
+
+  /* Each world's title bar is pinned while its section is being read.
+   * Once the section is 80% scrolled through, the bar lets go and travels
+   * away with the section, so the next section's bar can rise up and take
+   * over without the two fighting for the same strip of screen.
+   *
+   * Sticky alone cannot express this: position: sticky pins an element
+   * for the whole of its parent's travel. The release has to be decided
+   * against the scroll position, so it is done here.
+   */
+  function initBarRelease() {
+    var worlds = document.querySelectorAll('section.world');
+    if (!worlds.length) return;
+
+    var menubar = document.querySelector('.menubar');
+    var menubarH = menubar ? Math.round(menubar.getBoundingClientRect().height) : 30;
+
+    /* The share of a section that must be scrolled past before its bar
+     * lets go. */
+    var RELEASE_AT = 0.8;
+
+    var ticking = false;
+
+    function measure() {
+      ticking = false;
+      for (var i = 0; i < worlds.length; i++) {
+        var world = worlds[i];
+        var bar = world.querySelector('.world__bar');
+        if (!bar) continue;
+
+        var rect = world.getBoundingClientRect();
+        /* How much of the section has already gone past the top of the
+         * screen, as a share of the section's own height. */
+        var passed = (menubarH - rect.top) / Math.max(1, rect.height);
+        var released = passed >= RELEASE_AT;
+
+        /* The bar's own height, so the release lifts it by exactly its own
+         * height and no more. */
+        var barH = bar.getBoundingClientRect().height;
+        if (barH > 0) bar.style.setProperty('--bar-h', barH + 'px');
+
+        if (released !== bar.classList.contains('is-released')) {
+          bar.classList.toggle('is-released', released);
+        }
+      }
+    }
+
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      /* One frame later, so the measurement happens after the scroll has
+       * been applied and the browser has laid the page out. */
+      global.requestAnimationFrame(measure);
+    }
+
+    global.addEventListener('scroll', onScroll, { passive: true });
+    global.addEventListener('resize', onScroll);
+    measure();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* WATCHING WHICH APP IS IN VIEW                                      */
+  /* ------------------------------------------------------------------ */
   /* ------------------------------------------------------------------ */
   /* WATCHING WHICH APP IS IN VIEW                                      */
   /* ------------------------------------------------------------------ */
@@ -1524,6 +1613,7 @@
     initClock();
     initTheme();
     initSectionWatcher();
+    initBarRelease();
 
     setActiveApp('');
 
@@ -1540,6 +1630,29 @@
       } else if (e.key === '?') {
         e.preventDefault();
         if (global.Jarvis) global.Jarvis.open();
+      }
+    });
+
+    /* A jump to a world has to land on its title bar, not on the top of
+     * the section - otherwise the sticky bar sits over the heading. The
+     * browser's own hash handling would put the section top at the top of
+     * the viewport, so those links are taken over here. */
+    document.addEventListener('click', function (e) {
+      var link = e.target;
+      while (link && link.tagName !== 'A') link = link.parentNode;
+      if (!link) return;
+      var href = link.getAttribute('href');
+      if (!href || href.charAt(0) !== '#' || href === '#') return;
+      var target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      if (target.classList.contains('world')) {
+        scrollToWorld(href);
+      } else {
+        scrollToSection(href);
+      }
+      if (global.history && global.history.replaceState) {
+        global.history.replaceState(null, '', href);
       }
     });
   }

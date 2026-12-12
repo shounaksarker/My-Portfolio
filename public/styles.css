@@ -83,6 +83,11 @@
    * cooled violet. */
   --bar-grad: linear-gradient(180deg, #2b2721, #201d19);
 
+  /* The title bar's height. The bar sets this for itself when it is
+   * measured, but the root carries it too so that scroll padding can
+   * clear the bar before jumping to a section. */
+  --bar-h: 38px;
+
   /* --- per-section grounds -------------------------------------------
      The default theme keeps every world on the same charcoal ground, so
      the default theme reads as one continuous desk. The dusk theme
@@ -704,6 +709,23 @@ button { font: inherit; color: inherit; }
    * .world::before instead, so it is right at rest and irrelevant once
    * the bar has lifted away. */
   border-radius: 0;
+  /* The lift is animated, so the bar slides up out of the strip rather
+   * than jumping. Sticky offsets are not animatable in every browser, so
+   * the transition is kept short and the layout never depends on it
+   * finishing. */
+  transition: top var(--dur) var(--ease);
+}
+
+/* The bar lets go once its section has been read. A sticky element is
+ * pinned for the whole of its parent's travel, so "let go" cannot be
+ * expressed by turning stickiness off - the bar would simply snap back to
+ * the top of the section, which is already off screen. Instead the bar
+ * keeps its sticky position but is given a negative offset equal to its
+ * own height, which lifts it just clear of the strip the next section's
+ * bar is about to claim. The section's own content is unaffected: it is
+ * the bar that moves. */
+.world__bar.is-released {
+  top: calc(-1 * var(--bar-h, 38px));
 }
 
 /* The world's rounded top edge. It sits above the bar's background but

@@ -758,3 +758,52 @@ behind it, and the traffic lights keep their place.
 wrong when pinned, because the world's top edge had already scrolled away and
 the rounded corners were floating over the desktop with nothing behind them.
 Moving the rounding to a pseudo-element fixed both states at once.
+
+---
+
+## 13. The section bars let go at 80%
+
+The owner asked for the handover between sections to be softer: once the
+section that owns a bar has been read, the bar should **let go and travel up
+out of the way**, so the next section's bar can hold the screen on its own for
+a while.
+
+**No new facts were introduced.** This is a behaviour change on the existing
+structure, so every content claim above still stands.
+
+**Sticky alone cannot express "let go".** A sticky element is pinned for the
+whole of its parent's travel. Turning stickiness off would not release the
+bar — it would snap it back to the top of its section, which by that point is
+already off screen. So the bar keeps its sticky position and is given a
+**negative offset equal to its own height**. That lifts it exactly one bar
+height clear of the strip the next bar is about to claim, and the section's
+own content never moves: only the bar does.
+
+**The 80% point has to be measured.** CSS has no way to say "release once the
+section is 80% scrolled through", so `app.js` measures it on scroll. The
+bar's own height is written to a `--bar-h` custom property as it is measured,
+so the lift is always exactly one bar height however tall the bar happens to
+be — including on a narrow screen where the title truncates.
+
+**Measured, not assumed.** The releases fire at 80–81% for every section.
+The first attempt used a percentage of the containing block, which resolved
+to −471px and made the bar leap off screen in one jump; using the bar's own
+height turns that into a clean 38px lift.
+
+**The slide is animated.** A short transition on the sticky offset means the
+bar slides up rather than jumping. Under `prefers-reduced-motion` the
+existing global rule neutralises it, and the release still happens — it is
+simply instant.
+
+**A bug this work uncovered.** The sticky bars introduced in section 12 were
+covering a section's heading whenever the page jumped to that section: the
+browser's own hash handling put the section's top at the top of the viewport,
+and the bar then stuck over the heading. The hero buttons, the dock and the
+menu bar now scroll to the section by its **title bar** instead, landing it
+directly under the menu bar, so the content always starts below it.
+
+**The new checks** walk the page in 100px steps and assert that every bar
+releases once its section is read, that none releases before 80% or holds on
+past it, that a released bar is genuinely out of the strip, that the next bar
+does take over while the previous one lifts away, that the two never cross,
+and that a jump to a section leaves its content below its bar.

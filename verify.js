@@ -2064,7 +2064,7 @@ function check(name, pass, detail) {
   /* Walk down the page and watch the bars. The page scrolls smoothly, so
    * each step waits for the scroll to settle before it is measured. */
   const barProbe = [];
-  const barStep = 250;
+  const barStep = 100;
   const pageHeight = await evalJS('document.documentElement.scrollHeight');
   for (let y = 0; y < pageHeight; y += barStep) {
     await evalJS(`window.scrollTo({top:${y}, behavior:'instant'}); 1`);
@@ -2083,7 +2083,17 @@ function check(name, pass, detail) {
           var bar=s.querySelector('.world__bar');
           var b=bar.getBoundingClientRect();
           var r=s.getBoundingClientRect();
-          out.push({id:s.id,barTop:Math.round(b.top),secTop:Math.round(r.top),secBottom:Math.round(r.bottom)});
+          var cs=getComputedStyle(bar);
+          out.push({
+            id:s.id,
+            barTop:Math.round(b.top),
+            barH:Math.round(b.height),
+            secTop:Math.round(r.top),
+            secBottom:Math.round(r.bottom),
+            secH:Math.round(r.height),
+            released:bar.classList.contains('is-released'),
+            stickyTop:cs.top
+          });
         });
         return JSON.stringify(out);
       })()`
@@ -2094,8 +2104,9 @@ function check(name, pass, detail) {
   await sleep(300);
 
   const mbH = stickyWorlds.menubarH;
-  /* A bar is pinned when it sits exactly at the menu bar's lower edge. */
-  const pinnedAt = (snap) => snap.bars.filter((b) => Math.abs(b.barTop - mbH) <= 1);
+  /* A bar is pinned when it sits exactly at the menu bar's lower edge.
+   * A released bar has lifted away and no longer counts as pinned. */
+  const pinnedAt = (snap) => snap.bars.filter((b) => Math.abs(b.barTop - mbH) <= 1 && !b.released);
   const doublePinned = barProbe.filter((s) => pinnedAt(s).length > 1);
 
   check('the page was scrolled far enough to test the bars',
@@ -2108,6 +2119,70 @@ function check(name, pass, detail) {
   check('never two world bars are pinned at once',
     doublePinned.length === 0,
     doublePinned.length ? JSON.stringify(doublePinned.slice(0, 3).map((s) => ({ y: s.y, pinned: pinnedAt(s).map((b) => b.id) }))) : 'no overlap');
+
+  /* ---------------- 8c. the bar lets go at 80% ---------------- */
+  /* Once a section has been read, its bar lifts out of the strip so the
+   * next section's bar can hold the screen for a while on its own. */
+  const RELEASE_AT = 0.8;
+
+  /* The share of each section that had been scrolled past at the moment
+   * its bar was released. */
+  const releaseMoments = [];
+  const seenReleased = new Set();
+  for (const s of barProbe) {
+    for (const b of s.bars) {
+      if (!b.released || seenReleased.has(b.id)) continue;
+      seenReleased.add(b.id);
+      /* the section's own top has travelled this far past the menu bar */
+      const passed = (mbH - b.secTop) / Math.max(1, b.secH);
+      releaseMoments.push({ id: b.id, passed, y: s.y });
+    }
+  }
+
+  check('every world bar releases once its section is read',
+    releaseMoments.length >= 6,
+    `${releaseMoments.length} bars released`);
+
+  const tooEarly = releaseMoments.filter((r) => r.passed < RELEASE_AT - 0.03);
+  check('no world bar releases before its section is 80% scrolled',
+    tooEarly.length === 0,
+    tooEarly.length ? JSON.stringify(tooEarly.map((r) => `${r.id} at ${Math.round(r.passed * 100)}%`)) : 'none released early');
+
+  const tooLate = releaseMoments.filter((r) => r.passed > RELEASE_AT + 0.15);
+  check('no world bar holds on long past 80%',
+    tooLate.length === 0,
+    tooLate.length ? JSON.stringify(tooLate.map((r) => `${r.id} at ${Math.round(r.passed * 100)}%`)) : 'none held on');
+
+  /* A released bar must actually be out of the strip. It lifts by its own
+   * height, so its top sits above the menu bar's edge. */
+  const releasedNotCleared = barProbe.filter((s) =>
+    s.bars.some((b) => b.released && b.barTop > mbH - 4 && b.barTop < mbH + 4));
+  check('a released bar lifts clear of the strip it was holding',
+    releasedNotCleared.length === 0,
+    releasedNotCleared.length ? JSON.stringify(releasedNotCleared.slice(0, 3).map((s) => ({ y: s.y, bars: s.bars.filter((b) => b.released).map((b) => `${b.id}:${b.barTop}`) }))) : 'every released bar is out of the way');
+
+  /* The handover: the next section's bar is pinned while the previous
+   * one is on its way out. That overlap is what the release is for. */
+  const handover = barProbe.filter((s) => {
+    const pinned = pinnedAt(s);
+    const released = s.bars.filter((b) => b.released);
+    return pinned.length === 1 && released.length >= 1 &&
+      released.some((b) => b.barTop < mbH + 20);
+  });
+  check('the next bar takes over while the previous one lifts away',
+    handover.length > 0,
+    `${handover.length} handover samples`);
+
+  /* A released bar must still be above the one it gave way to, so the
+   * two never cross. */
+  const crossed = barProbe.filter((s) => {
+    const pinned = pinnedAt(s);
+    if (pinned.length !== 1) return false;
+    return s.bars.some((b) => b.released && b.barTop > pinned[0].barTop && b.id !== pinned[0].id);
+  });
+  check('a released bar never crosses over the bar that replaced it',
+    crossed.length === 0,
+    crossed.length ? JSON.stringify(crossed.slice(0, 3).map((s) => ({ y: s.y }))) : 'no crossing');
 
   /* The pinned bar must belong to the section that is actually under the
    * menu bar — otherwise a bar would hang around after its section has
@@ -2124,7 +2199,8 @@ function check(name, pass, detail) {
 
   /* A pinned bar must hold still rather than travel with the content:
    * the same section's bar sits at the same viewport height every time
-   * it is pinned. */
+   * it is pinned. A one-pixel band is allowed, because the release is
+   * animated and a bar caught mid-lift is a pixel off. */
   const bySection = new Map();
   barProbe.forEach((s) => {
     const pinned = pinnedAt(s);
@@ -2133,7 +2209,10 @@ function check(name, pass, detail) {
     if (!bySection.has(id)) bySection.set(id, new Set());
     bySection.get(id).add(pinned[0].barTop);
   });
-  const wandering = [...bySection.entries()].filter(([, tops]) => tops.size !== 1);
+  const wandering = [...bySection.entries()].filter(([, tops]) => {
+    const heights = [...tops];
+    return Math.max(...heights) - Math.min(...heights) > 1;
+  });
   check('a pinned bar holds one height on screen for its whole section',
     bySection.size > 0 && wandering.length === 0,
     wandering.length
@@ -2153,6 +2232,59 @@ function check(name, pass, detail) {
     await evalJS('window.scrollTo(0, 0); 1');
     await sleep(300);
   }
+
+  /* A jump to a section has to land on the section's title bar, not on the
+   * top of the section — otherwise the sticky bar covers the heading. */
+  const anchorJump = JSON.parse(await evalJS(
+    `(function(){
+      var link=document.querySelector('#heroCtaSecondary');
+      if(!link) return JSON.stringify({skipped:true});
+      link.click();
+      var s=document.querySelector('#experience');
+      var bar=s.querySelector('.world__bar');
+      var body=s.querySelector('.world__body');
+      var br=bar.getBoundingClientRect();
+      var bodyR=body.getBoundingClientRect();
+      var mb=document.querySelector('.menubar');
+      return JSON.stringify({
+        skipped:false,
+        barTop:Math.round(br.top),
+        barBottom:Math.round(br.bottom),
+        bodyTop:Math.round(bodyR.top),
+        menubarBottom:mb?Math.round(mb.getBoundingClientRect().bottom):30
+      });
+    })()`
+  ));
+  await sleep(1400);
+  const anchorSettled = JSON.parse(await evalJS(
+    `(function(){
+      var s=document.querySelector('#experience');
+      var bar=s.querySelector('.world__bar');
+      var body=s.querySelector('.world__body');
+      var br=bar.getBoundingClientRect();
+      var bodyR=body.getBoundingClientRect();
+      var mb=document.querySelector('.menubar');
+      return JSON.stringify({
+        barTop:Math.round(br.top),
+        barBottom:Math.round(br.bottom),
+        bodyTop:Math.round(bodyR.top),
+        menubarBottom:mb?Math.round(mb.getBoundingClientRect().bottom):30
+      });
+    })()`
+  ));
+
+  check('a jump to a section lands its title bar under the menu bar',
+    !anchorSettled.skipped &&
+    Math.abs(anchorSettled.barTop - anchorSettled.menubarBottom) <= 2,
+    `barTop=${anchorSettled.barTop} menubarBottom=${anchorSettled.menubarBottom}`);
+
+  check('a jump to a section leaves its content below the title bar',
+    !anchorSettled.skipped &&
+    anchorSettled.bodyTop >= anchorSettled.barBottom - 1,
+    `bodyTop=${anchorSettled.bodyTop} barBottom=${anchorSettled.barBottom}`);
+
+  await evalJS('window.scrollTo({top:0, behavior:\'instant\'}); 1');
+  await sleep(300);
 
   /* The bar paints its gradient directly and the world's ::before paints
    * it again into the two top corners. If those two ever disagree, the

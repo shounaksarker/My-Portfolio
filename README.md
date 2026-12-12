@@ -59,6 +59,26 @@ which would pin each bar to the bottom of its own section instead of the top
 of the screen. So `.world` uses `overflow: visible` and draws its rounded
 corners on the bar and the body separately.
 
+### …and it lets go at 80%
+
+A bar that stayed pinned for the whole of its section would fight the next
+one for the same strip of screen. So once a section has been **80% scrolled
+through**, its bar **lifts up and out of the way** and the next section's bar
+takes the screen on its own. The bar slides rather than jumps, and the
+section's own content never moves — only the bar does.
+
+A sticky element is pinned for the whole of its parent's travel, so "let go"
+cannot be expressed by turning stickiness off: the bar would simply snap
+back to the top of its section, which is already off screen. Instead the bar
+keeps its sticky position and is given a negative offset equal to its own
+height, which lifts it just clear of the strip the next bar is about to
+claim. The 80% point is decided against the scroll position in `app.js`,
+because CSS cannot express it.
+
+Jumping to a section — from the dock, the menu bar or the hero buttons —
+lands the section's title bar directly under the menu bar, so its heading is
+never hidden behind it.
+
 ---
 
 ## Themes
@@ -218,7 +238,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**336 checks passed. 0 failed.**
+**344 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -258,6 +278,13 @@ local server.
 | The pinned bar always belongs to the section under the menu bar | ✅ |
 | A pinned bar holds one height for the whole of its section | ✅ 7 sections |
 | The bar and its top corners share one gradient | ✅ identical |
+| Every world bar lets go once its section is 80% scrolled | ✅ 7 bars |
+| No bar releases early, or holds on past 80% | ✅ |
+| A released bar lifts clear of the strip it was holding | ✅ |
+| The next bar takes over while the previous one lifts away | ✅ 44 handovers |
+| A released bar never crosses the bar that replaced it | ✅ no crossing |
+| A jump to a section lands its bar under the menu bar | ✅ at 31px |
+| A jump to a section leaves its content below the bar | ✅ |
 | Education degree set in Permanent Marker at display size | ✅ 89.6px |
 | Education subject set in Caveat, full text visible | ✅ |
 | Education — the degree and two earlier records render as taped index cards | ✅ 3 cards, 3 tapes |
