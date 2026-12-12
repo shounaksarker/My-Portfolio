@@ -993,7 +993,6 @@
 
     viewport.appendChild(track);
     body.appendChild(viewport);
-    body.appendChild(el('p', 'carousel__hint', 'Hover to pause'));
 
     var recBlock = el('div', 'museum__block');
     recBlock.appendChild(el('p', 'museum__label', 'recognition'));
