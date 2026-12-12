@@ -873,7 +873,23 @@ button { font: inherit; color: inherit; }
 .term__line--err { color: #e08070; }
 .term__line--c   { color: var(--amber); }
 
-.term__screen .t-cmd { color: var(--bone); font-weight: 600; }
+/* The echoed command — the line you typed — must never read as part of
+ * the answer. It gets its own accent, a lighter note than the output text
+ * and a weight that marks it as input rather than result. */
+.term__line--echo {
+  color: var(--amber);
+  font-weight: 600;
+}
+.term__echo-prompt {
+  color: var(--amber-deep);
+  font-weight: 400;
+}
+.term__echo-cmd {
+  color: var(--amber-lit);
+  font-weight: 600;
+}
+
+.term__screen .t-cmd { color: var(--amber); font-weight: 600; }
 .term__screen .t-out { color: var(--bone); }
 .term__screen .t-dim { color: var(--bone-ghost); }
 .term__screen .t-err { color: #e08070; }
@@ -952,17 +968,23 @@ button { font: inherit; color: inherit; }
 .term__suggest button {
   font-family: var(--mono);
   font-size: .68rem;
-  padding: .22rem .5rem;
+  line-height: 1.5;
+  padding: .2rem .55rem;
   border-radius: 5px;
-  border: 1px solid rgba(233, 227, 214, .16);
-  background: transparent;
-  color: var(--bone-faint);
+  border: 1px solid rgba(233, 227, 214, .14);
+  background: rgba(233, 227, 214, .05);
+  color: var(--bone-soft);
   cursor: pointer;
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .term__suggest button:hover {
   color: var(--amber-lit);
-  border-color: var(--amber-deep);
+  border-color: var(--amber);
+  background: var(--amber-wash);
+}
+.term__suggest button:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 /* ---- terminal window states ---- */

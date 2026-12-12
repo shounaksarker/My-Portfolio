@@ -726,7 +726,99 @@ window.PUBLIC_CONTENT = {
     greeting: 'Welcome to shounak_os. Type "help" to explore.',
     prompt: 'visitor@shounak ~ %',
     hint: '↑ history · Tab completion · Ctrl+L clear',
-    quickCommands: ['help', 'whoami', 'projects', 'cat readme.txt'],
+    /* The working directory the `pwd` and `tree` commands report. */
+    cwd: '~/shounak_os',
+    /* The suggestion chips under the input row. The first three are the
+     * ones a visitor is most likely to want; the rest complete the tour. */
+    quickCommands: [
+      'help',
+      'work',
+      'projects',
+      'ls',
+      'pwd',
+      'tree',
+      'whoami --verbose',
+      'open museum',
+      'cv',
+      'theme',
+      'clear',
+    ],
+    /* What `ls` prints: a directory listing of the site. */
+    listing: [
+      { name: 'experience/', kind: 'dir', note: 'the service record' },
+      { name: 'projects/', kind: 'dir', note: 'the casebook' },
+      { name: 'skills/', kind: 'dir', note: 'the bench' },
+      { name: 'education/', kind: 'dir', note: 'the notebook' },
+      { name: 'workshop/', kind: 'dir', note: 'the instruments' },
+      { name: 'museum/', kind: 'dir', note: 'certificates and recognition' },
+      { name: 'readme.txt', kind: 'file', note: 'a note from Jarvis, asleep' },
+      { name: 'todo.txt', kind: 'file', note: 'the desk list' },
+      { name: 'cv.txt', kind: 'file', note: 'links to the résumé' },
+    ],
+    /* What `tree` prints: the same site, drawn as a tree. */
+    tree: [
+      { name: 'experience/', kind: 'dir', children: ['roles/', 'stories/'] },
+      { name: 'projects/', kind: 'dir', children: ['prizebond/', 'fintracker/', 'eseba/'] },
+      { name: 'skills/', kind: 'dir', children: ['react/', 'mysql/', 'apis/', 'review/'] },
+      { name: 'education/', kind: 'dir', children: ['ssc/', 'hsc/', 'bsc-ece/'] },
+      { name: 'workshop/', kind: 'dir', children: ['tools/'] },
+      { name: 'museum/', kind: 'dir', children: ['exhibits/'] },
+      { name: 'readme.txt', kind: 'file' },
+      { name: 'todo.txt', kind: 'file' },
+      { name: 'cv.txt', kind: 'file' },
+    ],
+    /* The pages `open <target>` can jump to, beyond the projects. */
+    openTargets: ['fintracker', 'prizebond', 'eseba', 'experience', 'projects',
+                  'skills', 'education', 'museum', 'workshop', 'readme',
+                  'todo', 'contact'],
+    /* The sections of this page `open` can scroll to. The anchor is the id
+     * of the section, so the scroll lands exactly on it. */
+    openSections: [
+      { id: 'experience', name: 'Experience', note: 'The service record — five roles, five badges.', anchor: '#experience' },
+      { id: 'projects', name: 'Projects', note: 'The casebook — three selected projects.', anchor: '#projects' },
+      { id: 'skills', name: 'Skills', note: 'The bench — the tools and what each is for.', anchor: '#skills' },
+      { id: 'education', name: 'Education', note: 'The notebook — SSC, HSC and B.Sc. ECE.', anchor: '#education' },
+      { id: 'workshop', name: 'Workshop', note: 'The instruments — four working notes.', anchor: '#workshop' },
+      { id: 'museum', name: 'Museum', note: 'Certificates and recognition.', anchor: '#museum' },
+      { id: 'readme', name: 'readme.txt', note: 'A note from Jarvis, who is asleep.', anchor: '#readme' },
+      { id: 'todo', name: 'todo.txt', note: 'The desk list — the things still to be done.', anchor: '#todo' },
+      { id: 'contact', name: 'Last Call', note: 'The way to reach Shounak.', anchor: '#lastcall' },
+    ],
+    /* The résumé links `cv` prints. There is no PDF on this site — the
+     * résumé is the profile, the code and the inbox. */
+    cv: {
+      file: 'cv.txt',
+      intro: 'The résumé, and the ways to reach Shounak.',
+      /* The résumé itself, on the site. */
+      pdf: 'assets/CV.pdf',
+      pdfLabel: 'Résumé (PDF)',
+    },
+    /* The desk moods `theme` can switch between. The ids match the internal
+     * theme keys used by the rest of the app, so `theme deep` and the menu
+     * bar's switcher stay in step. */
+    themes: [
+      { id: 'default', name: 'charcoal', note: 'the warm charcoal desk' },
+      { id: 'dusk', name: 'deep', note: 'the deep violet night desk' },
+    ],
+    /* `work` prints the experience, and `work <id>` opens one role. */
+    workRoles: [
+      { id: 'pathao-se-ii', position: 'Software Engineer II', company: 'Pathao Ltd.' },
+      { id: 'pathao-se-i', position: 'Software Engineer I', company: 'Pathao Ltd.' },
+      { id: 'pathao-ase', position: 'Associate Software Engineer', company: 'Pathao Ltd.' },
+      { id: 'pathao-intern', position: 'Intern Software Engineer', company: 'Pathao Ltd.' },
+      { id: 'devfirm', position: 'Frontend Developer', company: 'Devfirm Ltd.' },
+    ],
+    /* The arguments Tab completes, on top of the command names. */
+    completionTargets: [
+      'fintracker', 'prizebond', 'eseba',
+      'experience', 'projects', 'skills', 'education', 'museum',
+      'workshop', 'readme', 'todo', 'contact',
+      'readme.txt', 'cv.txt',
+      'workload', 'support', 'architecture', 'review',
+      'mysql', 'react', 'apis',
+      '--verbose',
+      'charcoal', 'deep',
+    ],
     commands: [
       {
         name: 'help',
@@ -735,13 +827,33 @@ window.PUBLIC_CONTENT = {
       },
       {
         name: 'whoami',
+        args: '[--verbose]',
+        description: 'Who this workstation belongs to. --verbose adds the full profile.',
+      },
+      {
+        name: 'ls',
         args: '',
-        description: 'Who this workstation belongs to.',
+        description: 'List what is on this site.',
+      },
+      {
+        name: 'pwd',
+        args: '',
+        description: 'Print the working directory.',
+      },
+      {
+        name: 'tree',
+        args: '',
+        description: 'Show the site as a tree.',
       },
       {
         name: 'experience',
         args: '',
         description: 'Roles, dates and what was actually built in each.',
+      },
+      {
+        name: 'work',
+        args: '[role]',
+        description: 'Show the roles. With a role id, open that one.',
       },
       {
         name: 'projects',
@@ -750,8 +862,8 @@ window.PUBLIC_CONTENT = {
       },
       {
         name: 'open',
-        args: '<project>',
-        description: 'Open a project. Targets: ' + 'fintracker, prizebond, eseba.',
+        args: '<target>',
+        description: 'Open a project or a section of this page.',
       },
       {
         name: 'skills',
@@ -764,9 +876,19 @@ window.PUBLIC_CONTENT = {
         description: 'Email, GitHub and LinkedIn.',
       },
       {
+        name: 'cv',
+        args: '',
+        description: 'Links to the résumé, the code and the inbox.',
+      },
+      {
         name: 'cat',
         args: 'readme.txt',
         description: 'Read readme.txt, which is currently being slept on.',
+      },
+      {
+        name: 'theme',
+        args: '[name]',
+        description: 'Switch the desk theme: charcoal or deep.',
       },
       {
         name: 'ask',
@@ -785,8 +907,6 @@ window.PUBLIC_CONTENT = {
       'shell code.',
     catUnknown:
       'cat: {input}: no such file\n\nthe only file here is readme.txt.',
-    // Rendering helpers used by app.js
-    openTargets: ['fintracker', 'prizebond', 'eseba'],
   },
 
   /* =======================================================================

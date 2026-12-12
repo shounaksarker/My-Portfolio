@@ -30,7 +30,7 @@ placeholder images, no generic card grid.
 | Education | A dark wood desk with a torn paper sheet on top — the degree and the two earlier records as pastel index cards (cream, mint, pink) held down with plain yellow tape, over a blue dashed timeline from SSC to Software with a round *engineering notebook* stamp |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | The real certificates, framed as exhibits on a gallery wall that **scrolls past on its own**, each with its own plaque |
-| Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
+| Last Call | A visible, plain contact block: **résumé (PDF), email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
 on desktop and on a phone.
@@ -214,8 +214,9 @@ Reload the browser after saving. No build, no install.
 
 A **read-only** command terminal. It never touches a shell.
 
-**Allowlist** — `help`, `whoami`, `experience`, `projects`, `open fintracker`,
-`skills`, `contact`, `cat readme.txt`, `ask`, `clear`.
+**Allowlist** — `help`, `whoami [--verbose]`, `ls`, `pwd`, `tree`, `experience`,
+`work [role]`, `projects`, `open <target>`, `skills`, `contact`, `cv`,
+`cat readme.txt`, `theme [name]`, `ask`, `clear`.
 
 The parser does exactly two things: split the typed line into a command word
 and an argument, then look the command word up in a hard-coded `switch` over
@@ -225,6 +226,49 @@ literal strings. Anything else is refused with a helpful message.
 arbitrary fetch.** `verify.js` scans the public source for all of these and
 fails if any appear. Path traversal, `eval`-style input and `cat` of a
 non-`readme.txt` file are each verified to be refused.
+
+### The shell reads like a shell
+
+Three things make the terminal behave like a terminal rather than like a form.
+
+**The echoed command has its own colour.** The line you typed is never the
+same colour as the answer it produced. The prompt is drawn in the quiet note
+of the accent, the command itself in the full accent, and the output below
+in the plain bone text — three different notes, so the eye always knows which
+line is yours and which line is the site's.
+
+| | Charcoal | Deep |
+|---|---|---|
+| Prompt | `rgb(143, 95, 29)` | `rgb(157, 122, 185)` |
+| Command | `rgb(224, 169, 79)` | `rgb(236, 220, 251)` |
+| Output | `rgb(233, 227, 214)` | `rgb(245, 236, 223)` |
+
+**The suggestion chips.** Eleven buttons sit under the input row, and each one
+runs its command when clicked: `help`, `work`, `projects`, `ls`, `pwd`, `tree`,
+`whoami --verbose`, `open museum`, `cv`, `theme`, `clear`.
+
+**Tab completes arguments, not just commands.** The first word completes
+against the command names. The second word completes against that command's
+own vocabulary — `open mu` → `open museum`, `theme dee` → `theme deep`,
+`work dev` → `work devfirm`, `cat read` → `cat readme.txt`. When several
+candidates share a prefix, Tab stops at the common prefix rather than
+guessing, and when the prefix is already as long as it can go, Tab leaves the
+line alone.
+
+### `theme` drives the same switch as the menu bar
+
+`theme` with no argument lists the desk moods; `theme deep` and
+`theme charcoal` switch between them. It is the same function the menu bar's
+switch calls, so typing the command and clicking the button land in exactly
+the same place, and the choice is remembered the same way.
+
+`ls` and `tree` list the site as a directory listing and as a tree. `work`
+lists the five roles, and `work pathao-se-ii` opens one of them. `open` reaches
+the pages as well as the projects — `open museum`, `open education`,
+`open readme`. `cv` prints the résumé PDF and the contact links; the links
+are read from the same list the Last Call section uses, so the two can never
+drift apart, and the Last Call section carries the résumé PDF as well, so a
+visitor who never opens the terminal can still reach it.
 
 ---
 
@@ -282,14 +326,26 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**363 checks passed. 0 failed.**
+**409 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
 | Page title, H1 text and accessible name | ✅ “I write code that…” |
 | H1 is the visible headline, exposed to assistive tech | ✅ not `aria-hidden`, not a hidden placeholder |
-| Terminal — every allowlisted command produces output | ✅ 10/10 |
+| Terminal — every allowlisted command produces output | ✅ 14/14 |
 | Terminal — path traversal, unknown command, `eval` input, non-`readme.txt` `cat` | ✅ all refused |
+| Terminal — `ls`, `pwd`, `tree`, `work`, `cv`, `theme`, `whoami --verbose` answer | ✅ 7/7 |
+| Terminal — `work <role>` opens one role, `work <bad>` refused | ✅ |
+| Terminal — `open museum` reaches the section, `open <bad>` refused | ✅ |
+| Terminal — `cv` links the résumé PDF, and the PDF is served | ✅ `200 application/pdf` |
+| Last Call — the résumé is linked from the page too, not only the terminal | ✅ |
+| Terminal — `theme deep` / `theme charcoal` switch the desk, `theme <bad>` refused | ✅ `null` → `dusk` → `null` |
+| Terminal — the echoed command is a different colour from the output | ✅ distance 192.6 |
+| Terminal — the echo wears the theme accent, the prompt and command are told apart | ✅ |
+| Terminal — the deep theme gives the echo its own colour too | ✅ lilac on bone |
+| Terminal — all eleven suggestion chips are offered, and clicking one runs it | ✅ 11/11 |
+| Terminal — Tab completes command names and arguments | ✅ `open mu`, `theme dee`, `work dev`, `cat read` |
+| Terminal — an ambiguous prefix stops at the common prefix instead of guessing | ✅ |
 | Jarvis — English / Bangla / Banglish seed routing | ✅ exact matches return their answers |
 | Jarvis — every suggested button returns its correct answer | ✅ no unknown-fallback regressions |
 | Jarvis — contact answer lists each channel on its own line, no support | ✅ |
@@ -407,15 +463,16 @@ compress, so the gzip column is what a compressing host would deliver.
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
 | `index.html` | 29,080 | 6,879 | 23% |
-| `styles.css` | 88,833 | 19,741 | 22% |
-| `theme-dusk.css` | 5,502 | 1,636 | 29% |
-| `public-content.js` | 76,429 | 21,192 | 27% |
-| `app.js` | 56,516 | 14,510 | 25% |
-| `terminal.js` | 15,059 | 3,904 | 25% |
+| `styles.css` | 95,054 | 21,862 | 22% |
+| `theme-dusk.css` | 7,092 | 2,074 | 29% |
+| `public-content.js` | 81,800 | 22,554 | 27% |
+| `app.js` | 66,830 | 17,470 | 26% |
+| `terminal.js` | 26,419 | 6,299 | 23% |
 | `jarvis.js` | 30,372 | 9,046 | 29% |
 | `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
 | `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
-| **Total** | **538,520 (525.9 KB)** | **258,275 (252.2 KB)** | **48%** |
+| `assets/CV.pdf` | 72,535 | 72,535 | 100% |
+| **Total** | **645,759 (630.6 KB)** | **340,033 (332.1 KB)** | **53%** |
 
 The three project plates are hand-written SVG. The five certificates are the
 real documents, resized to 900px wide and re-encoded as JPEG, which is where
@@ -493,8 +550,9 @@ conflicts. The headline items:
 
 ## Try it
 
-Run `help`, `whoami`, `experience`, `projects`, `open fintracker`, `skills`,
-`contact`, `cat readme.txt` and `clear` in the built-in terminal. Open
-**Ask Shounak** from the robot and try the suggested buttons in English,
-Bangla and Banglish. Work the three Workshop tools. Resize to a phone width
-and check the dock, the terminal and `todo.txt`.
+Run `help`, `ls`, `pwd`, `tree`, `whoami --verbose`, `work`, `projects`,
+`open museum`, `cv`, `theme deep`, `skills`, `contact`, `cat readme.txt` and
+`clear` in the built-in terminal — or just click the eleven chips under the
+input row. Open **Ask Shounak** from the robot and try the suggested buttons
+in English, Bangla and Banglish. Work the three Workshop tools. Resize to a
+phone width and check the dock, the terminal and `todo.txt`.

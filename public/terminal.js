@@ -139,6 +139,25 @@
     this.writeRich([['location ', 't-dim'], [id.location, 't-out']]);
   };
 
+  /* `whoami --verbose` adds the rest of the public profile. */
+  Terminal.prototype.cmdWhoamiVerbose = function () {
+    var id = this.content.identity;
+    this.cmdWhoami();
+    this.blank();
+    this.writeRich([['summary  ', 't-dim'], [id.summary || '', 't-out']]);
+    this.blank();
+    var links = this.content.links || {};
+    this.writeRich([['email    ', 't-dim'], [id.email, 'link', 'mailto:' + id.email]]);
+    if (links.github) {
+      this.writeRich([['github   ', 't-dim'], [links.github, 'link', links.github]]);
+    }
+    if (links.linkedin) {
+      this.writeRich([['linkedin ', 't-dim'], [links.linkedin, 'link', links.linkedin]]);
+    }
+    this.blank();
+    this.write('"cv" prints the same links in a tidier list.', 'dim');
+  };
+
   Terminal.prototype.cmdExperience = function () {
     var exp = this.content.experience;
     this.write('experience', 'out');
@@ -200,6 +219,27 @@
       this.write('open: unknown target "' + target + '". one of: ' + allowed.join(', '), 'err');
       return;
     }
+
+    /* A section of this page. These are not projects, so they are looked up
+     * before the project list and scroll straight to the section. */
+    var sections = this.content.terminal.openSections || [];
+    var sectionMatch = null;
+    for (var s = 0; s < sections.length; s++) {
+      if (sections[s].id === target) { sectionMatch = sections[s]; break; }
+    }
+    if (sectionMatch) {
+      this.write('opening ' + sectionMatch.name + '…', 'out');
+      this.blank();
+      this.write(sectionMatch.note, 'out');
+      this.blank();
+      this.writeRich([
+        ['scrolling to the section → ', 't-dim'],
+        ['go', 'link', sectionMatch.anchor]
+      ]);
+      this.scrollTo(sectionMatch.anchor);
+      return;
+    }
+
     var projects = this.content.projects;
     var match = null;
     for (var i = 0; i < projects.length; i++) {
@@ -225,10 +265,207 @@
       ['scrolling to the project → ', 't-dim'],
       ['go', 'link', '#projects']
     ]);
-    var section = document.getElementById('projects');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.scrollTo('#projects');
+  };
+
+  /* Scrolls to an anchor and moves focus there, the way a real `open` would
+   * land the reader on the thing they asked for. */
+  Terminal.prototype.scrollTo = function (anchor) {
+    var node = document.querySelector(anchor);
+    if (!node) return;
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    node.setAttribute('tabindex', '-1');
+    node.focus({ preventScroll: true });
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* ls — what is on this site                                         */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdLs = function () {
+    var listing = this.content.terminal.listing;
+    this.write(this.content.terminal.cwd, 'c');
+    this.blank();
+    for (var i = 0; i < listing.length; i++) {
+      var item = listing[i];
+      this.writeRich([
+        [item.name, item.kind === 'dir' ? 't-cmd' : 't-out'],
+        [item.kind === 'dir' ? '  ' : '   ', 't-dim'],
+        [item.note, 't-dim']
+      ]);
     }
+    this.blank();
+    this.write('try "tree" for the same thing as a tree.', 'dim');
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* pwd — the working directory                                        */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdPwd = function () {
+    this.write(this.content.terminal.cwd, 'out');
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* tree — the site, drawn                                             */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdTree = function () {
+    var tree = this.content.terminal.tree;
+    this.write(this.content.terminal.cwd, 'c');
+    this.blank();
+    for (var i = 0; i < tree.length; i++) {
+      var node = tree[i];
+      var last = i === tree.length - 1;
+      this.writeRich([
+        [last ? '└── ' : '├── ', 't-dim'],
+        [node.name, node.kind === 'dir' ? 't-cmd' : 't-out']
+      ]);
+      if (node.children) {
+        for (var c = 0; c < node.children.length; c++) {
+          var childLast = c === node.children.length - 1;
+          this.writeRich([
+            [last ? '    ' : '│   ', 't-dim'],
+            [childLast ? '└── ' : '├── ', 't-dim'],
+            [node.children[c], 't-dim']
+          ]);
+        }
+      }
+    }
+    this.blank();
+    this.write('try "ls" for the same thing as a listing.', 'dim');
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* work — the roles, or one role                                       */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdWork = function (arg) {
+    var roles = this.content.terminal.workRoles;
+    var wanted = String(arg || '').trim().toLowerCase();
+
+    if (!wanted) {
+      this.write('work', 'out');
+      this.blank();
+      for (var i = 0; i < roles.length; i++) {
+        this.writeRich([
+          [roles[i].id, 't-cmd'],
+          ['  ·  ', 't-dim'],
+          [roles[i].position, 't-out'],
+          ['  ·  ', 't-dim'],
+          [roles[i].company, 't-dim']
+        ]);
+      }
+      this.blank();
+      this.write('try "work pathao-se-ii" to open one, or "experience" for the full write-up.', 'dim');
+      return;
+    }
+
+    var match = null;
+    for (var r = 0; r < roles.length; r++) {
+      if (roles[r].id === wanted) { match = roles[r]; break; }
+    }
+    if (!match) {
+      this.write('work: no role called "' + wanted + '".', 'err');
+      this.write('roles: ' + roles.map(function (x) { return x.id; }).join(', '), 'err');
+      return;
+    }
+    this.write(match.position + ' — ' + match.company, 'out');
+    this.blank();
+    this.writeRich([
+      ['scrolling to the record → ', 't-dim'],
+      ['go', 'link', '#experience']
+    ]);
+    this.scrollTo('#experience');
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* cv — the résumé links                                               */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdCv = function () {
+    var cv = this.content.terminal.cv;
+    var links = this.content.links || {};
+    this.write(cv.file, 'out');
+    this.blank();
+    this.write(cv.intro, 'dim');
+    this.blank();
+    /* The résumé itself is the first thing on the list — it is the thing
+     * the command is named after. */
+    if (cv.pdf) {
+      this.writeRich([
+        [cv.pdfLabel + ' → ', 't-out'],
+        [cv.pdf, 'link', cv.pdf]
+      ]);
+    }
+    /* The links come from the shared link list, so `cv` can never drift
+     * away from the addresses printed in the Last Call section. */
+    var rows = [
+      ['GitHub', links.github],
+      ['LinkedIn', links.linkedin],
+      ['Email', links.email]
+    ];
+    for (var i = 0; i < rows.length; i++) {
+      if (!rows[i][1]) continue;
+      this.writeRich([
+        [rows[i][0] + ' → ', 't-out'],
+        [rows[i][1], 'link', rows[i][1]]
+      ]);
+    }
+    this.blank();
+    this.write('the same links are in the Last Call section at the foot of the page.', 'dim');
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* theme — switch the desk mood                                        */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdTheme = function (arg) {
+    var themes = this.content.terminal.themes;
+    var active = this.currentThemeId();
+
+    if (!arg) {
+      this.write('desk themes', 'out');
+      this.blank();
+      for (var i = 0; i < themes.length; i++) {
+        this.writeRich([
+          [themes[i].id === active ? '● ' : '  ', 't-dim'],
+          [themes[i].name, themes[i].id === active ? 't-cmd' : 't-out'],
+          ['  — ' + themes[i].note, 't-dim']
+        ]);
+      }
+      this.blank();
+      this.write('try "theme deep" or "theme charcoal".', 'dim');
+      return;
+    }
+
+    var wanted = String(arg).trim().toLowerCase();
+    var match = null;
+    for (var t = 0; t < themes.length; t++) {
+      if (themes[t].id === wanted || themes[t].name.toLowerCase() === wanted) {
+        match = themes[t];
+        break;
+      }
+    }
+    if (!match) {
+      this.write('theme: no theme called "' + wanted + '".', 'err');
+      this.write('available: ' + themes.map(function (x) { return x.id; }).join(', ') + '.', 'err');
+      return;
+    }
+
+    if (global.PortfolioTheme && typeof global.PortfolioTheme.apply === 'function') {
+      global.PortfolioTheme.apply(match.id);
+      this.write('theme set to ' + match.name + ' — ' + match.note + '.', 'out');
+    } else {
+      this.write('theme: the switcher is unavailable.', 'err');
+    }
+  };
+
+  /** The theme id currently on the document. */
+  Terminal.prototype.currentThemeId = function () {
+    return document.documentElement.getAttribute('data-theme') === 'dusk'
+      ? 'dusk'
+      : 'default';
   };
 
   Terminal.prototype.cmdSkills = function () {
@@ -319,9 +556,19 @@
       case 'help':
         return this.cmdHelp();
       case 'whoami':
-        return this.cmdWhoami();
+        return (parsed.args === '--verbose')
+          ? this.cmdWhoamiVerbose()
+          : this.cmdWhoami();
+      case 'ls':
+        return this.cmdLs();
+      case 'pwd':
+        return this.cmdPwd();
+      case 'tree':
+        return this.cmdTree();
       case 'experience':
         return this.cmdExperience();
+      case 'work':
+        return this.cmdWork(parsed.args);
       case 'projects':
         return this.cmdProjects();
       case 'open':
@@ -330,8 +577,12 @@
         return this.cmdSkills();
       case 'contact':
         return this.cmdContact();
+      case 'cv':
+        return this.cmdCv();
       case 'cat':
         return this.cmdCat(parsed.args);
+      case 'theme':
+        return this.cmdTheme(parsed.args);
       case 'clear':
         return this.cmdClear();
       case 'ask':
@@ -352,10 +603,13 @@
     var parsed = this.parse(raw);
     if (!parsed) return;
 
-    /* Echo the command the way a real shell would. */
-    var echo = el('span', 'term__line');
-    echo.appendChild(el('span', 't-dim', this.content.terminal.prompt + ' '));
-    echo.appendChild(el('span', 't-cmd', parsed.raw));
+    /* Echo the command the way a real shell would. The echo has its own
+     * colour — the prompt in the accent, the command itself in the accent
+     * too but at full strength — so the line you typed is never confused
+     * with the answer it produced. */
+    var echo = el('span', 'term__line term__line--echo');
+    echo.appendChild(el('span', 'term__echo-prompt', this.content.terminal.prompt + ' '));
+    echo.appendChild(el('span', 'term__echo-cmd', parsed.raw));
     this.screen.appendChild(echo);
 
     this.dispatch(parsed);
@@ -399,10 +653,47 @@
     return this.draft;
   };
 
-  /** Tab completion against the allowlist. */
+  /**
+   * Tab completion against the allowlist.
+   *
+   * The first word completes against the command names. Once a command has
+   * been typed, the second word completes against that command's own
+   * arguments — the project ids for `open`, the theme names for `theme` —
+   * so a visitor can type "open mu" and press Tab.
+   */
   Terminal.prototype.complete = function (value) {
+    var raw = String(value == null ? '' : value);
+    var parts = raw.split(/\s+/);
+    var typed = (parts[0] || '').toLowerCase();
+    /* Second word: complete the arguments of the command already typed. */
+    if (parts.length > 1 && raw.charAt(raw.length - 1) !== ' ') {
+      var command = parts[0].toLowerCase();
+      var argTyped = parts[parts.length - 1].toLowerCase();
+      var args = this.argumentTargets(command);
+      if (args.length) {
+        var argMatches = args.filter(function (a) {
+          return a.indexOf(argTyped) === 0;
+        });
+        if (argMatches.length === 1) {
+          return parts.slice(0, parts.length - 1).join(' ') + ' ' + argMatches[0] + ' ';
+        }
+        if (argMatches.length > 1) {
+          var argPrefix = argMatches[0];
+          for (var a = 1; a < argMatches.length; a++) {
+            while (argPrefix.length && argMatches[a].indexOf(argPrefix) !== 0) {
+              argPrefix = argPrefix.slice(0, -1);
+            }
+          }
+          if (argPrefix.length > argTyped.length) {
+            return parts.slice(0, parts.length - 1).join(' ') + ' ' + argPrefix;
+          }
+        }
+      }
+      return null;
+    }
+
+    /* First word: complete the command names. */
     var words = this.content.terminal.commands.map(function (c) { return c.name; });
-    var typed = String(value || '').split(/\s+/)[0].toLowerCase();
     var matches = words.filter(function (w) { return w.indexOf(typed) === 0; });
     if (!matches.length) return null;
     if (matches.length === 1) return matches[0] + ' ';
@@ -414,6 +705,33 @@
         }
       }
     return prefix.length > typed.length ? prefix : null;
+  };
+
+  /**
+   * The arguments a command accepts, used by Tab completion. The project
+   * and section ids come from the openTargets list; the rest are the shared
+   * vocabulary in the content file.
+   */
+  Terminal.prototype.argumentTargets = function (command) {
+    var T = this.content.terminal;
+    var shared = T.completionTargets || [];
+
+    if (command === 'open') return (T.openTargets || []).slice();
+    /* A theme can be named by its friendly name ("deep") or by its internal
+     * id ("dusk"), so both are offered to Tab. */
+    if (command === 'theme') {
+      var themeTargets = [];
+      var themes = T.themes || [];
+      for (var t = 0; t < themes.length; t++) {
+        themeTargets.push(themes[t].name);
+        if (themes[t].id !== themes[t].name) themeTargets.push(themes[t].id);
+      }
+      return themeTargets;
+    }
+    if (command === 'work') return (T.workRoles || []).map(function (r) { return r.id; });
+    if (command === 'cat') return ['readme.txt'];
+    if (command === 'whoami') return ['--verbose'];
+    return shared.slice();
   };
 
   /* ------------------------------------------------------------------ */

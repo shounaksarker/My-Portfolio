@@ -279,6 +279,300 @@ function check(name, pass, detail) {
   const cleared = await termOut('clear');
   check('terminal clear empties screen', cleared.trim().length === 0, `${cleared.trim().length} chars`);
 
+  /* ---------------- 3b. the new terminal commands ---------------- */
+  /* The visitor-facing shell grew a proper command set: a directory
+   * listing, a tree, the working directory, the roles, the résumé and a
+   * theme switch. Each one has to actually answer. */
+  const termOutFresh = async (cmd) => {
+    await evalJS('document.getElementById("termScreen").innerHTML=""');
+    return termOut(cmd);
+  };
+
+  const newCommands = [
+    ['ls', /experience|projects/i],
+    ['pwd', /shounak_os/i],
+    ['tree', /projects/i],
+    ['work', /pathao/i],
+    ['cv', /github/i],
+    ['theme', /charcoal|deep/i],
+    ['whoami --verbose', /linkedin|github/i]
+  ];
+  for (const [cmd, expected] of newCommands) {
+    const out = await termOutFresh(cmd);
+    check(`terminal "${cmd}" produces output`,
+      out.trim().length > 20 && expected.test(out),
+      `${out.trim().length} chars, matched=${expected.test(out)}`);
+  }
+
+  /* The résumé itself has to be reachable, not just named. */
+  const cvOut = await termOutFresh('cv');
+  check('the "cv" command links the résumé PDF',
+    /assets\/CV\.pdf/i.test(cvOut), 'pdf linked');
+  const cvPdf = await evalJS(
+    `fetch('assets/CV.pdf', { method: 'HEAD' }).then(function (r) {
+      return r.status + ' ' + r.headers.get('content-type');
+    })`
+  );
+  check('the résumé PDF is served',
+    /^200\s+application\/pdf/i.test(String(cvPdf)), String(cvPdf));
+
+  /* The Last Call section carries the same link, so a visitor who never
+   * opens the terminal can still reach the résumé. */
+  const lastCallCv = await evalJS(
+    `(function(){
+      var links = document.getElementById('lastCallLinks');
+      if (!links) return 'no list';
+      var out = [];
+      var items = links.querySelectorAll('a');
+      for (var i = 0; i < items.length; i++) out.push(items[i].getAttribute('href'));
+      return out.join(' ');
+    })()`
+  );
+  check('the Last Call section links the résumé too',
+    /assets\/CV\.pdf/i.test(String(lastCallCv)), String(lastCallCv));
+
+  /* `work <role>` opens one role rather than the whole list. */
+  const workOne = await termOutFresh('work pathao-se-ii');
+  check('terminal "work <role>" opens a single role',
+    /software engineer ii/i.test(workOne) && !/devfirm/i.test(workOne),
+    'one role only');
+
+  const workBad = await termOutFresh('work nope');
+  check('terminal "work" refuses an unknown role', /no role called/i.test(workBad), 'refused');
+
+  /* `open` now reaches the sections of the page, not just the projects. */
+  const openMuseum = await termOutFresh('open museum');
+  check('terminal "open museum" resolves to the Museum section',
+    /museum/i.test(openMuseum) && !/unknown target/i.test(openMuseum),
+    'resolved');
+
+  const openBad = await termOutFresh('open nowhere');
+  check('terminal "open" still refuses an unknown target',
+    /unknown target/i.test(openBad), 'refused');
+
+  /* `theme` switches the desk, and `theme <bad>` refuses. */
+  const cmdThemeBefore = await evalJS('document.documentElement.getAttribute("data-theme")');
+  const cmdThemeDeep = await termOutFresh('theme deep');
+  const cmdThemeAfter = await evalJS('document.documentElement.getAttribute("data-theme")');
+  check('terminal "theme deep" switches the desk to the deep theme',
+    cmdThemeAfter === 'dusk' && /theme set to deep/i.test(cmdThemeDeep),
+    `data-theme ${cmdThemeBefore} -> ${cmdThemeAfter}`);
+
+  const cmdThemeCharcoal = await termOutFresh('theme charcoal');
+  const cmdThemeBack = await evalJS('document.documentElement.getAttribute("data-theme")');
+  check('terminal "theme charcoal" switches back',
+    cmdThemeBack === null && /theme set to charcoal/i.test(cmdThemeCharcoal),
+    `data-theme ${cmdThemeBack}`);
+
+  const cmdThemeBad = await termOutFresh('theme mauve');
+  check('terminal "theme" refuses an unknown theme', /no theme called/i.test(cmdThemeBad), 'refused');
+
+  /* ---------------- 3c. the echoed command has its own colour ------- */
+  /* The line the visitor typed must not read as part of the answer. It is
+   * measured, not assumed: the echo's colour is compared against the
+   * colour of the output underneath it. */
+  await evalJS('document.getElementById("termScreen").innerHTML=""');
+  await termOut('projects');
+  const echoColors = await evalJS(
+    `(function(){
+      var screen = document.getElementById('termScreen');
+      var echo = screen.querySelector('.term__line--echo');
+      if (!echo) return { echoFound: false };
+      var cmd = echo.querySelector('.term__echo-cmd');
+      var prompt = echo.querySelector('.term__echo-prompt');
+      var out = screen.querySelector('.term__line--out');
+      function colorOf(node) {
+        if (!node) return null;
+        return getComputedStyle(node).color;
+      }
+      var echoColor = colorOf(echo);
+      var cmdColor = colorOf(cmd);
+      var promptColor = colorOf(prompt);
+      var outColor = colorOf(out);
+      function rgb(value) {
+        var m = /rgba?\\((\\d+),\\s*(\\d+),\\s*(\\d+)/.exec(value || '');
+        return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+      }
+      var a = rgb(echoColor);
+      var b = rgb(outColor);
+      var distance = (a && b)
+        ? Math.sqrt(Math.pow(a[0]-b[0],2) + Math.pow(a[1]-b[1],2) + Math.pow(a[2]-b[2],2))
+        : null;
+      return {
+        echoFound: true,
+        echoText: (echo.textContent || '').trim(),
+        echoColor: echoColor,
+        cmdColor: cmdColor,
+        promptColor: promptColor,
+        outColor: outColor,
+        distance: distance
+      };
+    })()`
+  );
+  check('the echoed command is rendered with its own class',
+    echoColors.echoFound === true, echoColors.echoText || 'no echo line');
+  check('the echoed command line shows the prompt and the command',
+    /visitor@shounak/.test(echoColors.echoText || '') &&
+    /projects/.test(echoColors.echoText || ''),
+    echoColors.echoText || '');
+  check('the echoed command is a different colour from the output',
+    typeof echoColors.distance === 'number' && echoColors.distance >= 40,
+    `echo ${echoColors.echoColor} vs out ${echoColors.outColor} — distance ${echoColors.distance}`);
+  /* The echo is the theme's accent, not a shade of the output text — so it
+   * has to match the accent token the theme declares. */
+  const accentToken = await evalJS(
+    `getComputedStyle(document.documentElement).getPropertyValue('--amber').trim()`
+  );
+  const toRgb = (value) => {
+    const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value || '');
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  };
+  const hexToRgb = (hex) => {
+    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || '').trim());
+    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
+  };
+  const accentRgb = hexToRgb(accentToken);
+  const echoRgb = toRgb(echoColors.echoColor);
+  check('the echoed command wears the theme accent colour',
+    accentRgb && echoRgb &&
+    accentRgb[0] === echoRgb[0] && accentRgb[1] === echoRgb[1] && accentRgb[2] === echoRgb[2],
+    `accent ${accentToken} vs echo ${echoColors.echoColor}`);
+  /* The prompt inside the echo is a quieter note than the command itself,
+   * so the two halves of the echo line are told apart as well. */
+  check('the prompt and the command in the echo are told apart',
+    echoColors.promptColor && echoColors.cmdColor &&
+    echoColors.promptColor !== echoColors.cmdColor,
+    `prompt ${echoColors.promptColor} vs command ${echoColors.cmdColor}`);
+  /* And the command in the echo is bolder than the plain output text. */
+  check('the echoed command is set apart from the plain output text',
+    (() => {
+      const e = toRgb(echoColors.cmdColor);
+      const o = toRgb(echoColors.outColor);
+      return e && o && (e[0] !== o[0] || e[1] !== o[1] || e[2] !== o[2]);
+    })(),
+    `command ${echoColors.cmdColor} vs out ${echoColors.outColor}`);
+
+  /* The same has to hold in the deep theme, where the accent is lilac. */
+  await evalJS(
+    `(function(){
+      document.documentElement.setAttribute('data-theme','dusk');
+      document.getElementById('termScreen').innerHTML='';
+      return true;
+    })()`
+  );
+  await termOut('projects');
+  const duskEcho = await evalJS(
+    `(function(){
+      var screen = document.getElementById('termScreen');
+      var echo = screen.querySelector('.term__line--echo');
+      var out = screen.querySelector('.term__line--out');
+      return {
+        echoColor: echo ? getComputedStyle(echo).color : null,
+        outColor: out ? getComputedStyle(out).color : null
+      };
+    })()`
+  );
+  check('the deep theme gives the echoed command its own colour too',
+    duskEcho.echoColor && duskEcho.outColor && duskEcho.echoColor !== duskEcho.outColor,
+    `echo ${duskEcho.echoColor} vs out ${duskEcho.outColor}`);
+  await evalJS(
+    `(function(){
+      document.documentElement.removeAttribute('data-theme');
+      document.getElementById('termScreen').innerHTML='';
+      return true;
+    })()`
+  );
+
+  /* ---------------- 3d. the suggestion chips ---------------- */
+  const chips = await evalJS(
+    `(function(){
+      var box = document.getElementById('termSuggest');
+      if (!box) return { found: false };
+      var buttons = Array.prototype.slice.call(box.querySelectorAll('button'));
+      return {
+        found: true,
+        labels: buttons.map(function (b) { return (b.textContent || '').trim(); }),
+        types: buttons.map(function (b) { return b.getAttribute('type'); })
+      };
+    })()`
+  );
+  check('the terminal shows suggestion chips', chips.found === true,
+    `${(chips.labels || []).length} chips`);
+
+  const wantedChips = ['help', 'work', 'projects', 'ls', 'pwd', 'tree',
+                       'whoami --verbose', 'open museum', 'cv', 'theme', 'clear'];
+  for (const want of wantedChips) {
+    check(`the "${want}" chip is offered`,
+      (chips.labels || []).indexOf(want) !== -1,
+      (chips.labels || []).join(', '));
+  }
+
+  check('every chip is a real button, not a submit',
+    (chips.types || []).every((t) => t === 'button'),
+    (chips.types || []).join(', '));
+
+  /* A chip must actually run its command. */
+  await evalJS('document.getElementById("termScreen").innerHTML=""');
+  const chipRan = await evalJS(
+    `(function(){
+      var box = document.getElementById('termSuggest');
+      var button = null;
+      var buttons = box.querySelectorAll('button');
+      for (var i = 0; i < buttons.length; i++) {
+        if ((buttons[i].textContent || '').trim() === 'pwd') { button = buttons[i]; break; }
+      }
+      if (!button) return { clicked: false };
+      button.click();
+      return { clicked: true };
+    })()`
+  );
+  await sleep(150);
+  const chipOut = await evalJS('document.getElementById("termScreen").innerText');
+  check('clicking the "pwd" chip runs the command',
+    chipRan.clicked === true && /shounak_os/i.test(chipOut),
+    chipOut.trim().slice(0, 60));
+
+  /* ---------------- 3e. tab completion ---------------- */
+  const completion = await evalJS(
+    `(function(){
+      var t = new window.Terminal(
+        document.getElementById('termScreen'),
+        document.getElementById('termPrompt')
+      );
+      return {
+        theme: t.complete('th'),
+        themeFull: t.complete('theme dee'),
+        themeShared: t.complete('theme d'),
+        open: t.complete('open mu'),
+        work: t.complete('work dev'),
+        workShared: t.complete('work pathao'),
+        cat: t.complete('cat read'),
+        whoami: t.complete('whoami --v')
+      };
+    })()`
+  );
+  check('Tab completes a command name', completion.theme === 'theme ',
+    `th -> ${JSON.stringify(completion.theme)}`);
+  check('Tab completes a theme argument', completion.themeFull === 'theme deep ',
+    `theme d -> ${JSON.stringify(completion.themeFull)}`);
+  /* Several themes start with "d" (deep, default, dusk) and their common
+   * prefix is the single letter already typed, so Tab has nothing to add
+   * and correctly leaves the line alone. */
+  check('Tab leaves an ambiguous prefix alone rather than guessing',
+    completion.themeShared === null,
+    `theme d -> ${JSON.stringify(completion.themeShared)}`);
+  check('Tab completes an open target', completion.open === 'open museum ',
+    `open mu -> ${JSON.stringify(completion.open)}`);
+  check('Tab completes a work role', completion.work === 'work devfirm ',
+    `work dev -> ${JSON.stringify(completion.work)}`);
+  check('Tab stops at the common prefix when several roles match',
+    completion.workShared === 'work pathao-',
+    `work pathao -> ${JSON.stringify(completion.workShared)}`);
+  check('Tab completes the cat filename', completion.cat === 'cat readme.txt ',
+    `cat read -> ${JSON.stringify(completion.cat)}`);
+  check('Tab completes the whoami flag', completion.whoami === 'whoami --verbose ',
+    `whoami --v -> ${JSON.stringify(completion.whoami)}`);
+
   /* ---------------- 1b. H1 accessible name + headline integrity ---------- */
   const h1 = await evalJS(
     `(function(){

@@ -57,6 +57,8 @@ ALLOWED_FILES = {
     "/assets/cert-frontend.jpg",
     "/assets/cert-git.jpg",
     "/assets/cert-python.jpg",
+    # The résumé, linked from the terminal's `cv` command and Last Call.
+    "/assets/CV.pdf",
 }
 
 CONTENT_TYPES = {
@@ -71,6 +73,7 @@ CONTENT_TYPES = {
     ".ico": "image/x-icon",
     ".txt": "text/plain; charset=utf-8",
     ".md": "text/markdown; charset=utf-8",
+    ".pdf": "application/pdf",
 }
 
 

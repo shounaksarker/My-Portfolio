@@ -1235,6 +1235,9 @@
       ['GitHub', C.links.github, C.links.github],
       ['LinkedIn', C.links.linkedin, C.links.linkedin]
     ];
+    /* The résumé itself, when there is one on the site. */
+    var cv = C.terminal && C.terminal.cv;
+    if (cv && cv.pdf) rows.unshift([cv.pdfLabel, 'Résumé', cv.pdf]);
     for (var i = 0; i < rows.length; i++) {
       var li = el('li');
       li.appendChild(el('span', 'lc__label', rows[i][0]));
@@ -1718,6 +1721,16 @@
     button.addEventListener('click', function () {
       applyTheme(currentTheme() === 'dusk' ? 'default' : 'dusk');
     });
+
+    /* The terminal's `theme` command drives the same switch, so a visitor
+     * who types "theme deep" and a visitor who clicks the menu bar end up
+     * in exactly the same place. */
+    global.PortfolioTheme = {
+      apply: applyTheme,
+      current: currentTheme,
+      names: THEME_NAMES,
+      list: THEMES.slice()
+    };
   }
 
   /* ------------------------------------------------------------------ */
