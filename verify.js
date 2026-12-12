@@ -1772,27 +1772,74 @@ function check(name, pass, detail) {
     speed > 6 && speed < 70,
     `${Math.round(speed)}px per second`);
 
-  /* Hovering stops it. */
+  /* Hovering a certificate stops it. */
   await evalJS(
-    `document.querySelector('.carousel').dispatchEvent(new MouseEvent('mouseenter')); 1`
+    `document.querySelector('.exhibit__img').dispatchEvent(new MouseEvent('mouseenter')); 1`
   );
   await sleep(400);
   const hov0 = (await trackX()).x;
   await sleep(1200);
   const hov1 = (await trackX()).x;
-  check('the wall stops while the mouse is over it',
+  check('the wall stops while the mouse is over a certificate',
     hov0 === hov1, `${hov0} → ${hov1}`);
+
+  /* Every certificate holds the wall still, not just the first one. */
+  const everyImagePauses = await evalJS(
+    `(function(){
+      var imgs = Array.from(document.querySelectorAll('.exhibit__img'));
+      if (!imgs.length) return 'no images';
+      var track = document.querySelector('.carousel__track');
+      var paused = 0;
+      for (var i = 0; i < imgs.length; i++) {
+        var before = track.style.transform;
+        imgs[i].dispatchEvent(new MouseEvent('mouseenter'));
+        var after = track.style.transform;
+        imgs[i].dispatchEvent(new MouseEvent('mouseleave'));
+        if (before === after) paused++;
+      }
+      return paused + '/' + imgs.length;
+    })()`
+  );
+  check('every certificate holds the wall still, not just the first',
+    /^(\d+)\/\1$/.test(String(everyImagePauses)), String(everyImagePauses));
 
   /* Leaving starts it again. */
   await evalJS(
-    `document.querySelector('.carousel').dispatchEvent(new MouseEvent('mouseleave')); 1`
+    `document.querySelector('.exhibit__img').dispatchEvent(new MouseEvent('mouseleave')); 1`
   );
   await sleep(400);
   const r0 = (await trackX()).x;
   await sleep(1200);
   const r1 = (await trackX()).x;
-  check('the wall starts again when the mouse leaves it',
+  check('the wall starts again when the mouse leaves the certificate',
     r1 < r0, `${r0} → ${r1}`);
+
+  /* The whole strip is NOT a pause target. Hovering the container — the
+   * empty space between frames, or the plaque under one — must leave the
+   * wall running, because only the certificate image holds it still. */
+  await evalJS(
+    `document.querySelector('.carousel').dispatchEvent(new MouseEvent('mouseenter')); 1`
+  );
+  await sleep(400);
+  const c0 = (await trackX()).x;
+  await sleep(1200);
+  const c1 = (await trackX()).x;
+  check('hovering the strip itself does not stop the wall',
+    c1 < c0, `${c0} → ${c1}`);
+  await evalJS(
+    `document.querySelector('.carousel').dispatchEvent(new MouseEvent('mouseleave')); 1`
+  );
+
+  /* The plaque under a frame is not a pause target either. */
+  await evalJS(
+    `document.querySelector('.exhibit__plaque').dispatchEvent(new MouseEvent('mouseenter')); 1`
+  );
+  await sleep(400);
+  const p0 = (await trackX()).x;
+  await sleep(1200);
+  const p1 = (await trackX()).x;
+  check('hovering a plaque does not stop the wall',
+    p1 < p0, `${p0} → ${p1}`);
 
   /* The wrap must not be visible: the track may never travel further
    * than one set's width, because it is put back to the start at that

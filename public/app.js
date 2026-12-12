@@ -1060,6 +1060,28 @@
       var dt = (now - last) / 1000;
       last = now;
 
+      /* The pointer is over a certificate: hold the wall still.
+       *
+       * This is asked every frame rather than being driven by enter and
+       * leave events, because the wall is moving: a pointer resting on a
+       * certificate slides off it within a few frames, and the leave
+       * event that follows would start the wall again the instant it
+       * was stopped.
+       *
+       * The question is asked against where the pointer sits on the
+       * track, not against where the pictures are on the screen. The
+       * pointer's screen position is turned into a position on the
+       * untransformed track by adding back the wall's own offset. That
+       * makes the answer independent of how far the wall has already
+       * travelled, so the wall cannot slide a certificate out from under
+       * the pointer and then decide, wrongly, that the pointer is no
+       * longer over one.
+       */
+      if (pointerOverCertificate()) {
+        raf = global.requestAnimationFrame(step);
+        return;
+      }
+
       offset -= SPEED * dt;
       if (setWidth > 0 && offset <= -setWidth) {
         /* Back to the start. The track's own translate is unchanged in
@@ -1084,28 +1106,119 @@
       raf = 0;
     }
 
-    /* Hovering stops the wall; moving away starts it again. */
-    viewport.addEventListener('mouseenter', stop);
-    viewport.addEventListener('mouseleave', start);
+    /* Hovering a certificate stops the wall.
+     *
+     * The pointer's position is tracked, and every frame the wall asks
+     * whether that position is over one of the certificate pictures.
+     * The answer comes from the pictures' own rectangles, not from
+     * enter and leave events: the wall is moving, so a pointer resting
+     * on a certificate slides off it within a few frames, and the leave
+     * event that follows would start the wall again the instant it was
+     * stopped. Asking each frame has no such race — the answer stays
+     * true for as long as the pointer is over a certificate, and the
+     * wall, being still, stays where it is.
+     *
+     * Only the picture itself counts. The mount around it and the
+     * plaque underneath are not the certificate, so hovering either
+     * leaves the wall running.
+     */
+    var pointer = { x: -1, y: -1, inside: false };
+    var pictures = track.querySelectorAll('.exhibit__img');
+
+    /* Where the pictures sit along the track itself, before the track is
+     * moved. The wall is a fixed number of pixels wide whatever the
+     * screen is, so this only has to be measured when the layout
+     * changes.
+     *
+     * Only the horizontal position is kept. The vertical position is read
+     * live, because the pictures move up and down the screen as the page
+     * is scrolled, while the horizontal position is what the wall's own
+     * motion changes. */
+    var pictureLefts = [];
+    var pictureRights = [];
+
+    function measurePictures() {
+      pictureLefts = [];
+      pictureRights = [];
+      for (var i = 0; i < pictures.length; i++) {
+        var r = pictures[i].getBoundingClientRect();
+        /* The track is moved by `offset`, so adding it back puts the
+         * picture back on the track's own coordinates. */
+        pictureLefts.push(r.left - offset);
+        pictureRights.push(r.right - offset);
+      }
+    }
+
+    /* Is the pointer over a certificate?
+     *
+     * The pointer's screen position is turned into a position on the
+     * untransformed track by adding the wall's offset back, and it is
+     * compared against the certificates' own positions on that track.
+     * The answer therefore does not depend on how far the wall has
+     * travelled, which is what lets the wall hold still the moment the
+     * pointer reaches a certificate, instead of sliding past it.
+     *
+     * The vertical test uses the live position of each picture, because
+     * that is what changes when the page scrolls.
+     */
+    function pointerOverCertificate() {
+      if (!pointer.inside) return false;
+      var x = pointer.x + offset;
+      for (var i = 0; i < pictures.length; i++) {
+        var r = pictures[i].getBoundingClientRect();
+        if (x >= pictureLefts[i] && x <= pictureRights[i] &&
+            pointer.y >= r.top && pointer.y <= r.bottom) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    viewport.addEventListener('mousemove', function (e) {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.inside = true;
+    });
+    viewport.addEventListener('mouseleave', function () {
+      pointer.inside = false;
+    });
+
+    /* Touching a certificate holds it still for as long as the touch
+     * lasts. */
+    viewport.addEventListener('touchstart', function (e) {
+      var touch = e.touches && e.touches[0];
+      if (!touch) return;
+      pointer.x = touch.clientX;
+      pointer.y = touch.clientY;
+      pointer.inside = true;
+    }, { passive: true });
+    viewport.addEventListener('touchend', function () {
+      pointer.inside = false;
+    });
+
     /* A touch screen has no hover, so the wall keeps moving. */
     viewport.addEventListener('focusin', stop);
     viewport.addEventListener('focusout', start);
 
     /* The layout settles after the images have loaded, so the set width
      * is measured once the fonts and pictures are in. */
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(measure);
+    function measureAll() {
+      measure();
+      measurePictures();
     }
-    global.addEventListener('resize', measure);
-    global.addEventListener('load', measure);
-    measure();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measureAll);
+    }
+    global.addEventListener('resize', measureAll);
+    global.addEventListener('load', measureAll);
+    measureAll();
 
     /* Only start once the wall is actually on screen. */
     if ('IntersectionObserver' in global) {
       var observer = new IntersectionObserver(function (entries) {
         for (var i = 0; i < entries.length; i++) {
           if (entries[i].isIntersecting) {
-            measure();
+            measureAll();
             start();
           } else {
             stop();
