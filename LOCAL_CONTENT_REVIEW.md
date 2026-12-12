@@ -701,3 +701,60 @@ dark grounds are distinguished by their hue family, not by their
 brightness. The check now reads the hue: the charcoal ground leads on red
 and the deep ground leads on blue, with the distance kept as a floor.
 without disturbing the dusk theme.
+
+---
+
+## 12. Each section's title bar is sticky
+
+The owner asked for the sections to behave like real terminals: each
+section's title bar — the strip with the red, yellow and green lights — stays
+on screen while the rest of that section scrolls, and the next section's bar
+takes over when the next section arrives.
+
+**No new facts were introduced.** This is a behaviour change on the existing
+structure, so every content claim above still stands.
+
+**The one real obstacle was `overflow`.** A section that clips or scrolls its
+own contents becomes the sticky container, so a `position: sticky` bar inside
+it pins to the **bottom** of its own section rather than the top of the
+screen. `.world` had been using `overflow: clip` since section 5 of this
+document — that change was made so the Experience job timeline could be
+sticky, and `clip` was chosen over `hidden` precisely because it does not
+become a scroll container.
+
+But `clip` still clips, and a clipped ancestor still constrains a sticky
+child's travel. So `.world` moved to `overflow: visible`, and the rounded
+corners it used to clip are now drawn on the bar and the body separately:
+
+- `.world__bar` carries the world's top corners via a `.world::before` that
+  paints the bar's own gradient into the two top corners, above the bar's
+  background but below its contents.
+- `.world__body` carries the bottom corners.
+
+The bar's own corners are square. That is deliberate: once the bar is pinned,
+the world's top edge has scrolled away, and rounded corners there would leave
+two notches showing the desktop through.
+
+**The check walks the page rather than trusting the CSS.** `verify.js` now
+scrolls the document in steps and, at every stop, measures where each bar
+actually sits. It asserts that:
+
+- every world bar is `position: sticky` and sits at the menu bar's lower
+  edge;
+- no world clips its own bar (`overflow: visible`);
+- **exactly one** bar is pinned at a time — the next section's bar has to
+  arrive and take over, not stack on top;
+- the pinned bar always belongs to the section that is actually under the
+  menu bar, so a bar never hangs around after its section has gone;
+- a section's bar holds one fixed height for the whole of that section.
+
+**Measured on a phone as well.** At 390px the bar pins at the same 30px,
+measures 388px wide inside the 390px viewport, and introduces no horizontal
+overflow. The section name truncates with an ellipsis, the path truncates
+behind it, and the traffic lights keep their place.
+
+**A note on the shape of the fix.** The first attempt gave the bar a
+`border-radius` and clipped the world instead. That looked right at rest and
+wrong when pinned, because the world's top edge had already scrolled away and
+the rounded corners were floating over the desktop with nothing behind them.
+Moving the rounding to a pseudo-element fixed both states at once.

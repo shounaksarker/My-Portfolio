@@ -2016,6 +2016,162 @@ function check(name, pass, detail) {
       fs.existsSync(path.join(OUTDIR, `titlebar-${b.id}.png`))),
     titleBars.map((b) => `${b.id}:${b.family}`).join(', '));
 
+
+  /* ---------------- 8b. the world bars are sticky ---------------- */
+  /* Each world's title bar is the terminal's own chrome. It must stay on
+   * screen while the rest of its section scrolls, and the next section's
+   * bar must take over when that section arrives — never two at once. */
+  const stickyWorlds = JSON.parse(await evalJS(
+    `(function(){
+      var mb=document.querySelector('.menubar');
+      var menubarH=mb?Math.round(mb.getBoundingClientRect().height):30;
+      var worlds=Array.prototype.map.call(document.querySelectorAll('section.world'),function(s){
+        var bar=s.querySelector('.world__bar');
+        if(!bar) return null;
+        var r=s.getBoundingClientRect();
+        var cs=getComputedStyle(bar);
+        return {
+          id:s.id,
+          position:cs.position,
+          top:cs.top,
+          zIndex:cs.zIndex,
+          overflow:getComputedStyle(s).overflow,
+          secTop:Math.round(r.top+window.scrollY),
+          secH:Math.round(r.height),
+          barH:Math.round(bar.getBoundingClientRect().height)
+        };
+      }).filter(Boolean);
+      return JSON.stringify({menubarH:menubarH,worlds:worlds});
+    })()`
+  ));
+
+  check('every world bar is declared sticky',
+    stickyWorlds.worlds.length >= 7 &&
+    stickyWorlds.worlds.every((w) => w.position === 'sticky'),
+    stickyWorlds.worlds.map((w) => `${w.id}:${w.position}`).join(', '));
+
+  check('every world bar sticks just below the menu bar',
+    stickyWorlds.worlds.every((w) => Math.abs(parseFloat(w.top) - stickyWorlds.menubarH) <= 1),
+    `top=${stickyWorlds.worlds[0] && stickyWorlds.worlds[0].top} menubar=${stickyWorlds.menubarH}`);
+
+  /* A clipping or scrolling ancestor turns the world itself into the
+   * sticky container, which would pin the bar to the bottom of its own
+   * section instead of the top of the screen. */
+  check('no world clips its own sticky bar',
+    stickyWorlds.worlds.every((w) => w.overflow === 'visible'),
+    stickyWorlds.worlds.map((w) => `${w.id}:${w.overflow}`).join(', '));
+
+  /* Walk down the page and watch the bars. The page scrolls smoothly, so
+   * each step waits for the scroll to settle before it is measured. */
+  const barProbe = [];
+  const barStep = 250;
+  const pageHeight = await evalJS('document.documentElement.scrollHeight');
+  for (let y = 0; y < pageHeight; y += barStep) {
+    await evalJS(`window.scrollTo({top:${y}, behavior:'instant'}); 1`);
+    /* wait for the scroll position to settle on the requested value */
+    let settled = false;
+    for (let attempt = 0; attempt < 30 && !settled; attempt++) {
+      await sleep(40);
+      const now = await evalJS('Math.round(window.scrollY)');
+      settled = Math.abs(now - y) <= 2;
+    }
+    if (!settled) break; /* the page has hit the bottom */
+    const snap = JSON.parse(await evalJS(
+      `(function(){
+        var out=[];
+        Array.prototype.forEach.call(document.querySelectorAll('section.world'),function(s){
+          var bar=s.querySelector('.world__bar');
+          var b=bar.getBoundingClientRect();
+          var r=s.getBoundingClientRect();
+          out.push({id:s.id,barTop:Math.round(b.top),secTop:Math.round(r.top),secBottom:Math.round(r.bottom)});
+        });
+        return JSON.stringify(out);
+      })()`
+    ));
+    barProbe.push({ y, bars: snap });
+  }
+  await evalJS('window.scrollTo({top:0, behavior:\'instant\'}); 1');
+  await sleep(300);
+
+  const mbH = stickyWorlds.menubarH;
+  /* A bar is pinned when it sits exactly at the menu bar's lower edge. */
+  const pinnedAt = (snap) => snap.bars.filter((b) => Math.abs(b.barTop - mbH) <= 1);
+  const doublePinned = barProbe.filter((s) => pinnedAt(s).length > 1);
+
+  check('the page was scrolled far enough to test the bars',
+    barProbe.length > 20, `${barProbe.length} scroll samples`);
+
+  check('a world bar is pinned while a section is being read',
+    barProbe.filter((s) => pinnedAt(s).length === 1).length > 10,
+    `${barProbe.filter((s) => pinnedAt(s).length === 1).length} samples with exactly one pinned bar`);
+
+  check('never two world bars are pinned at once',
+    doublePinned.length === 0,
+    doublePinned.length ? JSON.stringify(doublePinned.slice(0, 3).map((s) => ({ y: s.y, pinned: pinnedAt(s).map((b) => b.id) }))) : 'no overlap');
+
+  /* The pinned bar must belong to the section that is actually under the
+   * menu bar — otherwise a bar would hang around after its section has
+   * scrolled away. */
+  const wrongOwner = barProbe.filter((s) => {
+    const pinned = pinnedAt(s);
+    if (pinned.length !== 1) return false;
+    const owner = s.bars.find((b) => b.secTop <= mbH + 1 && b.secBottom > mbH);
+    return !owner || owner.id !== pinned[0].id;
+  });
+  check('the pinned bar always belongs to the section under the menu bar',
+    wrongOwner.length === 0,
+    wrongOwner.length ? JSON.stringify(wrongOwner.slice(0, 3).map((s) => ({ y: s.y, pinned: pinnedAt(s).map((b) => b.id) }))) : 'always the right section');
+
+  /* A pinned bar must hold still rather than travel with the content:
+   * the same section's bar sits at the same viewport height every time
+   * it is pinned. */
+  const bySection = new Map();
+  barProbe.forEach((s) => {
+    const pinned = pinnedAt(s);
+    if (pinned.length !== 1) return;
+    const id = pinned[0].id;
+    if (!bySection.has(id)) bySection.set(id, new Set());
+    bySection.get(id).add(pinned[0].barTop);
+  });
+  const wandering = [...bySection.entries()].filter(([, tops]) => tops.size !== 1);
+  check('a pinned bar holds one height on screen for its whole section',
+    bySection.size > 0 && wandering.length === 0,
+    wandering.length
+      ? JSON.stringify(wandering.map(([id, tops]) => `${id}:${[...tops].join('/')}`))
+      : `${bySection.size} sections pinned at a fixed height`);
+
+  /* A shot part way down a section, so the pinned bar can be seen next to
+   * the content that has scrolled past it. */
+  const projects = stickyWorlds.worlds.find((w) => w.id === 'projects');
+  if (projects) {
+    await evalJS(`window.scrollTo(0, ${projects.secTop + 900}); 1`);
+    await sleep(700);
+    const shot = await ws.call('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(OUTDIR, 'world-bar-sticky.png'), Buffer.from(shot.data, 'base64'));
+    check('the pinned world bar screenshot was captured',
+      fs.existsSync(path.join(OUTDIR, 'world-bar-sticky.png')), 'viewport shot');
+    await evalJS('window.scrollTo(0, 0); 1');
+    await sleep(300);
+  }
+
+  /* The bar paints its gradient directly and the world's ::before paints
+   * it again into the two top corners. If those two ever disagree, the
+   * corners show a sliver of the wrong colour. Both must come from the
+   * same token. */
+  const barGrads = JSON.parse(await evalJS(
+    `(function(){
+      var s=document.querySelector('section.world');
+      var bar=s.querySelector('.world__bar');
+      return JSON.stringify({
+        bar:getComputedStyle(bar).backgroundImage,
+        before:getComputedStyle(s,'::before').backgroundImage
+      });
+    })()`
+  ));
+  check('the world bar and its top corners share one gradient',
+    barGrads.bar === barGrads.before && barGrads.bar !== 'none',
+    barGrads.bar === barGrads.before ? 'identical' : `bar=${barGrads.bar} ::before=${barGrads.before}`);
+
   /* ---------------- 9. layout: mobile ---------------- */
   await ws.call('Emulation.setDeviceMetricsOverride', {
     width: 390, height: 844, deviceScaleFactor: 2, mobile: true

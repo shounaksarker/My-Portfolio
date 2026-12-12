@@ -77,6 +77,12 @@
 
   --menubar-h: 30px;
 
+  /* The title bar's own gradient. The bar paints it directly, and the
+   * world's ::before paints it again into the two top corners, so the two
+   * must agree — hence one token. The dusk theme overrides this to its
+   * cooled violet. */
+  --bar-grad: linear-gradient(180deg, #2b2721, #201d19);
+
   /* --- per-section grounds -------------------------------------------
      The default theme keeps every world on the same charcoal ground, so
      the default theme reads as one continuous desk. The dusk theme
@@ -663,10 +669,13 @@ button { font: inherit; color: inherit; }
   box-shadow:
     0 1px 0 rgba(233, 227, 214, .06) inset,
     0 26px 60px rgba(0, 0, 0, .5);
-  /* clip, not hidden: it still rounds the corners for the window chrome
-   * but it does not become a scroll container, which would stop the
-   * sticky job timeline from working inside the section. */
-  overflow: clip;
+  /* The world must NOT clip or scroll: the title bar is sticky against
+   * the viewport, and a clipping or scrolling ancestor would turn the
+   * world itself into the sticky container, pinning the bar to the
+   * bottom of its own section instead of the top of the screen. The
+   * rounded corners are kept by rounding the bar and the body
+   * separately — see .world__bar and .world__body below. */
+  overflow: visible;
 }
 
 .window__bar, .world__bar {
@@ -674,10 +683,41 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: .8rem;
   padding: .5rem .8rem;
-  background: linear-gradient(180deg, #2b2721, #201d19);
+  background: var(--bar-grad);
   border-bottom: 1px solid rgba(0, 0, 0, .55);
   box-shadow: 0 1px 0 rgba(233, 227, 214, .06);
   min-height: 38px;
+}
+
+/* Each world's title bar is the terminal's own chrome, and it stays put
+ * while the rest of the section scrolls: the reader keeps the section
+ * name on screen for as long as they are inside that section. The next
+ * section's bar then arrives underneath and takes over, so exactly one
+ * bar is pinned at a time. It sits just below the menu bar. */
+.world__bar {
+  position: sticky;
+  top: var(--menubar-h);
+  z-index: 5;
+  /* Square corners: once the bar is pinned the world's own top edge has
+   * scrolled away, and rounded corners there would leave two notches
+   * showing the desktop through. The world's rounded top is drawn by
+   * .world::before instead, so it is right at rest and irrelevant once
+   * the bar has lifted away. */
+  border-radius: 0;
+}
+
+/* The world's rounded top edge. It sits above the bar's background but
+ * below the bar's contents, so it only rounds the two top corners of the
+ * chrome without hiding the lights, title or path. */
+.world::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 12px;
+  border-radius: 11px 11px 0 0;
+  background: var(--bar-grad);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .window__bar--paper, .world__bar--paper {
@@ -1053,6 +1093,8 @@ button { font: inherit; color: inherit; }
 .world__body {
   padding: clamp(1.4rem, 3.4vw, 2.8rem) clamp(1.1rem, 3vw, 2.6rem)
            clamp(1.6rem, 3.6vw, 3rem);
+  /* the world's own bottom corners, now that the world does not clip */
+  border-radius: 0 0 11px 11px;
 }
 
 .world__lede {

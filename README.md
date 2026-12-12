@@ -42,6 +42,23 @@ Workshop, Playfair Display for the Museum, Permanent Marker for `readme.txt`.
 The fonts load from the Google Fonts CDN without blocking the first paint,
 and every face has a system fallback behind it.
 
+### Each section's title bar is sticky
+
+Every section is its own terminal window, and the terminal's title bar — the
+strip with the red, yellow and green lights, the section name and the
+`~/shounak_os/…` path — **stays pinned to the top of the screen while that
+section is being read**. The rest of the section scrolls underneath it.
+
+When the next section arrives, its own bar comes up from below and takes
+over, so exactly one bar is ever on screen. You always know which section you
+are in without scrolling back up to find out.
+
+This needs one non-obvious thing: a section must **not** clip or scroll its
+own contents. A clipping or scrolling ancestor becomes the sticky container,
+which would pin each bar to the bottom of its own section instead of the top
+of the screen. So `.world` uses `overflow: visible` and draws its rounded
+corners on the bar and the body separately.
+
 ---
 
 ## Themes
@@ -201,7 +218,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**325 checks passed. 0 failed.**
+**336 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -235,6 +252,12 @@ local server.
 | Experience — mobile role rail scrolls inside itself | ✅ rail 353px client / 1679px scroll |
 | Section headers are larger than the body text | ✅ 15.2px |
 | Display webfonts load, and each world has its own face | ✅ 7 worlds |
+| Every section's title bar is sticky | ✅ 8 bars |
+| A title bar pins just below the menu bar while its section is read | ✅ at 30px |
+| Never two title bars are pinned at once — the next one takes over | ✅ 0 overlaps |
+| The pinned bar always belongs to the section under the menu bar | ✅ |
+| A pinned bar holds one height for the whole of its section | ✅ 7 sections |
+| The bar and its top corners share one gradient | ✅ identical |
 | Education degree set in Permanent Marker at display size | ✅ 89.6px |
 | Education subject set in Caveat, full text visible | ✅ |
 | Education — the degree and two earlier records render as taped index cards | ✅ 3 cards, 3 tapes |

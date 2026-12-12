@@ -28,6 +28,13 @@
 /* ---------------------------------------------------------------------
  * The desktop ground
  * ------------------------------------------------------------------ */
+[data-theme="dusk"] {
+  /* the title bar's gradient, cooled toward violet — the bar paints it
+   * and the world's ::before paints it again into the top corners, so
+   * both have to change together */
+  --bar-grad: linear-gradient(180deg, #2d2839, #211d2c);
+}
+
 [data-theme="dusk"] .desktop {
   background-color: #211e29;
   /* the dotted grid, in lilac instead of bone */
@@ -60,7 +67,7 @@
 /* the title bar keeps its own gradient, cooled toward violet */
 [data-theme="dusk"] .window__bar,
 [data-theme="dusk"] .world__bar {
-  background: linear-gradient(180deg, #2d2839, #211d2c);
+  background: var(--bar-grad);
   border-bottom-color: rgba(6, 5, 12, .6);
   box-shadow: 0 1px 0 rgba(245, 236, 223, .06);
 }
