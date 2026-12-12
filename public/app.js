@@ -1419,9 +1419,15 @@
   /* ================================================================== */
 
   /* The two themes. "default" is the charcoal desktop the site has always
-   * had; "dusk" is the indigo ground from the reference screenshot. */
+   * had; "dusk" is the deep violet ground from the reference. The stored
+   * key is still "dusk" so a visitor who already chose it keeps it. */
   var THEMES = ['default', 'dusk'];
   var THEME_KEY = 'portfolio-theme';
+
+  /* The name each theme is called in the interface. The internal key is
+   * "dusk" but the theme is called "deep" on screen, because that is
+   * what it looks like. */
+  var THEME_NAMES = { 'default': 'charcoal', 'dusk': 'deep' };
 
   function currentTheme() {
     return document.documentElement.getAttribute('data-theme') === 'dusk'
@@ -1458,7 +1464,7 @@
 
     var label = $('themeToggleLabel');
     var other = theme === 'dusk' ? 'default' : 'dusk';
-    var otherName = other === 'dusk' ? 'dusk' : 'default';
+    var otherName = THEME_NAMES[other] || other;
 
     button.setAttribute('aria-pressed', theme === 'dusk' ? 'true' : 'false');
     button.setAttribute('aria-label',

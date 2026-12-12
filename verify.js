@@ -2287,22 +2287,22 @@ function check(name, pass, detail) {
     && toggleA11y.name.length > 0,
     JSON.stringify(toggleA11y));
 
-  /* the default theme is the charcoal one, not the dusk one */
+  /* the default theme is the charcoal one, not the deep one */
   const themeBefore = await evalJS('document.documentElement.getAttribute("data-theme")');
   check('the page starts on the default theme',
     themeBefore === null || themeBefore === 'default', `data-theme=${themeBefore}`);
 
-  /* the dusk stylesheet is served */
+  /* the deep theme stylesheet is served */
   const duskCss = await evalJS(
     `fetch('/theme-dusk.css', {method:'GET'}).then(function(r){return r.status;})`
   );
-  check('the dusk theme stylesheet is served', duskCss === 200, `HTTP ${duskCss}`);
+  check('the deep theme stylesheet is served', duskCss === 200, `HTTP ${duskCss}`);
 
   /* clicking the toggle switches the theme on */
   await evalJS('document.getElementById("themeToggle").click(); 1');
   await sleep(700);
   const themeAfter = await evalJS('document.documentElement.getAttribute("data-theme")');
-  check('the toggle switches the page to the dusk theme',
+  check('the toggle switches the page to the deep theme',
     themeAfter === 'dusk', `data-theme=${themeAfter}`);
 
   /* the button now names the theme you would switch back to, and the
@@ -2317,13 +2317,13 @@ function check(name, pass, detail) {
       });
     })()`
   ));
-  check('the toggle reports the dusk theme as pressed',
+  check('the toggle reports the deep theme as pressed',
     toggleAfter.pressed === 'true', JSON.stringify(toggleAfter));
   check('the toggle names the theme it would switch to',
-    /default/i.test(toggleAfter.name) && /default/i.test(toggleAfter.label),
+    /charcoal/i.test(toggleAfter.name) && /charcoal/i.test(toggleAfter.label),
     JSON.stringify(toggleAfter));
 
-  /* each world sits on a slightly different indigo. The differences are
+  /* each world sits on a slightly different violet. The differences are
    * small on purpose — the change should be felt, not seen. */
   const sectionColors = JSON.parse(await evalJS(
     `(function(){
@@ -2344,7 +2344,7 @@ function check(name, pass, detail) {
   ));
   const worldKeys = ['experience', 'projects', 'skills', 'workshop', 'museum', 'cat', 'lastcall'];
   const distinctWorlds = new Set(worldKeys.map(k => JSON.stringify(sectionColors[k])));
-  check('every world sits on its own colour in the dusk theme',
+  check('every world sits on its own colour in the deep theme',
     distinctWorlds.size === worldKeys.length,
     `${distinctWorlds.size} distinct of ${worldKeys.length}`);
 
@@ -2364,13 +2364,26 @@ function check(name, pass, detail) {
     maxGap > 0 && maxGap <= 16,
     `min ${minGap} / max ${maxGap} units of RGB`);
 
-  /* the dusk ground is an indigo, not the charcoal of the default */
+  /* The deep ground is a near-black violet, not the charcoal of the
+   * default: the blue channel is the highest, and it is dark enough to
+   * read as night rather than as a mid-tone indigo. */
   const desk = sectionColors.desktop || [0, 0, 0];
-  check('the dusk desktop ground is an indigo rather than charcoal',
-    desk[2] > desk[0] + 10 && desk[2] > desk[1] + 10,
+  const chanLum = (c) => {
+    const a = c.map(v => {
+      const n = v / 255;
+      return n <= 0.03928 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+  };
+  const deepDeskLum = chanLum(desk);
+  check('the deep theme ground is a violet rather than charcoal',
+    desk[2] > desk[0] && desk[2] > desk[1],
     `rgb(${desk.join(', ')})`);
+  check('the deep theme ground is genuinely deep, not a light lavender',
+    deepDeskLum < 0.022,
+    `luminance ${Math.round(deepDeskLum * 10000) / 10000}`);
 
-  /* the dusk theme must not introduce horizontal overflow */
+  /* the deep theme must not introduce horizontal overflow */
   const duskWidth = JSON.parse(await evalJS(
     `(function(){
       var d=document.documentElement;
@@ -2382,7 +2395,7 @@ function check(name, pass, detail) {
     `scrollW ${duskWidth.scrollW} vs clientW ${duskWidth.clientW}`);
 
   /* body copy stays readable — the bone ink is light enough on the
-   * indigo ground to clear the WCAG AA threshold for body text */
+   * deep violet ground to clear the WCAG AA threshold for body text */
   const duskContrast = JSON.parse(await evalJS(
     `(function(){
       function parse(c){
@@ -2663,7 +2676,10 @@ function check(name, pass, detail) {
     `lightest channel ${lightest}`);
 
 
-  /* The two themes must be clearly different grounds. */
+  /* The two themes must be clearly different grounds. Both are dark, so
+   * the difference is the hue family rather than the brightness: the
+   * default is a warm neutral where the red channel leads, and the deep
+   * theme is a violet where the blue channel leads. */
   const themesApart = JSON.parse(await evalJS(
     `(function(){
       var d=document.documentElement;
@@ -2672,15 +2688,21 @@ function check(name, pass, detail) {
         return m ? [+m[1],+m[2],+m[3]] : null;
       }
       d.setAttribute('data-theme','dusk');
-      var dusk=rgb();
+      var deep=rgb();
       d.removeAttribute('data-theme');
       var def=rgb();
-      return JSON.stringify({def:def, dusk:dusk,
-        gap:def&&dusk?Math.max(Math.abs(def[0]-dusk[0]),Math.abs(def[1]-dusk[1]),Math.abs(def[2]-dusk[2])):0});
+      return JSON.stringify({
+        def:def, deep:deep,
+        gap:def&&deep?Math.max(Math.abs(def[0]-deep[0]),Math.abs(def[1]-deep[1]),Math.abs(def[2]-deep[2])):0,
+        defHue:def?(def[0]-def[2]):0,
+        deepHue:deep?(deep[2]-deep[0]):0
+      });
     })()`
   ));
   check('the two themes are clearly different grounds',
-    themesApart.gap >= 20, JSON.stringify(themesApart));
+    themesApart.gap >= 14 && themesApart.defHue >= 0 && themesApart.deepHue >= 4,
+    JSON.stringify(themesApart));
+
 
   /* ---------------- 9c. dusk theme on a phone ---------------- */
   /* ---------------- 9c. dusk theme on a phone ---------------- */
@@ -2720,7 +2742,7 @@ function check(name, pass, detail) {
       });
     })()`
   ));
-  check('mobile: the theme toggle stays reachable in the dusk theme',
+  check('mobile: the theme toggle stays reachable in the deep theme',
     duskMobile.visible && duskMobile.inBar && duskMobile.w > 0 && duskMobile.h >= 44,
     JSON.stringify(duskMobile));
   check('mobile: the dusk theme introduces no horizontal overflow',

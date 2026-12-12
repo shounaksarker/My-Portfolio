@@ -1,72 +1,82 @@
 /* ======================================================================
-   THEME — DUSK
+   THEME — DEEP
    --------------------------------------------------------------------------
-   A second skin for the whole desktop, loaded alongside styles.css and
+   The second skin for the whole desktop, loaded alongside styles.css and
    applied only when <html data-theme="dusk"> is set.
 
-   The reference is a deep indigo-violet ground with a soft glow in the
-   upper right and a fine dotted grid over the whole thing. This file
-   reproduces that ground, then gives every world its own slightly
-   different indigo so that scrolling from one section to the next
-   reads as a change of colour — felt rather than seen.
+   This is the deep violet ground from the reference: a near-black violet
+   at the corners, a violet glow radiating from the upper right, and a
+   fine lilac dot grid over the whole thing.
+
+   The point of this theme is that it is DEEP. The base ground has a
+   luminance of about 0.014 — roughly a third of what a mid-tone indigo
+   would give — so the page reads as a night desk. The earlier version of
+   this theme was a light periwinkle and read as lavender by comparison.
+
+   Each world sits on its own slightly different violet, so scrolling from
+   one section to the next reads as a change of colour, felt rather than
+   seen.
 
    Nothing here changes the layout, only colour. Body copy stays on the
    same bone inks as the default theme, so contrast is unaffected by
    switching.
 
    Loaded as a separate file so the default theme's stylesheet stays
-   byte-identical when the dusk theme is not in use.
+   byte-identical when the deep theme is not in use.
    ========================================================================== */
 
 /* ---------------------------------------------------------------------
  * The desktop ground
  * ------------------------------------------------------------------ */
 [data-theme="dusk"] .desktop {
-  background-color: #2b2a45;
+  background-color: #211e29;
   /* the dotted grid, in lilac instead of bone */
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(198, 190, 245, .13) 1px, transparent 0),
-    radial-gradient(circle at 1px 1px, rgba(198, 190, 245, .06) 1px, transparent 0);
-  background-size: 26px 26px, 26px 26px;
-  background-position: 0 0, 13px 13px;
+    radial-gradient(circle, rgba(232,198,237,.16) .8px, transparent 1px);
+  background-size: 18px 18px;
 }
 
-/* the room light, now a violet glow from the upper right */
+/* the glow, radiating from the upper right where the reference puts it */
 [data-theme="dusk"] .desktop::before {
   background:
-    radial-gradient(90% 70% at 86% -8%, rgba(124, 92, 220, .34), transparent 62%),
-    radial-gradient(70% 55% at 18% 2%, rgba(88, 96, 210, .16), transparent 64%);
+    radial-gradient(ellipse at 78% 38%,
+      rgba(81, 64, 92, .95) 0%,
+      rgba(51, 43, 64, .9) 29%,
+      transparent 63%);
 }
 
 /* ---------------------------------------------------------------------
- * Windows and worlds — each on its own slightly different indigo
+ * Windows and worlds — each on its own slightly different violet
  * ------------------------------------------------------------------ */
 [data-theme="dusk"] .window,
 [data-theme="dusk"] .world {
   background: var(--section-tint, var(--desk-deep));
-  border-color: rgba(178, 168, 240, .16);
+  border-color: rgba(215, 185, 239, .13);
   box-shadow:
-    0 1px 0 rgba(226, 220, 255, .08) inset,
-    0 26px 60px rgba(10, 8, 24, .55);
+    0 1px 0 rgba(245, 236, 223, .06) inset,
+    0 26px 60px rgba(6, 5, 12, .6);
 }
 
-/* the title bar keeps its own gradient, cooled toward indigo */
+/* the title bar keeps its own gradient, cooled toward violet */
 [data-theme="dusk"] .window__bar,
 [data-theme="dusk"] .world__bar {
-  background: linear-gradient(180deg, #3a3856, #2c2a44);
-  border-bottom-color: rgba(10, 8, 24, .55);
-  box-shadow: 0 1px 0 rgba(226, 220, 255, .07);
+  background: linear-gradient(180deg, #2d2839, #211d2c);
+  border-bottom-color: rgba(6, 5, 12, .6);
+  box-shadow: 0 1px 0 rgba(245, 236, 223, .06);
 }
 
 /* the terminal keeps its very dark ground — it is a CRT */
 [data-theme="dusk"] .window--terminal {
-  background: #1d1c30;
+  background: #1a1725;
 }
 [data-theme="dusk"] .window--terminal .window__bar {
-  background: linear-gradient(180deg, #35334f, #26243c);
+  background: linear-gradient(180deg, #2f2a3d, #221e2e);
 }
 [data-theme="dusk"] .window--terminal .term__screen {
-  background: #161526;
+  background: #131120;
+}
+[data-theme="dusk"] .term__hint {
+  background: #16131f;
 }
 
 /* the readme window is a darker inset panel */
@@ -89,21 +99,21 @@
  * Menu bar and dock
  * ------------------------------------------------------------------ */
 [data-theme="dusk"] .menubar {
-  background: rgba(38, 36, 60, .82);
-  border-bottom-color: rgba(178, 168, 240, .14);
+  background: rgba(28, 25, 37, .84);
+  border-bottom-color: rgba(215, 185, 239, .12);
 }
 [data-theme="dusk"] .dock {
-  background: rgba(44, 42, 68, .78);
-  border-color: rgba(178, 168, 240, .18);
+  background: rgba(34, 30, 45, .78);
+  border-color: rgba(215, 185, 239, .16);
   box-shadow:
-    0 1px 0 rgba(226, 220, 255, .07) inset,
-    0 18px 40px rgba(10, 8, 24, .5);
+    0 1px 0 rgba(245, 236, 223, .07) inset,
+    0 18px 40px rgba(6, 5, 12, .55);
 }
 [data-theme="dusk"] .dock__icon {
-  border-color: rgba(178, 168, 240, .22);
+  border-color: rgba(215, 185, 239, .2);
 }
 [data-theme="dusk"] .dock__item.is-active .dock__icon {
-  border-color: rgba(159, 180, 240, .6);
+  border-color: rgba(215, 185, 239, .6);
 }
 
 /* ---------------------------------------------------------------------
@@ -113,31 +123,31 @@
 [data-theme="dusk"] .proj__status,
 [data-theme="dusk"] .skill__chip,
 [data-theme="dusk"] .chip {
-  background: rgba(58, 56, 86, .6);
-  border-color: rgba(178, 168, 240, .2);
+  background: rgba(46, 41, 60, .6);
+  border-color: rgba(215, 185, 239, .18);
 }
 [data-theme="dusk"] .field input,
 [data-theme="dusk"] .field select,
 [data-theme="dusk"] .field textarea,
 [data-theme="dusk"] .term__input {
-  background: #1e1d33;
-  border-color: rgba(178, 168, 240, .22);
+  background: #17151f;
+  border-color: rgba(215, 185, 239, .2);
 }
 [data-theme="dusk"] .exhibit__frame {
-  border-color: rgba(178, 168, 240, .22);
+  border-color: rgba(215, 185, 239, .2);
 }
 [data-theme="dusk"] .sticky {
-  background: rgba(38, 36, 60, .96);
-  border-color: rgba(178, 168, 240, .18);
+  background: rgba(28, 25, 37, .96);
+  border-color: rgba(215, 185, 239, .16);
 }
 
 /* ---------------------------------------------------------------------
  * The Jarvis dialog
  * ------------------------------------------------------------------ */
 [data-theme="dusk"] .ask__panel {
-  background: #323052;
-  border-color: rgba(178, 168, 240, .2);
+  background: #241f30;
+  border-color: rgba(215, 185, 239, .18);
 }
 [data-theme="dusk"] .ask__backdrop {
-  background: rgba(14, 12, 30, .72);
+  background: rgba(8, 7, 16, .78);
 }

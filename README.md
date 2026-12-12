@@ -51,32 +51,40 @@ and the choice is remembered in `localStorage`, so it survives a reload. The
 theme is applied before first paint by a small inline script, so switching
 never shows a flash of the other ground.
 
-| | Default | Dusk |
+| | Charcoal (default) | Deep |
 |---|---|---|
-| Ground | Warm charcoal `#1b1917` | Deep indigo `#2b2a45` |
-| Grid | Bone dots, 26px | Lilac dots, 26px |
-| Light | Warm lamp from the top left | Violet glow from the top right |
-| Accent | Amber `#c8892f` | Periwinkle `#9fb4f0` |
-| Text | Bone `#e9e3d6` | Bone, unchanged |
+| Ground | Warm charcoal `#1b1917` | Deep violet `#211e29` |
+| Grid | Bone dots, 26px | Lilac dots, 18px |
+| Light | Warm lamp from the top left | Violet glow from the upper right |
+| Accent | Amber `#c8892f` | Lilac `#d7b9ef` |
+| Text | Bone `#e9e3d6` | Bone `#f5ecdf` |
 | Paper | Cream | Cream, unchanged |
 
-The default theme is the warm charcoal desk the site has always had, with
-the amber accent and the bone dot grid. It stays on one ground throughout,
-so the page reads as a single continuous desk.
+The **charcoal** theme is the default and stays exactly as it has always
+been — a warm charcoal desk with the amber accent and the bone dot grid. It
+puts every world on the same ground, so the page reads as one continuous
+desk.
 
-**The dusk theme is where the per-section colour lives.** Each world reads
-its own `--world-N` token, and the dusk theme spreads them across a set of
-near-neighbour indigos — from a violet-leaning indigo to a blue-leaning one
-— so scrolling from one section to the next reads as a change of colour.
-The drift is deliberately small: the largest gap between neighbouring
-sections is 13 units of RGB, which is felt rather than seen. The Education
-section keeps its wood desk in both themes, because the paper is the subject
-there.
+The **deep** theme is the night version of the same desk: a near-black
+violet at the corners with a violet glow radiating from the upper right and
+a fine lilac dot grid over it. It is genuinely deep — the base ground's
+luminance is `0.0141`, about a third of what a mid-tone indigo would give,
+so it reads as night rather than as lavender. The accent becomes a lilac,
+which is the one light note in the palette the way the amber is on the
+charcoal desk.
 
-The dusk skin lives in its own file, `public/theme-dusk.css`, so the default
-theme's stylesheet is untouched when the dusk theme is not in use. The theme
-only ever changes colour — no layout rule is themed, so contrast and spacing
-are identical in both.
+**Each world sits on its own slightly different violet in the deep theme.**
+Every world reads its own `--world-N` token, and the deep theme spreads
+them from a violet-leaning ground to a blue-leaning one, so scrolling from
+one section to the next reads as a change of colour. The drift is
+deliberately small — the largest gap between neighbouring sections is 13
+units of RGB, which is felt rather than seen. The Education section keeps
+its wood desk in both themes, because the paper is the subject there.
+
+The deep skin lives in its own file, `public/theme-dusk.css`, so the
+charcoal theme's stylesheet is untouched when the deep theme is not in use.
+The theme only ever changes colour — no layout rule is themed, so contrast
+and spacing are identical in both.
 
 ---
 
@@ -243,22 +251,23 @@ local server.
 | Education — the discrepancy note sits inside the B.Sc. card as its own slip | ✅ |
 | Education — the fixed dock never covers the timeline while scrolling | ✅ overlap 0px |
 | The theme switch is a labelled button in the menu bar | ✅ |
-| The switch turns the dusk theme on and off | ✅ `data-theme=dusk` |
+| The switch turns the deep theme on and off | ✅ `data-theme=dusk` |
 | The chosen theme is remembered across a reload | ✅ |
-| Every world sits on its own colour in the dusk theme | ✅ 7 distinct of 7 |
+| Every world sits on its own colour in the deep theme | ✅ 7 distinct of 7 |
 | The section colours drift only a little from each other | ✅ max 13 units of RGB |
+| The deep theme ground is a violet rather than charcoal | ✅ rgb(33, 30, 41) |
+| The deep theme ground is genuinely deep, not a light lavender | ✅ luminance 0.0141 |
 | The default ground is the warm charcoal `#1b1917` | ✅ rgb(27, 25, 23) |
 | The default ground carries the bone dot grid | ✅ 26px |
 | The default accent is the original amber `#c8892f` | ✅ |
-| The hero text is not dimmed by the ground texture | ✅ luminance gap 210 |
+| The hero text is not dimmed by the ground texture | ✅ luminance gap 202 |
 | Every world shares the one charcoal ground in the default theme | ✅ 1 distinct |
-| The dusk desktop ground is an indigo rather than charcoal | ✅ rgb(43, 42, 69) |
-| The two themes are clearly different grounds | ✅ gap 28 |
-| The dusk ground is an indigo rather than charcoal | ✅ rgb(43, 42, 69) |
-| Dusk body copy keeps a readable contrast ratio | ✅ 7.47 |
-| The dusk theme introduces no horizontal overflow | ✅ 1440 = 1440 |
+| The two themes are clearly different grounds | ✅ gap 18, hue 4 vs 8 |
+| Deep theme body copy keeps a readable contrast ratio | ✅ 7.47 |
+| The deep theme introduces no horizontal overflow | ✅ 1440 = 1440 |
 | The theme switch stays a 44px touch target on a phone | ✅ 44×44 |
 | The clock is not squeezed out of the menu bar | ✅ not clipped |
+
 | Mobile — the education timeline stacks into one vertical column | ✅ |
 | The display fonts widen no section past the viewport | ✅ desktop + mobile |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
@@ -296,14 +305,14 @@ compress, so the gzip column is what a compressing host would deliver.
 |---|---:|---:|---:|
 | `index.html` | 29,080 | 6,879 | 23% |
 | `styles.css` | 88,833 | 19,741 | 22% |
-| `theme-dusk.css` | 5,309 | 1,541 | 29% |
+| `theme-dusk.css` | 5,502 | 1,636 | 29% |
 | `public-content.js` | 76,429 | 21,192 | 27% |
 | `app.js` | 56,516 | 14,510 | 25% |
 | `terminal.js` | 15,059 | 3,904 | 25% |
 | `jarvis.js` | 30,372 | 9,046 | 29% |
 | `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
 | `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
-| **Total** | **538,175 (525.6 KB)** | **258,130 (252.1 KB)** | **48%** |
+| **Total** | **538,520 (525.9 KB)** | **258,275 (252.2 KB)** | **48%** |
 
 The three project plates are hand-written SVG. The five certificates are the
 real documents, resized to 900px wide and re-encoded as JPEG, which is where

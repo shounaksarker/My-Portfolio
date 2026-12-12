@@ -646,4 +646,58 @@ one continuous desk; the drift is the dusk theme's own feature.
 default palette with the reference plum, and the commit after it reverted
 that. The two commits together are the whole story — the plum version is
 still in the history if it is ever wanted back, and it can be reapplied
+
+---
+
+## 11. The second theme is the DEEP violet, not the light purple
+
+The owner looked at the second theme and said the wrong one had been
+changed: what was wanted was **charcoal and deep**, and the light purple
+theme had to go.
+
+**What was wrong.** The second theme had a base ground of `#2b2a45` — a
+mid-tone indigo with a periwinkle accent. Its relative luminance was
+`0.026`. The reference the theme was built from uses `#211e29`, whose
+luminance is `0.0141` — **less than half as bright**, and visibly a
+near-black violet rather than a lavender. The two looked like different
+intentions: one was a lit purple room, the other is a night desk.
+
+**What it is now.** The second theme is the reference palette, unchanged:
+
+| | Value |
+|---|---|
+| Base ground | `#211e29` |
+| Glow at 78% / 38% | `#51405c` → `#332b40` at 29% |
+| Dot grid | lilac, 18px |
+| Accent | lilac `#d7b9ef` |
+| Text | bone `#f5ecdf` |
+| Terminal | `#1a1725` with a `#131120` screen |
+
+The per-section drift is kept — seven near-neighbour violets, spread from a
+violet-leaning ground to a blue-leaning one, with the largest gap between
+neighbours at 13 units of RGB.
+
+**The charcoal default was not touched.** It is still the original warm
+charcoal with the amber accent, and it still puts every world on the same
+ground.
+
+**Naming.** On screen the two themes are called **Charcoal** and **Deep**,
+because "dusk" described a light indigo that no longer exists. The
+*internal* key is still `dusk`, and the stored value is still `dusk`, so a
+visitor who had already chosen the second theme keeps their choice rather
+than being silently reset. The file stays `theme-dusk.css` for the same
+reason — renaming it would have broken the saved preference for anyone
+already on the site.
+
+**A check now guards the depth itself.** The ground's relative luminance is
+measured and the check fails above `0.022`. This is the check that would
+have caught the original mistake: the light purple passed every
+colour-family test while being twice as bright as it should have been.
+
+**One check needed rewriting rather than loosening.** The two themes used
+to be told apart by a raw RGB distance of 28 units. Now that both are
+genuinely dark, the distance is only 18 — and that is correct, because two
+dark grounds are distinguished by their hue family, not by their
+brightness. The check now reads the hue: the charcoal ground leads on red
+and the deep ground leads on blue, with the distance kept as a floor.
 without disturbing the dusk theme.

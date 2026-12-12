@@ -93,13 +93,16 @@
 }
 
 /* ======================================================================
-   THEME — dusk
+   THEME — deep
    --------------------------------------------------------------------------
-   A second skin for the whole desktop: a deep indigo-violet ground with a
-   soft glow in the upper right and a fine dotted grid over it, taken from
-   the reference screenshot. It is NOT a full dark mode — the ink levels
-   stay high enough that body copy remains comfortably readable, and the
-   amber accent is kept so the existing hierarchy still reads.
+   The second skin for the whole desktop: a deep violet ground with a
+   violet glow radiating from the upper right and a fine dotted grid over
+   it, taken from the reference site. The ground is genuinely deep — the
+   base luminance is about a third of what a mid-tone indigo would be —
+   so the page reads as a night desk rather than a lavender one.
+
+   The text inks are the same bone levels the default theme uses, so
+   switching themes does not change how comfortably the copy reads.
 
    The theme is opt-in and applied by a data attribute on <html>, so the
    default theme above stays the fallback when JS is unavailable.
@@ -107,27 +110,26 @@
 [data-theme="dusk"] {
   color-scheme: dark;
 
-  /* the ground — indigo, lighter than the charcoal so it does not feel
-     like a black hole, with the glow pushed toward the top right */
-  --desk:        #2b2a45;
-  --desk-deep:   #242338;
-  --desk-lift:   #33324f;
-  --desk-line:   #3d3c5b;
+  /* the ground — a deep violet, near black at the corners */
+  --desk:        #211e29;
+  --desk-deep:   #191622;
+  --desk-lift:   #2a2635;
+  --desk-line:   #37323f;
 
   /* bone, warmed very slightly toward lilac so it sits in the palette */
-  --bone:        #ece9f6;
-  --bone-soft:   #d3cfdf;
-  --bone-faint:  #a29db6;
-  --bone-ghost:  #767189;
+  --bone:        #f5ecdf;
+  --bone-soft:   #d4cbdc;
+  --bone-faint:  #a49bb0;
+  --bone-ghost:  #7d7489;
 
-  /* The accent shifts to a cool periwinkle so the dusk theme reads as a
-   * different skin rather than a slightly different plum. The default
-   * theme's lilac would make the two look like near-identical themes. */
-  --amber:       #9fb4f0;
-  --amber-lit:   #c3d0f7;
-  --amber-deep:  #6a7cc4;
-  --amber-wash:  rgba(159, 180, 240, .14);
-  --lilac:       #9fb4f0;
+  /* The accent becomes a lilac, which is the reference's own accent.
+   * Against the deep violet it reads as the one light note in the
+   * palette, the way the amber does on the charcoal desk. */
+  --amber:       #d7b9ef;
+  --amber-lit:   #ecdcfb;
+  --amber-deep:  #9d7ab9;
+  --amber-wash:  rgba(215, 185, 239, .14);
+  --lilac:       #d7b9ef;
 
   --ink:         #221f1b;
   --ink-soft:    #4b463d;
@@ -138,22 +140,21 @@
   --paper-edge:  #d8cfba;
 
   /* the violet that drives the glow and the grid */
-  --glow:        124, 92, 220;
-  --glow-soft:   96, 74, 190;
+  --glow:        81, 64, 92;
+  --glow-soft:   51, 43, 64;
 
-  /* per-section drift for the dusk theme — each world gets a slightly
-     different indigo so the change is felt but not loud. The values run
-     from a violet-leaning indigo to a blue-leaning one, so the page
-     moves through the spectrum as you scroll rather than sitting on one
-     flat colour. */
-  --world-1: #38345f;   /* experience — violet-leaning */
-  --world-2: #323562;   /* projects   — blue-leaning  */
-  --world-3: #2f3563;   /* skills     — blue           */
-  --world-4: #3a355c;   /* education  — violet         */
-  --world-5: #313664;   /* workshop   — blue           */
-  --world-6: #2e3561;   /* museum     — deep blue      */
-  --world-7: #3b365a;   /* readme     — violet         */
-  --world-8: #353362;   /* last call  — indigo         */
+  /* per-section drift for the deep theme — each world gets a slightly
+     different violet so the change is felt but not loud. The values stay
+     inside a narrow band around the base ground, so the page reads as
+     one night desk rather than a set of unrelated cards. */
+  --world-1: #241f2d;   /* experience */
+  --world-2: #201c28;   /* projects   */
+  --world-3: #262031;   /* skills     */
+  --world-4: #231e2b;   /* education  */
+  --world-5: #1f1d26;   /* workshop   */
+  --world-6: #28202c;   /* museum     */
+  --world-7: #221d29;   /* readme     */
+  --world-8: #1f1c27;   /* last call  */
 }
 
 /* The section that carries a given drift. Each world reads its own
@@ -338,9 +339,9 @@ button { font: inherit; color: inherit; }
 .theme-toggle__swatch--default {
   background: linear-gradient(135deg, #35322c, #1b1917);
 }
-/* the indigo dusk */
+/* the deep violet */
 .theme-toggle__swatch--dusk {
-  background: radial-gradient(circle at 70% 25%, #7a5cdc, #2b2a45 68%);
+  background: radial-gradient(circle at 70% 25%, #51405c, #211e29 68%);
 }
 /* the swatch of the theme that is active right now gets a bright ring */
 .theme-toggle__swatch[data-active="true"] {
