@@ -2457,17 +2457,17 @@ function check(name, pass, detail) {
       return JSON.stringify({world:rgb(n), desk:rgb(d)});
     })()`
   ));
-  /* The default desktop ground is the reference plum. The sections
-   * inside it each carry their own hue family, as they do on the
-   * reference site, so this check reads the desktop rather than a
-   * single world. */
+  /* The default desktop ground is the warm charcoal it has always been:
+   * a neutral, slightly warm dark where the red channel is the highest
+   * and the three channels sit close together. The dusk theme is the
+   * indigo one, and its blue channel is clearly the highest. */
   const dd = defaultColors.desk || [0, 0, 0];
-  check('the default theme is restored to the reference plum',
-    dd[0] === 33 && dd[1] === 30 && dd[2] === 41,
+  check('the default theme is restored to warm charcoal',
+    dd[0] >= dd[2] && Math.max(...dd) - Math.min(...dd) <= 8,
     `desk rgb(${dd.join(', ')}) world ${JSON.stringify(defaultColors.world)}`);
 
-  /* A capture of the hero itself, scrolled to the top, so the reference
-   * plum ground and the dot grid can be looked at directly. */
+  /* A capture of the hero itself, scrolled to the top, so the default
+   * ground and the dot grid can be looked at directly. */
   await evalJS('window.scrollTo(0, 0); 1');
   await sleep(700);
   const heroShot = await ws.call('Page.captureScreenshot', { format: 'png' });
@@ -2476,7 +2476,7 @@ function check(name, pass, detail) {
     fs.existsSync(path.join(OUTDIR, 'default-hero.png')));
 
   /* Measure the hero headline ink, so a washed-out headline cannot pass
-   * unnoticed against the new plum ground. */
+   * unnoticed against the ground. */
   const heroInk = JSON.parse(await evalJS(
     `(function(){
       var h=document.querySelector('.hero__headline');
@@ -2498,7 +2498,9 @@ function check(name, pass, detail) {
     Math.min(...hInk) >= 200, JSON.stringify(heroInk));
 
   /* The lead line and the rotating phrase sit side by side in the same
-   * heading, so their inks are compared to catch a washed-out one. */
+   * heading. The lead is the bone text; the phrase is the accent, which
+   * is amber in the default theme. Both have to be bright enough to
+   * read against the ground. */
   const heroInkPair = JSON.parse(await evalJS(
     `(function(){
       function rgb(c){
@@ -2514,80 +2516,71 @@ function check(name, pass, detail) {
       });
     })()`
   ));
+  const pairLum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   check('the hero lead and the rotating phrase are both bright',
-    Math.min(...(heroInkPair.lead || [0])) >= 200
-    && Math.min(...(heroInkPair.rot || [0])) >= 180,
+    pairLum(heroInkPair.lead || [0, 0, 0]) > 180
+    && pairLum(heroInkPair.rot || [0, 0, 0]) > 120,
     JSON.stringify(heroInkPair));
 
 
-  /* ---------------- 9d. the reference hero recipe ---------------- */
-  /* The default ground has to match the reference site: a plum base
-   * with a violet glow over it and a fine dot grid faded in by a
-   * diagonal mask. These checks read the computed style so the recipe
-   * cannot silently drift away from the reference. */
+  /* ---------------- 9d. the two themes, side by side ---------------- */
+  /* The default theme is the warm charcoal desk it has always been.
+   * The dusk theme is the indigo one. They must be clearly different
+   * grounds, and the default must stay the charcoal one when the
+   * toggle is switched back off. */
   await ws.call('Emulation.setDeviceMetricsOverride', {
     width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
   });
   await ws.call('Page.navigate', { url: URL_TARGET });
   await sleep(2200);
 
-  const heroRecipe = JSON.parse(await evalJS(
+  const defaultRecipe = JSON.parse(await evalJS(
     `(function(){
       var d=document.querySelector('.desktop');
       if(!d) return '{}';
       var cs=getComputedStyle(d);
       var before=getComputedStyle(d,'::before');
-      var after=getComputedStyle(d,'::after');
       function rgb(c){
         var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
         return m ? [+m[1],+m[2],+m[3]] : null;
       }
+      var root=getComputedStyle(document.documentElement);
       return JSON.stringify({
         base:rgb(cs.backgroundColor),
-        grid:after.backgroundImage,
-        gridSize:after.backgroundSize,
-        mask:after.maskImage||after.webkitMaskImage,
-        glow:before.backgroundImage
+        grid:cs.backgroundImage,
+        gridSize:cs.backgroundSize,
+        glow:before.backgroundImage,
+        amber:root.getPropertyValue('--amber').trim()
       });
     })()`
   ));
-  const hb = heroRecipe.base || [0, 0, 0];
-  check('the default ground is the reference plum #211e29',
-    hb[0] === 33 && hb[1] === 30 && hb[2] === 41,
-    `rgb(${hb.join(', ')})`);
-  check('the default ground carries the fine lilac dot grid',
-    /radial-gradient/.test(heroRecipe.grid) && /18px/.test(heroRecipe.gridSize || ''),
-    `size ${heroRecipe.gridSize}`);
-  check('the dot grid is faded in by a diagonal mask',
-    /linear-gradient\(105deg/.test(heroRecipe.mask || ''),
-    heroRecipe.mask);
-  check('the violet glow sits over the ground',
-    /radial-gradient/.test(heroRecipe.glow || '')
-    && /78% 38%/.test(heroRecipe.glow || ''),
-    heroRecipe.glow ? heroRecipe.glow.slice(0, 90) : 'none');
+  const db = defaultRecipe.base || [0, 0, 0];
+  check('the default ground is the warm charcoal #1b1917',
+    db[0] === 27 && db[1] === 25 && db[2] === 23,
+    `rgb(${db.join(', ')})`);
+  check('the default ground carries the bone dot grid',
+    /radial-gradient/.test(defaultRecipe.grid) && /26px/.test(defaultRecipe.gridSize || ''),
+    `size ${defaultRecipe.gridSize}`);
+  check('the default accent is the original amber #c8892f',
+    /c8892f/i.test(defaultRecipe.amber), defaultRecipe.amber);
 
-  /* The mask that fades the dot grid must not fade the text with it.
-   * A mask on the container dims every child, so the hero copy is
-   * checked against the ground to make sure it still stands out. */
+  /* The default theme's hero copy has to stand out against the ground.
+   * This check exists because a mask on a container fades every child
+   * with it — the grid once dimmed the headline along with itself. The
+   * painted colour is compared against the ground's so that class of
+   * bug cannot come back unnoticed. */
   const heroPainted = JSON.parse(await evalJS(
     `(function(){
-      var h=document.querySelector('.hero__headline');
       var lead=document.querySelector('.hero__lead');
-      if(!h||!lead) return '{}';
-      var hr=h.getBoundingClientRect();
-      var lr=lead.getBoundingClientRect();
       var d=document.querySelector('.desktop');
-      var dr=d.getBoundingClientRect();
+      if(!lead||!d) return '{}';
       function rgb(c){
         var m=c.match(/(\\d+),\\s*(\\d+),\\s*(\\d+)/);
         return m ? [+m[1],+m[2],+m[3]] : null;
       }
       return JSON.stringify({
         lead:rgb(getComputedStyle(lead).color),
-        desk:rgb(getComputedStyle(d).backgroundColor),
-        headlineTop:Math.round(hr.top),
-        leadTop:Math.round(lr.top),
-        deskTop:Math.round(dr.top)
+        desk:rgb(getComputedStyle(d).backgroundColor)
       });
     })()`
   ));
@@ -2595,25 +2588,12 @@ function check(name, pass, detail) {
   const dInk = heroPainted.desk || [0, 0, 0];
   const leadLum = 0.2126 * lInk[0] + 0.7152 * lInk[1] + 0.0722 * lInk[2];
   const deskLum = 0.2126 * dInk[0] + 0.7152 * dInk[1] + 0.0722 * dInk[2];
-  check('the hero text is not dimmed by the dot-grid mask',
+  check('the hero text is not dimmed by the ground texture',
     leadLum - deskLum > 120,
     `lead rgb(${lInk.join(', ')}) vs desk rgb(${dInk.join(', ')}) — luminance gap ${Math.round(leadLum - deskLum)}`);
 
-  /* The accent must be the reference lilac, not the old amber. */
-  const accentNow = JSON.parse(await evalJS(
-    `(function(){
-      var cs=getComputedStyle(document.documentElement);
-      return JSON.stringify({
-        amber:cs.getPropertyValue('--amber').trim(),
-        lilac:cs.getPropertyValue('--lilac').trim()
-      });
-    })()`
-  ));
-  check('the default accent is the reference lilac #d7b9ef',
-    /d7b9ef/i.test(accentNow.lilac), JSON.stringify(accentNow));
-
-  /* The default theme needs its own contrast check — the plum ground
-   * replaces the charcoal, so the ratio has to be measured again. */
+  /* The default theme needs its own contrast check — the ground is the
+   * charcoal one, so the ratio is measured rather than assumed. */
   const defaultContrast = JSON.parse(await evalJS(
     `(function(){
       function parse(c){
@@ -2625,6 +2605,7 @@ function check(name, pass, detail) {
           v=v/255;
           return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4);
         });
+
         return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2];
       }
       function ratio(fg,bg){
@@ -2651,8 +2632,9 @@ function check(name, pass, detail) {
   check('the hero headline keeps a readable contrast ratio',
     defaultContrast.heroRatio >= 4.5, `ratio ${defaultContrast.heroRatio}`);
 
-  /* Each default-theme section still gets its own slightly different
-   * plum, so scrolling between them reads as a change of colour. */
+  /* The default theme keeps every world on the same charcoal, so the
+   * page reads as one continuous desk. The per-section drift lives in
+   * the dusk theme. */
   const defaultWorlds = JSON.parse(await evalJS(
     `(function(){
       var out={};
@@ -2667,35 +2649,19 @@ function check(name, pass, detail) {
   ));
   const dWorldKeys = ['experience', 'projects', 'skills', 'workshop', 'museum', 'cat', 'lastcall'];
   const dDistinct = new Set(dWorldKeys.map(k => JSON.stringify(defaultWorlds[k])));
-  check('every world sits on its own plum in the default theme',
-    dDistinct.size === dWorldKeys.length,
+  check('every world shares the one charcoal ground in the default theme',
+    dDistinct.size === 1,
     `${dDistinct.size} distinct of ${dWorldKeys.length}`);
 
-  /* Each default-theme section carries the reference site's own hue
-   * family: Experience on a warm near-black, Projects on a deep green,
-   * Workshop on a wood brown, the Museum on a plum-grey, Last Call on a
-   * violet-black. The families are distinct, but they stay inside a
-   * narrow, dark band so the page reads as one site rather than as a
-   * set of unrelated pages. */
-  const dGaps = [];
-  for (let i = 0; i < dWorldKeys.length; i++) {
-    const a = defaultWorlds[dWorldKeys[i]];
-    const b = defaultWorlds[dWorldKeys[(i + 1) % dWorldKeys.length]];
-    if (!a || !b) continue;
-    dGaps.push(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2])));
-  }
-  const dMaxGap = dGaps.length ? Math.max(...dGaps) : 0;
-  check('the default sections each have their own hue family',
-    dMaxGap >= 6, `max ${dMaxGap} units of RGB between neighbours`);
-
   /* Every section must stay dark enough for the bone body copy to read
-   * against it. The lightest one still has to be dark ground. */
+   * against it. */
   const lightest = Math.max(...dWorldKeys.map(k => {
     const c = defaultWorlds[k] || [0, 0, 0];
     return Math.max(...c);
   }));
   check('every default section stays a dark ground', lightest <= 60,
     `lightest channel ${lightest}`);
+
 
   /* The two themes must be clearly different grounds. */
   const themesApart = JSON.parse(await evalJS(

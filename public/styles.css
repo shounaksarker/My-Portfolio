@@ -18,36 +18,23 @@
 
 /* ------------------------------ tokens ---------------------------------- */
 :root {
-  /* plum — the desktop ground. A deep aubergine, not charcoal: the
-   * reference site's hero sits on #211e29 with a violet glow over it,
-   * and the warm charcoal it replaced read as a different product. */
-  --desk:        #211e29;
-  --desk-deep:   #1a1721;
-  --desk-lift:   #2b2734;
-  --desk-line:   #3a3446;
+  /* charcoal — the desktop ground */
+  --desk:        #1b1917;
+  --desk-deep:   #141210;
+  --desk-lift:   #232019;
+  --desk-line:   #2e2a24;
 
-  /* bone — the paper and the text, pulled very slightly toward lilac so
-   * it sits in the plum ground rather than fighting it */
-  --bone:        #fbf1df;
-  --bone-soft:   #e3d9e6;
-  --bone-faint:  #b3a7be;
-  --bone-ghost:  #8a7e96;
+  /* bone — the paper and the text */
+  --bone:        #e9e3d6;
+  --bone-soft:   #cfc7b7;
+  --bone-faint:  #9b9384;
+  --bone-ghost:  #6f695d;
 
-  /* lilac — the accent, carried over from the reference. It replaces the
-   * amber: on a plum ground a warm gold reads as a leftover, whereas
-   * the lilac is part of the same family as the ground itself. */
-  --lilac:       #d7b9ef;
-  --amber:       #d7b9ef;
-  --amber-lit:   #eddcfa;
-  --amber-deep:  #9d7ab9;
-  --amber-wash:  rgba(215, 185, 239, .12);
-
-  /* a warm gold is still needed in a few places — the education desk
-   * and the red/blue of the ruled sheet — so it is kept as its own
-   * token rather than folded into the accent */
-  --gold:        #f4ca88;
-  --gold-lit:    #fbe3b6;
-  --gold-deep:   #a97c3f;
+  /* amber — the only accent */
+  --amber:       #c8892f;
+  --amber-lit:   #e0a94f;
+  --amber-deep:  #8f5f1d;
+  --amber-wash:  rgba(200, 137, 47, .12);
 
   /* ink — the ruled notebook and other light grounds */
   --ink:         #221f1b;
@@ -91,21 +78,18 @@
   --menubar-h: 30px;
 
   /* --- per-section grounds -------------------------------------------
-     Each world sits on its own ground. The values are the reference
-     site's per-section palette: Experience on a near-black warm brown,
-     Projects on a deep green, Workshop on a deep wood brown, the
-     Museum on a plum-grey and Last Call on a violet-black. The hero
-     and the Education section keep their own grounds (the plum and
-     the wooden desk). Scrolling from one section to the next should
-     read as a change of colour. */
-  --world-1: #1a1611;   /* experience — near-black warm  */
-  --world-2: #17231d;   /* projects   — deep green      */
-  --world-3: #201b24;   /* skills     — plum-grey       */
-  --world-4: #1a1611;   /* education  — its own desk     */
-  --world-5: #1f1610;   /* workshop   — deep wood brown */
-  --world-6: #26202a;   /* museum     — plum-grey       */
-  --world-7: #1b1720;   /* readme     — violet-black    */
-  --world-8: #16121d;   /* last call  — violet-black    */
+     The default theme keeps every world on the same charcoal ground, so
+     the default theme reads as one continuous desk. The dusk theme
+     overrides these with a set of near-neighbour indigos, which is
+     where the section-to-section drift lives. */
+  --world-1: #141210;
+  --world-2: #141210;
+  --world-3: #141210;
+  --world-4: #141210;
+  --world-5: #141210;
+  --world-6: #141210;
+  --world-7: #141210;
+  --world-8: #141210;
 }
 
 /* ======================================================================
@@ -245,10 +229,10 @@ button { font: inherit; color: inherit; }
   justify-content: space-between;
   gap: 1rem;
   padding: 0 .75rem;
-  background: rgba(33, 30, 41, .84);
+  background: rgba(20, 18, 16, .82);
   backdrop-filter: saturate(140%) blur(14px);
   -webkit-backdrop-filter: saturate(140%) blur(14px);
-  border-bottom: 1px solid rgba(232, 198, 237, .12);
+  border-bottom: 1px solid rgba(233, 227, 214, .09);
   font-size: .74rem;
   letter-spacing: .01em;
   color: var(--bone-soft);
@@ -350,9 +334,9 @@ button { font: inherit; color: inherit; }
   flex: 0 0 auto;
   border: 1px solid rgba(233, 227, 214, .35);
 }
-/* the plum default */
+/* the charcoal default */
 .theme-toggle__swatch--default {
-  background: radial-gradient(circle at 70% 25%, #51405c, #211e29 68%);
+  background: linear-gradient(135deg, #35322c, #1b1917);
 }
 /* the indigo dusk */
 .theme-toggle__swatch--dusk {
@@ -410,28 +394,15 @@ button { font: inherit; color: inherit; }
   padding-top: var(--menubar-h);
   isolation: isolate;
   background-color: var(--desk);
-}
-
-/* The dot grid lives on its own layer so the diagonal mask fades the
- * texture without dimming the text on top of it. A mask on the
- * container itself would fade every child with it. */
-.desktop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
+  /* the charcoal dot-grid: two offset radial-gradients, no image requests */
   background-image:
-    radial-gradient(circle, rgba(232,198,237,.20) .8px, transparent 1px);
-  background-size: 18px 18px;
-  /* the mask fades the grid in along a diagonal, so the top left is
-     nearly bare and the lower right carries the texture */
-  -webkit-mask-image: linear-gradient(105deg, #0002, #000a 60%, #000);
-  mask-image: linear-gradient(105deg, #0002, #000a 60%, #000);
+    radial-gradient(circle at 1px 1px, rgba(233,227,214,.075) 1px, transparent 0),
+    radial-gradient(circle at 1px 1px, rgba(233,227,214,.035) 1px, transparent 0);
+  background-size: 26px 26px, 26px 26px;
+  background-position: 0 0, 13px 13px;
 }
 
-/* The violet glow over the ground. The reference puts its hotspot at
-   78% across and 38% down, so it sits behind the hero's right column. */
+/* the desktop has a soft warm light from the top-left, like a room lamp */
 .desktop::before {
   content: "";
   position: absolute;
@@ -439,10 +410,8 @@ button { font: inherit; color: inherit; }
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse at 78% 38%,
-      rgba(81, 64, 92, .95) 0%,
-      rgba(51, 43, 64, .92) 29%,
-      transparent 63%);
+    radial-gradient(120% 70% at 12% -6%, rgba(200,137,47,.10), transparent 58%),
+    radial-gradient(90% 60% at 88% 4%, rgba(200,137,47,.05), transparent 60%);
 }
 
 /* ======================================================================
@@ -480,7 +449,7 @@ button { font: inherit; color: inherit; }
   width: 7px; height: 7px;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 0 3px rgba(215,185,239,.16);
+  box-shadow: 0 0 0 3px rgba(200,137,47,.16);
   flex: 0 0 auto;
 }
 
@@ -632,7 +601,7 @@ button { font: inherit; color: inherit; }
   left: 50%; bottom: 2%;
   width: 78%; height: 16%;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(215,185,239,.22), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(200,137,47,.20), transparent 70%);
   filter: blur(8px);
   pointer-events: none;
 }
@@ -685,13 +654,14 @@ button { font: inherit; color: inherit; }
   margin: 0 auto clamp(1.4rem, 3vw, 2.4rem);
   max-width: 1560px;
   border-radius: 12px;
-  border: 1px solid rgba(232, 198, 237, .12);
-  /* each world sits on its own slightly different plum, so scrolling
-   * from one section to the next reads as a change of colour */
+  border: 1px solid rgba(233, 227, 214, .10);
+  /* each world sits on its own ground — in the default theme that is
+   * the same charcoal throughout, and in the dusk theme a set of
+   * near-neighbour indigos */
   background: var(--section-tint, var(--desk-deep));
   box-shadow:
-    0 1px 0 rgba(232, 198, 237, .07) inset,
-    0 26px 60px rgba(10, 8, 18, .55);
+    0 1px 0 rgba(233, 227, 214, .06) inset,
+    0 26px 60px rgba(0, 0, 0, .5);
   /* clip, not hidden: it still rounds the corners for the window chrome
    * but it does not become a scroll container, which would stop the
    * sticky job timeline from working inside the section. */
@@ -703,9 +673,9 @@ button { font: inherit; color: inherit; }
   align-items: center;
   gap: .8rem;
   padding: .5rem .8rem;
-  background: linear-gradient(180deg, #2e2937, #221e2b);
-  border-bottom: 1px solid rgba(10, 8, 18, .6);
-  box-shadow: 0 1px 0 rgba(232, 198, 237, .07);
+  background: linear-gradient(180deg, #2b2721, #201d19);
+  border-bottom: 1px solid rgba(0, 0, 0, .55);
+  box-shadow: 0 1px 0 rgba(233, 227, 214, .06);
   min-height: 38px;
 }
 
@@ -798,19 +768,16 @@ button { font: inherit; color: inherit; }
 /* ======================================================================
    TERMINAL — a real Mac Terminal window
    ================================================================== */
-/* The terminal keeps its own palette — a terminal should look like a
- * terminal, whatever mood the rest of the desk is in. The reference
- * gives it a dark plum rather than a charcoal. */
 .window--terminal {
-  background: #2a2033;
-  border-color: rgba(232, 198, 237, .14);
+  background: #14120f;
+  border-color: rgba(233, 227, 214, .12);
 }
-.window--terminal .window__bar { background: linear-gradient(180deg, #372a44, #291f31); }
+.window--terminal .window__bar { background: linear-gradient(180deg, #33302a, #262420); }
 
 .term {
   background:
-    radial-gradient(120% 80% at 50% 0%, rgba(215, 185, 239, .07), transparent 60%),
-    #201827;
+    radial-gradient(120% 80% at 50% 0%, rgba(200,137,47,.05), transparent 60%),
+    #100e0c;
 }
 
 .term__screen {
@@ -822,10 +789,10 @@ button { font: inherit; color: inherit; }
   line-height: 1.62;
   color: var(--bone-soft);
   scrollbar-width: thin;
-  scrollbar-color: #453a52 transparent;
+  scrollbar-color: #3a352d transparent;
 }
 .term__screen::-webkit-scrollbar { width: 9px; }
-.term__screen::-webkit-scrollbar-thumb { background: #453a52; border-radius: 9px; }
+.term__screen::-webkit-scrollbar-thumb { background: #3a352d; border-radius: 9px; }
 .term__screen::-webkit-scrollbar-track { background: transparent; }
 
 .term__line { display: block; white-space: pre-wrap; word-break: break-word; }
@@ -900,8 +867,8 @@ button { font: inherit; color: inherit; }
   justify-content: space-between;
   gap: .7rem;
   padding: .55rem clamp(.9rem, 2.4vw, 1.5rem) .8rem;
-  border-top: 1px solid rgba(232, 198, 237, .07);
-  background: #201827;
+  border-top: 1px solid rgba(233, 227, 214, .06);
+  background: #14120f;
 }
 .term__hint {
   margin: 0;
@@ -1486,7 +1453,7 @@ button { font: inherit; color: inherit; }
   border: 1px solid var(--desk-line);
   border-left: 3px solid var(--amber-deep);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(32, 28, 22, .92), rgba(22, 19, 15, .92));
+  background: linear-gradient(180deg, rgba(35, 32, 25, .9), rgba(20, 18, 16, .9));
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .proj:hover { border-left-color: var(--amber); transform: translateX(2px); }
@@ -2011,7 +1978,7 @@ button { font: inherit; color: inherit; }
    ================================================================== */
 .world--workshop .world__body {
   background:
-    radial-gradient(90% 70% at 20% 0%, rgba(215,185,239,.07), transparent 60%),
+    radial-gradient(90% 70% at 20% 0%, rgba(200,137,47,.07), transparent 60%),
     repeating-linear-gradient(to bottom, transparent 0 23px, rgba(232,198,237,.018) 23px 24px);
 }
 
@@ -2082,7 +2049,7 @@ button { font: inherit; color: inherit; }
   padding: .5rem .65rem;
   border-radius: 6px;
   border: 1px solid var(--desk-line);
-  background: #1b1826;
+  background: #0f0e0c;
   color: var(--bone);
   font-family: var(--mono);
   font-size: .82rem;
@@ -2160,7 +2127,7 @@ button { font: inherit; color: inherit; }
    ================================================================== */
 .world--museum .world__body {
   background:
-    radial-gradient(70% 60% at 80% 0%, rgba(215,185,239,.08), transparent 62%);
+    radial-gradient(70% 60% at 80% 0%, rgba(200,137,47,.08), transparent 62%);
 }
 
 .museum { display: grid; gap: clamp(1.6rem, 3.4vw, 2.8rem); }
@@ -2285,8 +2252,7 @@ button { font: inherit; color: inherit; }
 /* ======================================================================
    CAT readme — a tucked-away panel
    ================================================================== */
-/* the readme panel is a darker inset inside its own ground */
-.world--cat .world__body { background: rgba(12, 10, 16, .55); }
+.world--cat .world__body { background: var(--desk-deep); }
 
 .catpanel {
   display: grid;
@@ -2316,7 +2282,7 @@ button { font: inherit; color: inherit; }
   padding: 1.1rem 1.3rem;
   border-radius: 10px;
   border: 1px solid var(--desk-line);
-  background: #1b1826;
+  background: #0f0e0c;
   font-family: var(--mono);
   font-size: .78rem;
   line-height: 1.72;
@@ -2336,7 +2302,7 @@ button { font: inherit; color: inherit; }
    ================================================================== */
 .world--lastcall .world__body {
   background:
-    radial-gradient(80% 70% at 20% 0%, rgba(215,185,239,.10), transparent 62%);
+    radial-gradient(80% 70% at 20% 0%, rgba(200,137,47,.10), transparent 62%);
 }
 
 .pass {
@@ -2461,14 +2427,14 @@ button { font: inherit; color: inherit; }
   gap: .35rem;
   padding: .45rem .55rem calc(.45rem + env(safe-area-inset-bottom, 0px));
   border-radius: 16px 16px 0 0;
-  background: rgba(30, 27, 38, .74);
+  background: rgba(24, 21, 18, .68);
   backdrop-filter: saturate(150%) blur(18px);
   -webkit-backdrop-filter: saturate(150%) blur(18px);
-  border: 1px solid rgba(232, 198, 237, .15);
+  border: 1px solid rgba(233, 227, 214, .13);
   border-bottom: 0;
   box-shadow:
-    0 1px 0 rgba(232, 198, 237, .12) inset,
-    0 16px 40px rgba(8, 6, 14, .6);
+    0 1px 0 rgba(233, 227, 214, .10) inset,
+    0 16px 40px rgba(0, 0, 0, .55);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -2514,7 +2480,7 @@ button { font: inherit; color: inherit; }
   border-color: var(--amber-deep);
   box-shadow:
     inset 0 1px 0 rgba(233, 227, 214, .12),
-    0 0 0 1px rgba(215, 185, 239, .18),
+    0 0 0 1px rgba(200, 137, 47, .18),
     0 3px 8px rgba(0, 0, 0, .4);
 }
 .dock__item.is-active::after {
@@ -2647,7 +2613,7 @@ button { font: inherit; color: inherit; }
 
 .ask__privacy {
   border-bottom: 1px solid var(--desk-line);
-  background: rgba(215, 185, 239, .05);
+  background: rgba(200, 137, 47, .05);
 }
 
 .ask__privacy-toggle {

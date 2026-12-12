@@ -597,3 +597,53 @@ colour is compared against the ground's, and the check fails if the gap
 drops below 120. A computed-style check would not have caught it — the
 computed colour was correct the whole time; only the painted pixels were
 wrong.
+
+---
+
+## 10. The palette change was reverted — and why that is worth recording
+
+The plum palette in section 9 was **rolled back**. After seeing it, the owner
+said the dusk theme was fine but the default should go back to the original
+warm charcoal. The default theme is now:
+
+| | Restored to |
+|---|---|
+| Ground | `#1b1917` charcoal |
+| Deep ground | `#141210` |
+| Grid | Bone dots, 26px, two offset radial-gradients |
+| Accent | `#c8892f` amber |
+| Text | `#e9e3d6` bone |
+| Terminal | `#14120f` with a `#100e0c` screen |
+| Title bars | `linear-gradient(180deg, #2b2721, #201d19)` |
+| Menu bar / dock | `rgba(20,18,16,.82)` / `rgba(24,21,18,.68)` |
+
+The robot SVG, the favicon and the `theme-color` meta tag went back with it.
+
+**What was kept.** The dusk theme is untouched — the indigo ground, the
+violet glow, the periwinkle accent and the per-section drift across a set
+of near-neighbour indigos. The theme switch, the persistence, the no-flash
+boot and the 44px mobile touch target all stay.
+
+**The per-section colour drift now lives only in the dusk theme.** The
+default theme puts every world on the same charcoal, so the page reads as
+one continuous desk; the drift is the dusk theme's own feature.
+
+**Two things were learned from the reverted pass and have been kept:**
+
+1. *The hero copy must be measured against the ground, not just against
+   the computed style.* The mask bug in section 9 was invisible to every
+   computed-style check, because the computed colour was correct the whole
+   time and only the painted pixels were wrong. A check now compares the
+   hero text's luminance against the ground's and fails below a gap of
+   120. That check is worth more than the palette it was written for.
+
+2. *The theme switch needs no rework.* Two themes on one document with a
+   `data-theme` attribute and a scoped stylesheet turned out to be
+   cheap, so the default theme can stay exactly as it was without costing
+   the dusk theme anything.
+
+**A note for anyone reading the history:** commit `06dda2a` replaced the
+default palette with the reference plum, and the commit after it reverted
+that. The two commits together are the whole story — the plum version is
+still in the history if it is ever wanted back, and it can be reapplied
+without disturbing the dusk theme.

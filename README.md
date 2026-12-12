@@ -53,39 +53,25 @@ never shows a flash of the other ground.
 
 | | Default | Dusk |
 |---|---|---|
-| Ground | Plum `#211e29` | Deep indigo `#2b2a45` |
-| Grid | Lilac dots, faded by a diagonal mask | Lilac dots |
-| Light | Violet glow from the upper right | Violet glow from the upper right |
-| Accent | Lilac `#d7b9ef` | Periwinkle `#9fb4f0` |
-| Text | Cream `#fbf1df` | Cream, unchanged |
+| Ground | Warm charcoal `#1b1917` | Deep indigo `#2b2a45` |
+| Grid | Bone dots, 26px | Lilac dots, 26px |
+| Light | Warm lamp from the top left | Violet glow from the top right |
+| Accent | Amber `#c8892f` | Periwinkle `#9fb4f0` |
+| Text | Bone `#e9e3d6` | Bone, unchanged |
 | Paper | Cream | Cream, unchanged |
 
-The default theme reproduces the reference site at `localhost:3030`: a plum
-ground with a violet glow over it and a fine lilac dot grid that fades in
-along a diagonal. The grid lives on its own layer rather than on the
-container, because a mask on the container would fade the hero copy along
-with the texture — the text has to stay bright against the ground.
+The default theme is the warm charcoal desk the site has always had, with
+the amber accent and the bone dot grid. It stays on one ground throughout,
+so the page reads as a single continuous desk.
 
-**Every section gets its own ground.** The default theme borrows the
-reference's per-section palette, so each world is its own colour family and
-scrolling from one to the next is unmistakable:
-
-| Section | Ground | Family |
-|---|---|---|
-| Hero | `#211e29` | plum |
-| Experience | `#1a1611` | near-black warm |
-| Projects | `#17231d` | deep green |
-| Skills | `#201b24` | plum-grey |
-| Education | — | its own wooden desk |
-| Workshop | `#1f1610` | deep wood brown |
-| Museum | `#26202a` | plum-grey |
-| readme | `#1b1720` | violet-black |
-| Last Call | `#16121d` | violet-black |
-
-The dusk theme keeps the smaller drift it had — a set of near-neighbour
-indigos, where the largest gap between neighbouring sections is 13 units of
-RGB. The Education section keeps its wood desk in both themes, because the
-paper is the subject there.
+**The dusk theme is where the per-section colour lives.** Each world reads
+its own `--world-N` token, and the dusk theme spreads them across a set of
+near-neighbour indigos — from a violet-leaning indigo to a blue-leaning one
+— so scrolling from one section to the next reads as a change of colour.
+The drift is deliberately small: the largest gap between neighbouring
+sections is 13 units of RGB, which is felt rather than seen. The Education
+section keeps its wood desk in both themes, because the paper is the subject
+there.
 
 The dusk skin lives in its own file, `public/theme-dusk.css`, so the default
 theme's stylesheet is untouched when the dusk theme is not in use. The theme
@@ -207,7 +193,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**328 checks passed. 0 failed.**
+**325 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -261,14 +247,12 @@ local server.
 | The chosen theme is remembered across a reload | ✅ |
 | Every world sits on its own colour in the dusk theme | ✅ 7 distinct of 7 |
 | The section colours drift only a little from each other | ✅ max 13 units of RGB |
-| The default ground is the reference plum `#211e29` | ✅ rgb(33, 30, 41) |
-| The default ground carries the fine lilac dot grid | ✅ 18px |
-| The dot grid is faded in by a diagonal mask | ✅ 105deg |
-| The hero text is not dimmed by the dot-grid mask | ✅ luminance gap 210 |
-| The violet glow sits over the ground | ✅ 78% 38% |
-| The default accent is the reference lilac `#d7b9ef` | ✅ |
-| The default sections each have their own hue family | ✅ max 26 units |
-| Every default section stays a dark ground | ✅ lightest channel 42 |
+| The default ground is the warm charcoal `#1b1917` | ✅ rgb(27, 25, 23) |
+| The default ground carries the bone dot grid | ✅ 26px |
+| The default accent is the original amber `#c8892f` | ✅ |
+| The hero text is not dimmed by the ground texture | ✅ luminance gap 210 |
+| Every world shares the one charcoal ground in the default theme | ✅ 1 distinct |
+| The dusk desktop ground is an indigo rather than charcoal | ✅ rgb(43, 42, 69) |
 | The two themes are clearly different grounds | ✅ gap 28 |
 | The dusk ground is an indigo rather than charcoal | ✅ rgb(43, 42, 69) |
 | Dusk body copy keeps a readable contrast ratio | ✅ 7.47 |
@@ -310,8 +294,8 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 29,080 | 6,878 | 23% |
-| `styles.css` | 90,711 | 20,402 | 22% |
+| `index.html` | 29,080 | 6,879 | 23% |
+| `styles.css` | 88,833 | 19,741 | 22% |
 | `theme-dusk.css` | 5,309 | 1,541 | 29% |
 | `public-content.js` | 76,429 | 21,192 | 27% |
 | `app.js` | 56,516 | 14,510 | 25% |
@@ -319,7 +303,7 @@ compress, so the gzip column is what a compressing host would deliver.
 | `jarvis.js` | 30,372 | 9,046 | 29% |
 | `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
 | `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
-| **Total** | **540,053 (527.4 KB)** | **258,790 (252.7 KB)** | **48%** |
+| **Total** | **538,175 (525.6 KB)** | **258,130 (252.1 KB)** | **48%** |
 
 The three project plates are hand-written SVG. The five certificates are the
 real documents, resized to 900px wide and re-encoded as JPEG, which is where
