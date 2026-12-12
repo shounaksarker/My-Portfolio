@@ -703,6 +703,10 @@ button { font: inherit; color: inherit; }
   position: sticky;
   top: var(--menubar-h);
   z-index: 5;
+  /* The title is a script face at 1.5rem, which needs a little more
+   * vertical room than the caption-sized window bar. */
+  padding-top: .6rem;
+  padding-bottom: .6rem;
   /* Square corners: once the bar is pinned the world's own top edge has
    * scrolled away, and rounded corners there would leave two notches
    * showing the desktop through. The world's rounded top is drawn by
@@ -763,17 +767,21 @@ button { font: inherit; color: inherit; }
 }
 .world__bar--paper .world__title { color: var(--ink); }
 
-/* Each world gets its own display face, the way the reference portfolio
-   gives every app a signature type. Sizes stay as the window bar set them,
-   so the bar composition is untouched. */
-.world--experience .world__title { font-family: var(--font-condensed); letter-spacing: .06em; }
-.world--projects   .world__title { font-family: var(--font-black); letter-spacing: .01em; }
-.world--skills     .world__title { font-family: var(--font-tech); letter-spacing: .04em; }
-.world--notebook   .world__title { font-family: var(--font-scribe); font-size: 1.05rem; }
-.world--workshop   .world__title { font-family: var(--font-sharp); letter-spacing: .03em; }
-.world--museum     .world__title { font-family: var(--font-literary); font-weight: 800; letter-spacing: .01em; }
-.world--cat        .world__title { font-family: var(--font-marker); font-size: 1rem; }
-.world--terminal   .world__title { font-family: var(--font-tech); }
+/* Every world's title bar is written in the same hand. The owner asked
+ * for them all to match the Education section's title, which reads as a
+ * hand-written label rather than a system caption, and for one fixed
+ * size across the lot so the bars line up with each other. The scribe
+ * face is Caveat, with a script fallback behind it.
+ *
+ * The terminal window keeps its own caption: it is a different window
+ * type, not one of the world's section bars. */
+.world__title {
+  font-family: var(--font-scribe);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  line-height: 1.1;
+}
 
 .window__title-icon { color: var(--amber); margin-right: .35rem; }
 
@@ -1143,12 +1151,16 @@ button { font: inherit; color: inherit; }
   align-self: stretch;
   min-height: 0;
 }
+/* The rail clears the world's own sticky title bar, which hangs below the
+ * menu bar, and then sits a little lower again so it does not crowd it.
+ * The padding gives the rail room to breathe under the bar. */
 .exp__sticky {
   position: sticky;
-  top: calc(var(--menubar-h) + 1.6rem);
-  max-height: calc(100vh - var(--menubar-h) - 3.4rem);
+  top: calc(var(--menubar-h) + var(--bar-h, 38px) + 2.2rem);
+  max-height: calc(100vh - var(--menubar-h) - var(--bar-h, 38px) - 4rem);
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-top: .9rem;
 }
 
 /* The rail mirrors the records: a dot on a line for each role. The
@@ -1465,6 +1477,8 @@ button { font: inherit; color: inherit; }
     position: static;
     max-height: none;
     overflow-y: visible;
+    /* the clearance above it was only needed while it was pinned */
+    padding-top: 0;
   }
   /* On narrow screens the rail becomes a compact index strip so it does
    * not compete with the collapsible records below it. */
@@ -2208,11 +2222,49 @@ button { font: inherit; color: inherit; }
   color: var(--amber);
 }
 
-/* The certificates hang as framed exhibits on a gallery wall. */
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(clamp(220px, 26vw, 330px), 1fr));
+/* The certificates hang as framed exhibits on a gallery wall, and the
+ * wall scrolls past on its own. The viewport clips the track, and the
+ * track holds the set twice so the run has somewhere to go when it
+ * wraps round. */
+.carousel {
+  position: relative;
+  overflow: hidden;
+  /* The wall runs to the edge of the section's own padding, so a
+   * certificate can travel off it and come back. The bleed matches the
+   * world's body padding exactly, so it never pushes past the page. */
+  margin-inline: calc(-1 * clamp(1.1rem, 3vw, 2.6rem));
+  padding-inline: clamp(1.1rem, 3vw, 2.6rem);
+  /* The plaques sit under the frames, and the dock floats over the
+   * bottom of the screen. This padding keeps the plaque row clear of
+   * the dock's usual resting place. */
+  padding-bottom: 5.5rem;
+  margin-bottom: -3.5rem;
+  /* A soft edge on both sides, so the wall fades rather than being cut. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4rem, #000 calc(100% - 4rem), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 4rem, #000 calc(100% - 4rem), transparent 100%);
+}
+
+.carousel__track {
+  display: flex;
+  align-items: stretch;
+  /* The gap is also the pause before the loop: the last exhibit is
+   * followed by a space, and then the first one comes round again. */
   gap: clamp(1.4rem, 3vw, 2.6rem);
+  width: max-content;
+  padding-right: clamp(1.4rem, 3vw, 2.6rem);
+  will-change: transform;
+  /* The motion is done in script, so there is no CSS animation to sync
+   * with the wrap. */
+  transform: translate3d(0, 0, 0);
+}
+
+.carousel__hint {
+  margin: .9rem 0 0;
+  font-family: var(--mono);
+  font-size: .64rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--bone-ghost);
 }
 
 .exhibit {
@@ -2220,6 +2272,10 @@ button { font: inherit; color: inherit; }
   display: grid;
   grid-template-rows: auto 1fr;
   gap: .85rem;
+  /* Every exhibit is the same width, so the wall reads as a strip of
+   * equal frames and the wrap lands exactly where it started. */
+  flex: 0 0 clamp(240px, 26vw, 330px);
+  width: clamp(240px, 26vw, 330px);
 }
 
 /* The frame: a mount, a hairline, and a shadow so the picture looks
@@ -2233,6 +2289,12 @@ button { font: inherit; color: inherit; }
   box-shadow:
     0 1px 0 rgba(255, 255, 255, .06) inset,
     0 14px 30px rgba(0, 0, 0, .45);
+  /* Every frame is the same height, so the wall reads as a row of equal
+   * frames and the certificates line up with one another. */
+  height: clamp(180px, 21vw, 250px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
 }
 .exhibit__frame::after {
   /* the hanging wire */
@@ -2246,8 +2308,13 @@ button { font: inherit; color: inherit; }
 }
 .exhibit__img {
   display: block;
+  /* The certificates are all 900px wide but not all the same height, so
+   * the picture is fitted inside a frame of one fixed size rather than
+   * being cropped. Every frame ends up the same size and no certificate
+   * loses any of its edges. */
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   border: 1px solid rgba(0, 0, 0, .5);
   border-radius: 1px;
   background: #fbf9f3;
@@ -2294,7 +2361,17 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 760px) {
-  .gallery { grid-template-columns: minmax(0, 1fr); }
+  /* On a narrow screen the frames are smaller, but they stay the same
+   * size as one another and the wall keeps running. */
+  .exhibit {
+    flex-basis: clamp(190px, 58vw, 250px);
+    width: clamp(190px, 58vw, 250px);
+  }
+  .exhibit__frame { height: clamp(150px, 42vw, 200px); }
+  .carousel {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent 100%);
+  }
 }
 
 /* A recognition entry has no image, so it keeps a plain two-column text

@@ -807,3 +807,86 @@ releases once its section is read, that none releases before 80% or holds on
 past it, that a released bar is genuinely out of the strip, that the next bar
 does take over while the previous one lifts away, that the two never cross,
 and that a jump to a section leaves its content below its bar.
+
+---
+
+## 14. Four changes the owner asked for
+
+Four separate requests, all behaviour and colour. **No new facts were
+introduced** — nothing here changes what the site claims, so every content
+claim above still stands.
+
+### 14.1 The job timeline hangs lower
+
+The Experience rail was stuck to the top of the screen, level with the menu
+bar. With the world's own title bar now pinned below the menu bar, the rail
+was sitting under it. It now hangs **lower still** — below the bar, with
+about 41px of clear space — and carries a little padding of its own, so the
+two do not crowd each other.
+
+The rail's `top` offset is written in terms of the menu bar height and the
+bar height, so it follows the bar rather than guessing at a number.
+
+### 14.2 Every world title is the same hand
+
+The owner liked the way the Education section's title was written and asked
+for **every** section title to look like that, with the size fixed at 1.5rem
+across the lot.
+
+The eight world titles were each in their own display face — Bebas Neue,
+Archivo Black, Share Tech Mono, Caveat, Chakra Petch, Playfair Display,
+Permanent Marker. They are now all Caveat at 1.5rem.
+
+The seven fonts are all still loaded and all still used, by the section
+*content* — headings, badges and labels keep their own faces. Only the title
+bars were unified. The terminal window's own caption is a different thing
+from a world's title bar and was left alone.
+
+**The checks were rewritten, not loosened.** They used to assert that each
+world had its *own* face, which is the opposite of what was asked. They now
+assert that every title shares one face, that the face is the education
+hand, and that every title is the same size — and then each world is
+checked individually, so a single outlier still fails.
+
+### 14.3 The Museum wall scrolls on its own
+
+The five certificates used to sit in a static grid. They now run past in a
+continuous horizontal carousel, and the first one comes round again after the
+last.
+
+**How the loop works.** The track holds the certificates **twice**: once for
+the display, and once more as the run-up. The carousel scrolls the track
+left and, once it has travelled exactly one set's width, puts it back where
+it started. Because the second copy is in exactly the place the first one
+was, the jump cannot be seen. The gap between the last exhibit and the start
+of the next copy is the pause before the wrap.
+
+**The speed is 26px per second** — slow enough to read a plaque. Hovering
+over the wall stops it; moving the mouse away starts it again.
+
+**All five frames are the same size.** The certificates are all 900px wide
+but their heights run from 471px to 693px, so each frame has a fixed height
+and the picture is fitted inside it with `object-fit: contain`. No
+certificate loses any of its edges and every frame matches.
+
+**The repeated copies are hidden from assistive technology.** They are
+`aria-hidden` and their images carry no alt text — a decorative repeat is
+not a second certificate. Only the five real exhibits are announced,
+numbered and counted. The alt-text check was changed to allow an empty alt
+on an image inside an `aria-hidden` subtree; it was not weakened for
+anything else.
+
+### 14.4 The deep theme's boxes are violet
+
+In the charcoal theme the surfaces that sit on the desk — the project cards,
+the boarding pass, the museum frames — are warm brown. Left alone in the
+deep theme they stayed brown, and a chocolate-coloured box on a violet
+ground reads as a mistake rather than as a material.
+
+Each of them now takes the same violet the rest of the theme uses, one step
+lighter than the ground so they still read as separate surfaces. The lilac
+accent stays the accent; only the surface changes.
+
+The check for this is a colour one, not a look one: every box's background
+must have blue as its strongest channel, and none may be red-dominant. A
+brown box cannot pass it.

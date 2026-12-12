@@ -29,18 +29,17 @@ placeholder images, no generic card grid.
 | Experience | Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
 | Education | A dark wood desk with a torn paper sheet on top — the degree and the two earlier records as pastel index cards (cream, mint, pink) held down with plain yellow tape, over a blue dashed timeline from SSC to Software with a round *engineering notebook* stamp |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
-| Museum | The real certificates, framed as exhibits on a gallery wall, each with its own plaque |
+| Museum | The real certificates, framed as exhibits on a gallery wall that **scrolls past on its own**, each with its own plaque |
 | Last Call | A visible, plain contact block: **email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
 on desktop and on a phone.
 
-Each world carries its own display face, the way the reference portfolio gives
-every app a signature type — Bebas Neue for Experience, Archivo Black for
-Projects, Share Tech Mono for Skills, Caveat for Education, Chakra Petch for
-Workshop, Playfair Display for the Museum, Permanent Marker for `readme.txt`.
-The fonts load from the Google Fonts CDN without blocking the first paint,
-and every face has a system fallback behind it.
+Every world's title bar is written in the **same hand** — the Education
+section's script face, Caveat, at one fixed size of 1.5rem — so the bars read
+as a set rather than as eight unrelated captions. The face loads from the
+Google Fonts CDN without blocking the first paint, and has a script fallback
+behind it.
 
 ### Each section's title bar is sticky
 
@@ -123,6 +122,51 @@ charcoal theme's stylesheet is untouched when the deep theme is not in use.
 The theme only ever changes colour — no layout rule is themed, so contrast
 and spacing are identical in both.
 
+**The boxes on the ground are violet too.** In the charcoal theme the
+surfaces that sit on the desk — the project cards, the boarding pass, the
+museum frames — are warm brown. Left alone in the deep theme they keep that
+brown, and a chocolate-coloured box on a violet ground reads as a mistake
+rather than as a material. The deep theme gives each of them the same
+violet the rest of the theme uses, one step lighter than the ground so they
+still read as separate surfaces. The lilac accent stays the accent; only the
+surface changes.
+
+---
+
+## The museum wall
+
+The Museum section's five certificates do not sit in a static grid. They run
+past **on their own**, in a continuous horizontal carousel, and when the last
+one leaves the first one comes round again.
+
+| | |
+|---|---|
+| Speed | 26px per second — slow enough to read a plaque |
+| Hover | The wall stops; it starts again when the mouse leaves |
+| Loop | Seamless — the track never travels more than one set's width |
+| Gap | 41px of space before the run wraps round |
+| Size | Every frame is the same size, and every picture is fitted inside it |
+
+**How the loop works.** The track holds the certificates **twice**: once for
+the display, and once more as the run-up. The carousel scrolls the track to
+the left and, once it has travelled exactly one set's width, it puts the
+track back where it started. Because the second copy is sitting in exactly
+the place the first one was, the jump cannot be seen. The gap between the
+last exhibit and the start of the next copy is the pause before the wrap, so
+the first certificate is always preceded by a space rather than by the end of
+the last one.
+
+**All five frames are the same size.** The certificates are all 900px wide
+but their heights run from 471px to 693px, so a fixed height frame with the
+picture fitted inside it (`object-fit: contain`) gives every frame the same
+size without cropping any certificate's edges.
+
+**The repeated copies are invisible to assistive technology.** They are
+marked `aria-hidden`, and their images carry no alt text — a decorative
+repeat is not a second certificate. Only the five real exhibits are
+announced, numbered and counted.
+
+---
 ---
 
 ## Editing the content
@@ -238,7 +282,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**344 checks passed. 0 failed.**
+**363 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -326,6 +370,15 @@ local server.
 | Museum — every certificate is a framed exhibit with a real photo | ✅ 5 of 5 |
 | Museum — each exhibit is numbered and names its issuer | ✅ Exhibit 01–05 |
 | Museum — the gallery shows all five certificates | ✅ |
+| Museum — the wall is a carousel that holds the set twice | ✅ 5 + 5 repeats |
+| Museum — the repeated copies are hidden from assistive tech | ✅ aria-hidden |
+| Museum — every frame is the same size, every picture fitted inside | ✅ one size |
+| Museum — the wall moves on its own at a readable pace | ✅ 26px/s |
+| Museum — the wall stops on hover and starts again on leave | ✅ |
+| Museum — the wall never travels past one set, so the wrap is seamless | ✅ 24 samples |
+| Every world title is the same face at the same size | ✅ Caveat, 24px |
+| The job timeline hangs clear of the world's title bar | ✅ 41px |
+| The deep theme's boxes are violet, not chocolate brown | ✅ 3 of 3 |
 | FinTracker card reads as Live, with a "Live app" link | ✅ no staging wording |
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
@@ -377,6 +430,10 @@ has a plain system fallback in the `font-family` stack, so the page still
 reads correctly if the CDN is unreachable. The fonts themselves are not in
 the transfer table above because they are fetched from the CDN rather than
 from this server.
+
+All seven are still used, by the section *content* — headings, badges and
+labels keep their own faces. Only the eight world **title bars** were
+unified, onto Caveat at 1.5rem.
 
 ---
 

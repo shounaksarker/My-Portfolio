@@ -1271,7 +1271,14 @@ function check(name, pass, detail) {
   /* ---------------- 7. accessibility basics ---------------- */
   const a11y = await evalJS(
     `(function(){
-      var noAlt = Array.from(document.querySelectorAll('img')).filter(function(i){return !i.alt;}).length;
+      /* An image inside an aria-hidden subtree is a decorative repeat and
+       * is allowed to have an empty alt. Every other image must name
+       * itself. */
+      var noAlt = Array.from(document.querySelectorAll('img')).filter(function(i){
+        if(i.alt) return false;
+        if(i.closest('[aria-hidden="true"]')) return false;
+        return true;
+      }).length;
       var unlabeledInputs = Array.from(document.querySelectorAll('input')).filter(function(i){
         if(i.type==='hidden') return false;
         var id=i.id;
@@ -1342,10 +1349,12 @@ function check(name, pass, detail) {
   check('the project illustration sits to the right of the text',
     ps.figLeft >= ps.mainRight - 2 && ps.figWidth > 80, projSide);
 
-  /* Every certificate must carry its own image. */
+  /* Every certificate must carry its own image. The carousel holds the
+   * set twice so the run has somewhere to go when it wraps round, but the
+   * second copy is a visual repeat and is not counted as an exhibit. */
   const certImgs = await evalJS(
     `(function(){
-      return Array.from(document.querySelectorAll('.exhibit')).map(function(c){
+      return Array.from(document.querySelectorAll('.exhibit:not(.exhibit--repeat)')).map(function(c){
         var img = c.querySelector('.exhibit__img');
         return {
           title: (c.querySelector('.exhibit__title')||{}).textContent || '',
@@ -1353,7 +1362,8 @@ function check(name, pass, detail) {
           issuer: (c.querySelector('.exhibit__issuer')||{}).textContent || '',
           src: img ? img.getAttribute('src') : null,
           ok: img ? img.complete && img.naturalWidth > 0 : false,
-          alt: img ? img.alt : null
+          alt: img ? img.alt : null,
+          repeat: false
         };
       });
     })()`
@@ -1375,6 +1385,147 @@ function check(name, pass, detail) {
   check('the gallery shows all five certificates',
     Array.isArray(certImgs) && certImgs.length === 5,
     Array.isArray(certImgs) ? `${certImgs.length} exhibits` : 'none');
+
+  /* ---------------- the museum carousel ---------------- */
+  const carouselState = JSON.parse(await evalJS(
+    `(function(){
+      var vp=document.querySelector('.carousel');
+      var track=vp && vp.querySelector('.carousel__track');
+      if(!vp||!track) return JSON.stringify({missing:true});
+      var all=Array.from(track.querySelectorAll('.exhibit'));
+      var repeats=Array.from(track.querySelectorAll('.exhibit--repeat'));
+      var real=all.filter(function(e){return !e.classList.contains('exhibit--repeat');});
+      var frames=Array.from(track.querySelectorAll('.exhibit__frame')).map(function(f){
+        var r=f.getBoundingClientRect();
+        return {w:Math.round(r.width),h:Math.round(r.height)};
+      });
+      var imgs=Array.from(track.querySelectorAll('.exhibit__img')).map(function(i){
+        var r=i.getBoundingClientRect();
+        return {w:Math.round(r.width),h:Math.round(r.height),
+                fit:getComputedStyle(i).objectFit};
+      });
+      var cs=getComputedStyle(track);
+      return JSON.stringify({
+        missing:false,
+        total:all.length, real:real.length, repeats:repeats.length,
+        repeatHidden:repeats.every(function(r){return r.getAttribute('aria-hidden')==='true';}),
+        transform:cs.transform,
+        trackWidth:Math.round(track.getBoundingClientRect().width),
+        viewportWidth:Math.round(vp.getBoundingClientRect().width),
+        frames:frames, imgs:imgs,
+        gap:cs.gap,
+        overflow:getComputedStyle(vp).overflowX
+      });
+    })()`
+  ));
+
+  check('the museum wall is a carousel', !carouselState.missing, 'carousel found');
+
+  check('the wall holds the set twice so the run can wrap round',
+    !carouselState.missing && carouselState.repeats === 5 && carouselState.real === 5,
+    `${carouselState.real} exhibits + ${carouselState.repeats} repeats`);
+
+  check('the repeated copies are hidden from assistive technology',
+    !carouselState.missing && carouselState.repeatHidden,
+    carouselState.repeatHidden ? 'all repeats are aria-hidden' : 'a repeat is exposed');
+
+  check('the wall clips the run', !carouselState.missing && carouselState.overflow === 'hidden',
+    `overflow-x: ${carouselState.overflow}`);
+
+  check('every certificate frame is the same size',
+    !carouselState.missing && carouselState.frames.length > 0 &&
+    new Set(carouselState.frames.map((f) => `${f.w}x${f.h}`)).size === 1,
+    [...new Set(carouselState.frames.map((f) => `${f.w}x${f.h}`))].join(', '));
+
+  check('every certificate picture is fitted inside its frame',
+    !carouselState.missing && carouselState.imgs.length > 0 &&
+    carouselState.imgs.every((i) => i.fit === 'contain'),
+    [...new Set(carouselState.imgs.map((i) => i.fit))].join(', '));
+
+  check('there is a gap before the wall wraps round',
+    !carouselState.missing && parseFloat(carouselState.gap) > 0,
+    `gap: ${carouselState.gap}`);
+
+  /* The wall has to actually move, and it has to move slowly enough to
+   * read a plaque. It has to stop when the mouse is over it and start
+   * again when the mouse leaves. */
+  const trackX = async () => JSON.parse(await evalJS(
+    `(function(){
+      var t=document.querySelector('.carousel__track');
+      if(!t) return JSON.stringify({x:0});
+      var m=new DOMMatrixReadOnly(getComputedStyle(t).transform);
+      return JSON.stringify({x:Math.round(m.m41)});
+    })()`
+  ));
+
+  /* The wall only runs while it is on screen, so it is brought into view
+   * before it is measured. */
+  await evalJS(`document.querySelector('#museum').scrollIntoView({behavior:'instant', block:'center'}); 1`);
+  await sleep(900);
+
+  const x0 = (await trackX()).x;
+  await sleep(1200);
+  const x1 = (await trackX()).x;
+  await sleep(1200);
+  const x2 = (await trackX()).x;
+
+  check('the wall moves on its own',
+    x1 < x0 && x2 < x1,
+    `${x0} → ${x1} → ${x2}`);
+
+  const speed = Math.abs(x1 - x0) / 1.2;
+  check('the wall moves at a readable pace, not a rush',
+    speed > 6 && speed < 70,
+    `${Math.round(speed)}px per second`);
+
+  /* Hovering stops it. */
+  await evalJS(
+    `document.querySelector('.carousel').dispatchEvent(new MouseEvent('mouseenter')); 1`
+  );
+  await sleep(400);
+  const hov0 = (await trackX()).x;
+  await sleep(1200);
+  const hov1 = (await trackX()).x;
+  check('the wall stops while the mouse is over it',
+    hov0 === hov1, `${hov0} → ${hov1}`);
+
+  /* Leaving starts it again. */
+  await evalJS(
+    `document.querySelector('.carousel').dispatchEvent(new MouseEvent('mouseleave')); 1`
+  );
+  await sleep(400);
+  const r0 = (await trackX()).x;
+  await sleep(1200);
+  const r1 = (await trackX()).x;
+  check('the wall starts again when the mouse leaves it',
+    r1 < r0, `${r0} → ${r1}`);
+
+  /* The wrap must not be visible: the track may never travel further
+   * than one set's width, because it is put back to the start at that
+   * point and the second copy is sitting exactly where the first one
+   * was. */
+  const setWidth = JSON.parse(await evalJS(
+    `(function(){
+      var t=document.querySelector('.carousel__track');
+      var es=t.querySelectorAll('.exhibit');
+      var a=es[0].getBoundingClientRect().left;
+      var b=es[es.length/2].getBoundingClientRect().left;
+      return JSON.stringify({w:Math.round(b-a)});
+    })()`
+  )).w;
+
+  const offsets = [];
+  for (let i = 0; i < 24; i++) {
+    offsets.push((await trackX()).x);
+    await sleep(220);
+  }
+  const beyond = offsets.filter((x) => x < -setWidth - 4);
+  check('the wall never travels past one set, so the wrap is seamless',
+    beyond.length === 0,
+    beyond.length ? `${beyond.length} of ${offsets.length} samples beyond ${setWidth}px` : `${offsets.length} samples, none beyond ${setWidth}px`);
+
+  await evalJS('window.scrollTo({top:0, behavior:\'instant\'}); 1');
+  await sleep(400);
 
   /* The section headers must be readable, not hairlines. */
   const titleSize = await evalJS(
@@ -1538,30 +1689,44 @@ function check(name, pass, detail) {
     /50%/.test(eduStamp.radius || ''),
     JSON.stringify(eduStamp));
 
-  /* Each world keeps its own display face. */
+  /* Every world's title bar is written in the same hand: the Education
+   * section's script face, at one fixed size. */
   const worldFaces = JSON.parse(await evalJS(
     `(function(){
       var out={};
       Array.from(document.querySelectorAll('section.world')).forEach(function(s){
         var t=s.querySelector('.world__title');
         if(!t) return;
-        out[s.id]=getComputedStyle(t).fontFamily.split(',')[0].replace(/"/g,'');
+        var cs=getComputedStyle(t);
+        out[s.id]={
+          face:cs.fontFamily.split(',')[0].replace(/"/g,''),
+          size:cs.fontSize
+        };
       });
       return JSON.stringify(out);
     })()`
   ));
-  const faceFor = {
-    experience: 'Bebas Neue',
-    projects: 'Archivo Black',
-    skills: 'Share Tech Mono',
-    education: 'Caveat',
-    workshop: 'Chakra Petch',
-    museum: 'Playfair Display',
-    readme: 'Permanent Marker'
-  };
-  for (const [id, want] of Object.entries(faceFor)) {
-    check(`the ${id} world uses its own display face`,
-      worldFaces[id] === want, `${worldFaces[id]} (wanted ${want})`);
+
+  const faceIds = Object.keys(worldFaces);
+  const facesAllTheSame = faceIds.length >= 7 &&
+    faceIds.every((id) => worldFaces[id].face === worldFaces.education.face);
+  check('every world title is written in the same face',
+    facesAllTheSame,
+    `${faceIds.length} worlds, faces: ${[...new Set(faceIds.map((id) => worldFaces[id].face))].join(', ')}`);
+
+  check('the world title face is the education hand',
+    worldFaces.education.face === 'Caveat',
+    `${worldFaces.education.face} (wanted Caveat)`);
+
+  const sizes = [...new Set(faceIds.map((id) => worldFaces[id].size))];
+  check('every world title is set at the same size',
+    sizes.length === 1 && sizes[0] === '24px',
+    `sizes: ${sizes.join(', ')} (wanted a single 24px / 1.5rem)`);
+
+  for (const id of faceIds) {
+    check(`the ${id} world title uses the shared face and size`,
+      worldFaces[id].face === 'Caveat' && worldFaces[id].size === '24px',
+      `${worldFaces[id].face} at ${worldFaces[id].size}`);
   }
 
   /* The Education sheet has a torn zig-zag top edge, and the world it
@@ -1788,9 +1953,11 @@ function check(name, pass, detail) {
         var rail = document.querySelector('.exp__sticky');
         var intro = document.querySelector('.exp__intro');
         var recs = document.querySelector('.exp__records');
+        var bar = document.querySelector('#experience .world__bar');
         var r = rail.getBoundingClientRect();
         var i = intro.getBoundingClientRect();
         var c = recs.getBoundingClientRect();
+        var b = bar ? bar.getBoundingClientRect() : null;
         return JSON.stringify({
           offset: ${off},
           railTop: Math.round(r.top),
@@ -1798,7 +1965,11 @@ function check(name, pass, detail) {
           introBottom: Math.round(i.bottom),
           recsBottom: Math.round(c.bottom),
           vh: window.innerHeight,
-          position: getComputedStyle(rail).position
+          position: getComputedStyle(rail).position,
+          barBottom: b ? Math.round(b.bottom) : null,
+          /* the gap between the bottom of the world's title bar and the
+           * top of the rail's own content */
+          clearance: b ? Math.round(r.top + parseFloat(getComputedStyle(rail).paddingTop) - b.bottom) : null
         });
       })()`
     );
@@ -1829,6 +2000,14 @@ function check(name, pass, detail) {
   check('the job timeline holds still while the records scroll past',
     stickySettled.length > 0 && new Set(stickySettled.map((s) => s.railTop)).size === 1,
     JSON.stringify(stickySettled.map((s) => s.railTop)));
+
+  /* The rail must not sit jammed against the world's title bar. It hangs
+   * a little lower than the top of the screen, with room to breathe
+   * between the two. */
+  const railClearances = stickySettled.map((s) => s.clearance).filter((v) => v !== null);
+  check('the job timeline hangs clear of the world title bar',
+    railClearances.length > 0 && railClearances.every((v) => v >= 12),
+    railClearances.length ? `clearance ${Math.min(...railClearances)}–${Math.max(...railClearances)}px` : 'no samples');
 
   /* A shot with a mid-list role open, so the rail mark moving is
    * visible in the picture and not only in the measurements. */
@@ -2670,6 +2849,36 @@ function check(name, pass, detail) {
   check('the deep theme ground is genuinely deep, not a light lavender',
     deepDeskLum < 0.022,
     `luminance ${Math.round(deepDeskLum * 10000) / 10000}`);
+
+  /* The boxes that sit on the ground — the project cards, the boarding
+   * pass, the museum frames — are warm brown in the charcoal theme. Left
+   * alone in the deep theme they stay brown, and a chocolate box on a
+   * violet ground reads as a mistake. Each has to be violet too. */
+  const duskBoxes = JSON.parse(await evalJS(
+    `(function(){
+      function grab(sel){
+        var n=document.querySelector(sel);
+        if(!n) return null;
+        var m=getComputedStyle(n).backgroundImage.match(/rgba?\\(([^)]+)\\)/);
+        if(!m) return null;
+        var parts=m[1].split(',').map(function(x){return parseFloat(x);});
+        return {r:parts[0],g:parts[1],b:parts[2]};
+      }
+      return JSON.stringify({
+        proj: grab('#projects .proj'),
+        pass: grab('#lastcall .pass'),
+        frame: grab('#museum .exhibit__frame')
+      });
+    })()`
+  ));
+  const violetBoxes = Object.entries(duskBoxes).filter(([, v]) => v);
+  check('the deep theme boxes are violet, not chocolate brown',
+    violetBoxes.length === 3 && violetBoxes.every(([, v]) =>
+      v.b >= v.r && v.b >= v.g),
+    JSON.stringify(Object.fromEntries(violetBoxes.map(([k, v]) => [k, `rgb(${v.r}, ${v.g}, ${v.b})`]))));
+  check('no deep theme box keeps a brown chocolate ground',
+    !Object.values(duskBoxes).some((v) => v && v.r > v.b),
+    'no red-dominant boxes');
 
   /* the deep theme must not introduce horizontal overflow */
   const duskWidth = JSON.parse(await evalJS(

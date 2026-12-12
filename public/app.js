@@ -924,43 +924,76 @@
     clear(body);
     setText('museumNote', C.museum.intro);
 
-    /* The certificates hang as framed exhibits on a wall. Each frame
-     * carries a small plaque with its number, the course, who issued it
-     * and the date. */
-    var gallery = el('div', 'gallery');
-    for (var i = 0; i < C.museum.certificates.length; i++) {
-      var c = C.museum.certificates[i];
-      var fig = el('figure', 'exhibit');
+    /* The certificates hang as framed exhibits on a wall, and the wall
+     * scrolls. The track holds the certificates twice: once for the
+     * display and once more as the run-up for the loop. The carousel
+     * scrolls the track to the left and, when it reaches the end of the
+     * first copy, jumps back by exactly one set's width — which lands on
+     * the second copy, so the picture never breaks. */
+    var certs = C.museum.certificates;
+    var COPIES = 2;
 
-      var frame = el('div', 'exhibit__frame');
-      if (c.image) {
-        var cimg = document.createElement('img');
-        cimg.className = 'exhibit__img';
-        cimg.src = c.image;
-        cimg.alt = c.imageAlt || '';
-        cimg.loading = 'lazy';
-        cimg.decoding = 'async';
-        frame.appendChild(cimg);
+    var viewport = el('div', 'carousel');
+    var track = el('div', 'carousel__track');
+    viewport.setAttribute('role', 'region');
+    viewport.setAttribute('aria-label', 'Certificates');
+
+    for (var copy = 0; copy < COPIES; copy++) {
+      for (var i = 0; i < certs.length; i++) {
+        var c = certs[i];
+        /* The exhibit number counts the real certificates, so the second
+         * copy does not restart the numbering at 01. */
+        var fig = el('figure', 'exhibit');
+
+        /* The second copy is there only so the run has somewhere to go
+         * when it wraps round. It is a visual repeat, so it is hidden
+         * from assistive technology and from the browser's own image
+         * loading, and it is not counted as an exhibit. */
+        if (copy > 0) {
+          fig.classList.add('exhibit--repeat');
+          fig.setAttribute('aria-hidden', 'true');
+        }
+
+        var frame = el('div', 'exhibit__frame');
+        if (c.image) {
+          var cimg = document.createElement('img');
+          cimg.className = 'exhibit__img';
+          cimg.src = c.image;
+          cimg.alt = copy === 0 ? (c.imageAlt || '') : '';
+          /* The repeat's picture is never announced and never needs to be
+           * fetched separately - the browser has the first one. */
+          if (copy > 0) {
+            cimg.setAttribute('aria-hidden', 'true');
+            cimg.loading = 'eager';
+          } else {
+            cimg.loading = 'lazy';
+          }
+          cimg.decoding = 'async';
+          frame.appendChild(cimg);
+        }
+        fig.appendChild(frame);
+
+        var plaque = el('figcaption', 'exhibit__plaque');
+        var num = el('p', 'exhibit__num', 'Exhibit ' + String(i + 1).padStart(2, '0'));
+        plaque.appendChild(num);
+        plaque.appendChild(el('p', 'exhibit__title', c.title));
+        var meta = el('p', 'exhibit__meta');
+        meta.appendChild(el('span', 'exhibit__issuer', c.issuer));
+        if (c.date) {
+          meta.appendChild(el('span', 'exhibit__sep', '·'));
+          meta.appendChild(el('span', 'exhibit__date', c.date));
+        }
+        plaque.appendChild(meta);
+        if (c.note) plaque.appendChild(el('p', 'exhibit__note', c.note));
+        fig.appendChild(plaque);
+
+        track.appendChild(fig);
       }
-      fig.appendChild(frame);
-
-      var plaque = el('figcaption', 'exhibit__plaque');
-      var num = el('p', 'exhibit__num', 'Exhibit ' + String(i + 1).padStart(2, '0'));
-      plaque.appendChild(num);
-      plaque.appendChild(el('p', 'exhibit__title', c.title));
-      var meta = el('p', 'exhibit__meta');
-      meta.appendChild(el('span', 'exhibit__issuer', c.issuer));
-      if (c.date) {
-        meta.appendChild(el('span', 'exhibit__sep', '·'));
-        meta.appendChild(el('span', 'exhibit__date', c.date));
-      }
-      plaque.appendChild(meta);
-      if (c.note) plaque.appendChild(el('p', 'exhibit__note', c.note));
-      fig.appendChild(plaque);
-
-      gallery.appendChild(fig);
     }
-    body.appendChild(gallery);
+
+    viewport.appendChild(track);
+    body.appendChild(viewport);
+    body.appendChild(el('p', 'carousel__hint', 'Hover to pause'));
 
     var recBlock = el('div', 'museum__block');
     recBlock.appendChild(el('p', 'museum__label', 'recognition'));
@@ -978,6 +1011,112 @@
       recBlock.appendChild(rrow);
     }
     body.appendChild(recBlock);
+  }
+
+  /* ================================================================== */
+  /* THE MUSEUM CAROUSEL — the wall scrolls on its own                    */
+  /* ================================================================== */
+
+  /* The certificates run past on their own, and the wall never ends:
+   * when the last one leaves, the first comes round again.
+   *
+   * The track holds two copies of the set. The carousel scrolls the track
+   * to the left and, once it has travelled exactly one set's width, it
+   * puts the track back where it started. Because the second copy is
+   * sitting in the same place the first one was, the jump is invisible.
+   *
+   * The gap before the wrap is the gap the track has between its last
+   * exhibit and the start of the next copy, so the first certificate is
+   * always preceded by a space rather than by the end of the last one.
+   */
+  function initCarousel() {
+    var viewport = document.querySelector('.carousel');
+    var track = viewport && viewport.querySelector('.carousel__track');
+    if (!viewport || !track) return;
+
+    var exhibits = track.querySelectorAll('.exhibit');
+    if (!exhibits.length) return;
+
+    /* The speed is in pixels per second. Slow enough to read a plaque. */
+    var SPEED = 26;
+
+    var offset = 0;
+    var last = 0;
+    var running = false;
+    var raf = 0;
+
+    /* How far one full set is: the distance from the first exhibit's left
+     * edge to the second copy's first exhibit's left edge. */
+    var setWidth = 0;
+
+    function measure() {
+      var first = exhibits[0].getBoundingClientRect().left;
+      var second = exhibits[exhibits.length / 2].getBoundingClientRect().left;
+      setWidth = second - first;
+    }
+
+    function step(now) {
+      if (!running) return;
+      if (!last) last = now;
+      var dt = (now - last) / 1000;
+      last = now;
+
+      offset -= SPEED * dt;
+      if (setWidth > 0 && offset <= -setWidth) {
+        /* Back to the start. The track's own translate is unchanged in
+         * appearance, because the second copy now sits exactly where the
+         * first one was. */
+        offset += setWidth;
+      }
+      track.style.transform = 'translate3d(' + offset.toFixed(2) + 'px, 0, 0)';
+      raf = global.requestAnimationFrame(step);
+    }
+
+    function start() {
+      if (running) return;
+      running = true;
+      last = 0;
+      raf = global.requestAnimationFrame(step);
+    }
+
+    function stop() {
+      running = false;
+      if (raf) global.cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    /* Hovering stops the wall; moving away starts it again. */
+    viewport.addEventListener('mouseenter', stop);
+    viewport.addEventListener('mouseleave', start);
+    /* A touch screen has no hover, so the wall keeps moving. */
+    viewport.addEventListener('focusin', stop);
+    viewport.addEventListener('focusout', start);
+
+    /* The layout settles after the images have loaded, so the set width
+     * is measured once the fonts and pictures are in. */
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(measure);
+    }
+    global.addEventListener('resize', measure);
+    global.addEventListener('load', measure);
+    measure();
+
+    /* Only start once the wall is actually on screen. */
+    if ('IntersectionObserver' in global) {
+      var observer = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) {
+            measure();
+            start();
+          } else {
+            stop();
+          }
+        }
+      }, { threshold: 0.15 });
+      observer.observe(viewport);
+    } else {
+      start();
+    }
   }
 
   /* ================================================================== */
@@ -1614,6 +1753,7 @@
     initTheme();
     initSectionWatcher();
     initBarRelease();
+    initCarousel();
 
     setActiveApp('');
 

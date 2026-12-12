@@ -103,6 +103,38 @@
 }
 
 /* ---------------------------------------------------------------------
+ * The boxes that sit on the ground
+ * --------------------------------------------------------------------------
+ * In the charcoal theme these surfaces are warm brown — the project
+ * cards, the boarding pass, the museum frames. Left alone in this theme
+ * they keep that brown, and a chocolate-coloured box sitting on a violet
+ * ground reads as a mistake rather than as a material.
+ *
+ * They are given the same violet the rest of the theme uses, one step
+ * lighter than the ground so they still read as separate surfaces.
+ * The lilac accent stays the accent; only the surface changes.
+ * ------------------------------------------------------------------ */
+[data-theme="dusk"] .proj {
+  background: linear-gradient(180deg, rgba(54, 46, 68, .92), rgba(31, 27, 40, .92));
+  border-left-color: #8a6aa8;
+}
+[data-theme="dusk"] .proj:hover { border-left-color: var(--amber); }
+
+[data-theme="dusk"] .pass {
+  background: linear-gradient(150deg, #38304a, #201d2b);
+  border-color: rgba(215, 185, 239, .22);
+}
+[data-theme="dusk"] .pass__stub--right { background: rgba(6, 5, 12, .3); }
+
+[data-theme="dusk"] .exhibit__frame {
+  background: linear-gradient(160deg, rgba(62, 53, 79, .95), rgba(38, 33, 50, .95));
+}
+
+[data-theme="dusk"] .ws {
+  background: rgba(31, 27, 40, .72);
+}
+
+/* ---------------------------------------------------------------------
  * Menu bar and dock
  * ------------------------------------------------------------------ */
 [data-theme="dusk"] .menubar {
