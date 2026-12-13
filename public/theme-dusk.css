@@ -79,7 +79,8 @@
 [data-theme="dusk"] .window--terminal .window__bar {
   background: linear-gradient(180deg, #2f2a3d, #221e2e);
 }
-[data-theme="dusk"] .window--terminal .term__screen {
+[data-theme="dusk"] .window--terminal .term,
+[data-theme="dusk"] .workspace #terminal .term {
   background: #131120;
 }
 [data-theme="dusk"] .term__hint {
@@ -167,10 +168,13 @@
 }
 [data-theme="dusk"] .field input,
 [data-theme="dusk"] .field select,
-[data-theme="dusk"] .field textarea,
-[data-theme="dusk"] .term__input {
+[data-theme="dusk"] .field textarea {
   background: #17151f;
   border-color: rgba(215, 185, 239, .2);
+}
+[data-theme="dusk"] .term__input {
+  background: transparent;
+  border-color: transparent;
 }
 [data-theme="dusk"] .exhibit__frame {
   border-color: rgba(215, 185, 239, .2);

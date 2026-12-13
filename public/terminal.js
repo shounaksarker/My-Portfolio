@@ -20,7 +20,7 @@
      - the prompt reads like a real zsh session: visitor@shounak ~ %
      - "Last login" banner on boot
      - command history with arrow-key recall lives here, next to the parser
-     - Ctrl+L clears, Tab completes against the allowlist
+     - Cmd/Ctrl+K clears, Tab completes against the allowlist
    ========================================================================== */
 
 (function (global) {
@@ -51,6 +51,13 @@
 
   function Terminal(screenEl, promptEl) {
     this.screen = screenEl;
+    /* The scrollable plate (.term) holds both the output log and the inline
+     * command row so the prompt stays on a new line right after output. */
+    this.scrollEl = (screenEl && screenEl.parentElement &&
+      screenEl.parentElement.classList &&
+      screenEl.parentElement.classList.contains('term'))
+      ? screenEl.parentElement
+      : screenEl;
     this.promptEl = promptEl;
     this.content = global.PUBLIC_CONTENT;
     this.history = [];
@@ -105,7 +112,29 @@
   };
 
   Terminal.prototype.scroll = function () {
-    this.screen.scrollTop = this.screen.scrollHeight;
+    var target = this.scrollEl || this.screen;
+    if (target) target.scrollTop = target.scrollHeight;
+  };
+
+  Terminal.prototype.scrollToEcho = function (echoEl) {
+    var target = this.scrollEl || this.screen;
+    if (!target) return;
+    if (!echoEl || !echoEl.parentNode || target.clientHeight <= 0) {
+      target.scrollTop = target.scrollHeight;
+      return;
+    }
+    var targetRect = target.getBoundingClientRect();
+    var echoRect = echoEl.getBoundingClientRect();
+    var echoOffset = (echoRect.top - targetRect.top) + target.scrollTop;
+    var padTop = parseFloat(global.getComputedStyle(target).paddingTop) || 0;
+    /* If the command and its full reply fit inside one view, scroll to the
+     * bottom so the fresh prompt stays visible; otherwise align the echoed
+     * command at the top so the reply's starting point is immediately visible. */
+    if (target.scrollHeight - (echoOffset - padTop) <= target.clientHeight + 2) {
+      target.scrollTop = target.scrollHeight;
+    } else {
+      target.scrollTop = Math.max(0, echoOffset - padTop);
+    }
   };
 
   /* ------------------------------------------------------------------ */
@@ -114,8 +143,6 @@
 
   Terminal.prototype.cmdHelp = function () {
     var cmds = this.content.terminal.commands;
-    this.write('available commands', 'out');
-    this.blank();
     for (var i = 0; i < cmds.length; i++) {
       var c = cmds[i];
       var usage = c.name + (c.args ? ' ' + c.args : '');
@@ -155,13 +182,11 @@
       this.writeRich([['linkedin ', 't-dim'], [links.linkedin, 'link', links.linkedin]]);
     }
     this.blank();
-    this.write('"cv" prints the same links in a tidier list.', 'dim');
+    this.write('"contact" prints the same links in a tidier list.', 'dim');
   };
 
   Terminal.prototype.cmdExperience = function () {
     var exp = this.content.experience;
-    this.write('experience', 'out');
-    this.blank();
     for (var i = 0; i < exp.length; i++) {
       var r = exp[i];
       this.writeRich([
@@ -184,8 +209,6 @@
 
   Terminal.prototype.cmdProjects = function () {
     var projects = this.content.projects;
-    this.write('projects', 'out');
-    this.blank();
     for (var i = 0; i < projects.length; i++) {
       var p = projects[i];
       this.writeRich([
@@ -345,8 +368,6 @@
     var wanted = String(arg || '').trim().toLowerCase();
 
     if (!wanted) {
-      this.write('work', 'out');
-      this.blank();
       for (var i = 0; i < roles.length; i++) {
         this.writeRich([
           [roles[i].id, 't-cmd'],
@@ -380,40 +401,17 @@
   };
 
   /* ------------------------------------------------------------------ */
-  /* cv — the résumé links                                               */
+  /* cv / resume — open the résumé PDF in a new tab                      */
   /* ------------------------------------------------------------------ */
 
   Terminal.prototype.cmdCv = function () {
     var cv = this.content.terminal.cv;
-    var links = this.content.links || {};
-    this.write(cv.file, 'out');
-    this.blank();
-    this.write(cv.intro, 'dim');
-    this.blank();
-    /* The résumé itself is the first thing on the list — it is the thing
-     * the command is named after. */
-    if (cv.pdf) {
-      this.writeRich([
-        [cv.pdfLabel + ' → ', 't-out'],
-        [cv.pdf, 'link', cv.pdf]
-      ]);
+    if (cv && cv.pdf) {
+      this.write('opening resume...', 'out');
+      global.open(cv.pdf, '_blank', 'noopener');
+    } else {
+      this.write('cv: resume PDF is unavailable.', 'err');
     }
-    /* The links come from the shared link list, so `cv` can never drift
-     * away from the addresses printed in the Last Call section. */
-    var rows = [
-      ['GitHub', links.github],
-      ['LinkedIn', links.linkedin],
-      ['Email', links.email]
-    ];
-    for (var i = 0; i < rows.length; i++) {
-      if (!rows[i][1]) continue;
-      this.writeRich([
-        [rows[i][0] + ' → ', 't-out'],
-        [rows[i][1], 'link', rows[i][1]]
-      ]);
-    }
-    this.blank();
-    this.write('the same links are in the Last Call section at the foot of the page.', 'dim');
   };
 
   /* ------------------------------------------------------------------ */
@@ -470,8 +468,6 @@
 
   Terminal.prototype.cmdSkills = function () {
     var groups = this.content.skills;
-    this.write('skills', 'out');
-    this.blank();
     for (var i = 0; i < groups.length; i++) {
       var g = groups[i];
       this.write(g.group, 'c');
@@ -484,8 +480,6 @@
   Terminal.prototype.cmdContact = function () {
     var id = this.content.identity;
     var links = this.content.links;
-    this.write('contact', 'out');
-    this.blank();
     this.writeRich([['email    ', 't-dim'], [id.email, 'link', links.email]]);
     this.writeRich([['github   ', 't-dim'], [links.github, 'link', links.github]]);
     this.writeRich([['linkedin ', 't-dim'], [links.linkedin, 'link', links.linkedin]]);
@@ -500,8 +494,6 @@
       return;
     }
     var lines = this.content.readme.body;
-    this.write('readme.txt', 'out');
-    this.blank();
     for (var i = 0; i < lines.length; i++) {
       if (lines[i] === '') {
         this.blank();
@@ -578,6 +570,7 @@
       case 'contact':
         return this.cmdContact();
       case 'cv':
+      case 'resume':
         return this.cmdCv();
       case 'cat':
         return this.cmdCat(parsed.args);
@@ -613,7 +606,7 @@
     this.screen.appendChild(echo);
 
     this.dispatch(parsed);
-    this.scroll();
+    this.scrollToEcho(echo);
   };
 
   /* ------------------------------------------------------------------ */

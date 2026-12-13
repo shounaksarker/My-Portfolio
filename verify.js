@@ -288,26 +288,69 @@ function check(name, pass, detail) {
     return termOut(cmd);
   };
 
+  await evalJS(
+    `(function(){
+      window.__origOpen = window.open;
+      window.__openedUrls = [];
+      window.open = function (u, target, features) {
+        window.__openedUrls.push({ url: u, target: target, features: features });
+        return null;
+      };
+      return true;
+    })()`
+  );
+
   const newCommands = [
     ['ls', /experience|projects/i],
     ['pwd', /shounak_os/i],
     ['tree', /projects/i],
     ['work', /pathao/i],
-    ['cv', /github/i],
+    ['cv', /opening resume/i],
+    ['resume', /opening resume/i],
     ['theme', /charcoal|deep/i],
     ['whoami --verbose', /linkedin|github/i]
   ];
   for (const [cmd, expected] of newCommands) {
     const out = await termOutFresh(cmd);
     check(`terminal "${cmd}" produces output`,
-      out.trim().length > 20 && expected.test(out),
+      out.trim().length > 15 && expected.test(out),
       `${out.trim().length} chars, matched=${expected.test(out)}`);
   }
 
-  /* The résumé itself has to be reachable, not just named. */
-  const cvOut = await termOutFresh('cv');
-  check('the "cv" command links the résumé PDF',
-    /assets\/CV\.pdf/i.test(cvOut), 'pdf linked');
+  /* `cv` and `resume` print "opening resume..." without github/email and open CV.pdf in a new tab. */
+  const cvCheck = await evalJS(
+    `(function(){
+      window.__openedUrls = [];
+      var s = document.getElementById('termScreen');
+      var i = document.getElementById('termInput');
+      var f = document.getElementById('termForm');
+      s.innerHTML = '';
+      i.value = 'cv';
+      f.dispatchEvent(new Event('submit', { cancelable: true }));
+      var cvText = s.innerText;
+      s.innerHTML = '';
+      i.value = 'resume';
+      f.dispatchEvent(new Event('submit', { cancelable: true }));
+      var resText = s.innerText;
+      var opened = window.__openedUrls.slice();
+      window.open = window.__origOpen;
+      delete window.__origOpen;
+      delete window.__openedUrls;
+      return { cvText: cvText, resText: resText, opened: opened };
+    })()`
+  );
+  check('the "cv" command shows "opening resume..." without github or email',
+    /opening resume\.\.\./i.test(cvCheck.cvText) &&
+    !/github|shounaksarker@gmail\.com/i.test(cvCheck.cvText),
+    cvCheck.cvText.trim().replace(/\n/g, ' '));
+  check('the "resume" command shows "opening resume..." without github or email',
+    /opening resume\.\.\./i.test(cvCheck.resText) &&
+    !/github|shounaksarker@gmail\.com/i.test(cvCheck.resText),
+    cvCheck.resText.trim().replace(/\n/g, ' '));
+  check('both "cv" and "resume" open CV.pdf in a new tab',
+    Array.isArray(cvCheck.opened) && cvCheck.opened.length === 2 &&
+    cvCheck.opened.every((o) => /assets\/CV\.pdf/i.test(o.url) && o.target === '_blank'),
+    JSON.stringify(cvCheck.opened));
   const cvPdf = await evalJS(
     `fetch('assets/CV.pdf', { method: 'HEAD' }).then(function (r) {
       return r.status + ' ' + r.headers.get('content-type');
@@ -418,25 +461,22 @@ function check(name, pass, detail) {
   check('the echoed command is a different colour from the output',
     typeof echoColors.distance === 'number' && echoColors.distance >= 40,
     `echo ${echoColors.echoColor} vs out ${echoColors.outColor} — distance ${echoColors.distance}`);
-  /* The echo is the theme's accent, not a shade of the output text — so it
-   * has to match the accent token the theme declares. */
-  const accentToken = await evalJS(
-    `getComputedStyle(document.documentElement).getPropertyValue('--amber').trim()`
+  /* The echo wears the greenish prompt colour so the start of each command
+   * stands out clearly from the bone output underneath. */
+  const promptToken = await evalJS(
+    `getComputedStyle(document.getElementById('termPrompt')).color`
   );
   const toRgb = (value) => {
     const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(value || '');
     return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
   };
-  const hexToRgb = (hex) => {
-    const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || '').trim());
-    return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : null;
-  };
-  const accentRgb = hexToRgb(accentToken);
+  const promptRgb = toRgb(promptToken);
   const echoRgb = toRgb(echoColors.echoColor);
-  check('the echoed command wears the theme accent colour',
-    accentRgb && echoRgb &&
-    accentRgb[0] === echoRgb[0] && accentRgb[1] === echoRgb[1] && accentRgb[2] === echoRgb[2],
-    `accent ${accentToken} vs echo ${echoColors.echoColor}`);
+  check('the echoed command wears the greenish prompt colour',
+    promptRgb && echoRgb &&
+    echoRgb[1] > echoRgb[0] && echoRgb[1] > echoRgb[2] &&
+    promptRgb[0] === echoRgb[0] && promptRgb[1] === echoRgb[1] && promptRgb[2] === echoRgb[2],
+    `prompt ${promptToken} vs echo ${echoColors.echoColor}`);
   /* The prompt inside the echo is a quieter note than the command itself,
    * so the two halves of the echo line are told apart as well. */
   check('the prompt and the command in the echo are told apart',
@@ -572,6 +612,166 @@ function check(name, pass, detail) {
     `cat read -> ${JSON.stringify(completion.cat)}`);
   check('Tab completes the whoami flag', completion.whoami === 'whoami --verbose ',
     `whoami --v -> ${JSON.stringify(completion.whoami)}`);
+
+  /* ---------------- 3f. inline prompt + click-to-focus ------------- */
+  /* Clicking anywhere inside .window--terminal focuses #termInput so the
+   * native caret blinks immediately; no .term__inputrow::after block cursor
+   * is drawn; and .term__inputrow flows inline inside .term below output. */
+  await evalJS(
+    `(function(){
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      var screen = document.getElementById('termScreen');
+      screen.click();
+      return true;
+    })()`
+  );
+  const focusAfterScreenClick = await evalJS('document.activeElement === document.getElementById("termInput")');
+  check('clicking inside terminal screen focuses the input',
+    focusAfterScreenClick === true, `active=${await evalJS('document.activeElement && document.activeElement.id')}`);
+
+  await evalJS(
+    `(function(){
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      var bar = document.querySelector('#terminal .window__title');
+      if (bar) bar.click();
+      return true;
+    })()`
+  );
+  const focusAfterBarClick = await evalJS('document.activeElement === document.getElementById("termInput")');
+  check('clicking anywhere inside .window--terminal focuses the input',
+    focusAfterBarClick === true, `active=${await evalJS('document.activeElement && document.activeElement.id')}`);
+
+  const termInlineState = await evalJS(
+    `(function(){
+      var form = document.getElementById('termForm');
+      var screen = document.getElementById('termScreen');
+      var plate = document.querySelector('#terminal .term');
+      var after = getComputedStyle(form, '::after');
+      var formStyle = getComputedStyle(form);
+      var plateStyle = getComputedStyle(plate);
+      return {
+        afterContent: after.content,
+        inSamePlate: form.parentElement === plate && screen.parentElement === plate,
+        borderTopWidth: formStyle.borderTopWidth,
+        plateOverflowY: plateStyle.overflowY
+      };
+    })()`
+  );
+  check('no .term__inputrow::after block cursor is rendered',
+    termInlineState.afterContent === 'none', `content=${termInlineState.afterContent}`);
+  check('input row lives inside the scrollable .term plate without a divider',
+    termInlineState.inSamePlate === true &&
+    termInlineState.borderTopWidth === '0px' &&
+    termInlineState.plateOverflowY === 'auto',
+    JSON.stringify(termInlineState));
+
+  await termOutFresh('clear');
+  const topCleared = await evalJS('Math.round(document.getElementById("termForm").getBoundingClientRect().top)');
+  await termOut('pwd');
+  const topAfterCmd = await evalJS('Math.round(document.getElementById("termForm").getBoundingClientRect().top)');
+  check('command line moves down as a new line after command output',
+    topAfterCmd > topCleared, `cleared top=${topCleared}px -> after pwd top=${topAfterCmd}px`);
+
+  /* Keep the input transparent in the deep theme too so it blends into the plate. */
+  await evalJS('document.documentElement.setAttribute("data-theme","dusk"); 1');
+  const duskInputBg = await evalJS('getComputedStyle(document.getElementById("termInput")).backgroundColor');
+  await evalJS('document.documentElement.removeAttribute("data-theme"); 1');
+  check('deep theme keeps .term__input background transparent',
+    duskInputBg === 'rgba(0, 0, 0, 0)' || duskInputBg === 'transparent',
+    duskInputBg);
+
+  /* Terminal text is compact so replies fit cleanly without excessive scrolling. */
+  const termType = await evalJS(
+    `(function(){
+      var s = getComputedStyle(document.getElementById('termScreen'));
+      var i = getComputedStyle(document.getElementById('termInput'));
+      return { screenSize: parseFloat(s.fontSize), inputSize: parseFloat(i.fontSize) };
+    })()`
+  );
+  check('terminal text size is compact for better output density',
+    termType.screenSize <= 13 && termType.inputSize <= 13,
+    `screen=${termType.screenSize}px input=${termType.inputSize}px`);
+
+  /* Long commands (e.g. help) keep the echoed start line visible at the top
+   * of the terminal box so the visitor never has to scroll up to read from
+   * the start of the reply. */
+  await termOutFresh('help');
+  const helpScroll = await evalJS(
+    `(function(){
+      var plate = document.querySelector('#terminal .term');
+      var echoes = document.querySelectorAll('#termScreen .term__line--echo');
+      var echo = echoes[echoes.length - 1];
+      if (!plate || !echo) return { found: false };
+      var pr = plate.getBoundingClientRect();
+      var er = echo.getBoundingClientRect();
+      return {
+        found: true,
+        visibleInPlate: er.top >= pr.top - 1 && er.bottom <= pr.bottom + 1,
+        echoTop: Math.round(er.top),
+        plateTop: Math.round(pr.top),
+        plateBottom: Math.round(pr.bottom)
+      };
+    })()`
+  );
+  check('tall command reply starts with its echoed command visible in view',
+    helpScroll.found === true && helpScroll.visibleInPlate === true,
+    JSON.stringify(helpScroll));
+  const helpText = await evalJS('document.getElementById("termScreen").innerText');
+  check('help output does not repeat "available commands" header',
+    !/available commands/i.test(helpText) && /List every command/i.test(helpText),
+    helpText.slice(0, 70).replace(/\n/g, ' '));
+
+  /* Matched commands show the response directly without repeating the command word on the next line. */
+  const noDupHeaders = [];
+  for (const [cmd, badFirstLine] of [
+    ['experience', /^experience$/i],
+    ['projects', /^projects$/i],
+    ['work', /^work$/i],
+    ['skills', /^skills$/i],
+    ['contact', /^contact$/i],
+    ['cat readme.txt', /^readme\.txt$/i]
+  ]) {
+    const out = await termOutFresh(cmd);
+    const lines = out.split(/\n/).map((l) => l.trim()).filter(Boolean);
+    const secondLine = lines[1] || '';
+    if (badFirstLine.test(secondLine)) {
+      noDupHeaders.push(`${cmd} -> ${secondLine}`);
+    }
+  }
+  check('matched commands show response directly without repeating command line',
+    noDupHeaders.length === 0,
+    noDupHeaders.length ? noDupHeaders.join('; ') : 'all 6 direct');
+
+  /* Cmd+K and Ctrl+K completely clear the terminal (including banner/greeting). */
+  await evalJS('if (window.terminal) { window.terminal.cmdClear(); window.terminal.greet(); } 1');
+  await termOut('pwd');
+  const clearedByCtrlK = await evalJS(
+    `(function(){
+      var i = document.getElementById('termInput');
+      i.focus({ preventScroll: true });
+      i.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+      return document.getElementById('termScreen').innerText;
+    })()`
+  );
+  check('Ctrl+K completely clears the terminal including banner',
+    clearedByCtrlK.trim().length === 0,
+    `${clearedByCtrlK.trim().length} chars`);
+
+  await evalJS('if (window.terminal) { window.terminal.cmdClear(); window.terminal.greet(); } 1');
+  await termOut('pwd');
+  const clearedByCmdK = await evalJS(
+    `(function(){
+      var i = document.getElementById('termInput');
+      i.focus({ preventScroll: true });
+      i.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true, cancelable: true }));
+      return document.getElementById('termScreen').innerText;
+    })()`
+  );
+  check('Cmd+K completely clears the terminal including banner',
+    clearedByCmdK.trim().length === 0,
+    `${clearedByCmdK.trim().length} chars`);
+
+  await evalJS('if (window.terminal) { window.terminal.cmdClear(); window.terminal.greet(); } 1');
 
   /* ---------------- 1b. H1 accessible name + headline integrity ---------- */
   const h1 = await evalJS(

@@ -1470,6 +1470,19 @@
 
     prompt.textContent = C.terminal.prompt;
 
+    /* Clicking anywhere inside .window--terminal focuses the command input so
+     * the caret begins blinking immediately, while leaving buttons, links and
+     * text selection alone. */
+    win.addEventListener('click', function (e) {
+      if (isClosed() || isMinimized()) return;
+      if (e.target && e.target.closest && e.target.closest('a, button')) return;
+      var sel = global.getSelection ? global.getSelection() : null;
+      if (sel && String(sel)) return;
+      if (document.activeElement !== input) {
+        input.focus({ preventScroll: true });
+      }
+    });
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var value = input.value;
@@ -1478,7 +1491,8 @@
       term.run(value);
     });
 
-    /* Arrow-key history, Ctrl+L to clear, Tab to complete. */
+    /* Arrow-key history and Tab completion on the input; Cmd/Ctrl+K clears
+     * anywhere inside the terminal window without opening browser search. */
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowUp') {
         e.preventDefault();
@@ -1488,14 +1502,22 @@
         e.preventDefault();
         var d = term.recall('down');
         if (d !== null) input.value = d;
-      } else if (e.key === 'l' && e.ctrlKey) {
-        e.preventDefault();
-        term.cmdClear();
-        term.greet();
       } else if (e.key === 'Tab') {
         e.preventDefault();
         var completed = term.complete(input.value);
         if (completed) input.value = completed;
+      }
+    });
+
+    win.addEventListener('keydown', function (e) {
+      if (isClosed() || isMinimized()) return;
+      if (e.key && e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !e.altKey) {
+        e.preventDefault();
+        term.cmdClear();
+        term.scroll();
+        if (document.activeElement !== input) {
+          input.focus({ preventScroll: true });
+        }
       }
     });
 

@@ -725,7 +725,7 @@ window.PUBLIC_CONTENT = {
     banner: 'Last login: Mon Feb 12 09:41:22 on ttys001',
     greeting: 'Welcome to shounak_os. Type "help" to explore.',
     prompt: 'visitor@shounak ~ %',
-    hint: '↑ history · Tab completion · Ctrl+L clear',
+    hint: '↑ history · Tab completion · Cmd/Ctrl+K clear',
     /* The working directory the `pwd` and `tree` commands report. */
     cwd: '~/shounak_os',
     /* The suggestion chips under the input row. The first three are the
@@ -878,7 +878,12 @@ window.PUBLIC_CONTENT = {
       {
         name: 'cv',
         args: '',
-        description: 'Links to the résumé, the code and the inbox.',
+        description: 'Open the résumé (PDF) in a new tab.',
+      },
+      {
+        name: 'resume',
+        args: '',
+        description: 'Alias for cv — open the résumé (PDF) in a new tab.',
       },
       {
         name: 'cat',
