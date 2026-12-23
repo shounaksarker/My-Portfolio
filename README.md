@@ -1,8 +1,9 @@
 # Terminal Portfolio
 
 A recruiter-facing "mini-OS" portfolio for **Rajanya Sarker Shounak** — built with
-vanilla HTML, CSS and JavaScript. No frameworks, no TypeScript, no build step, no
-dependencies, no network calls, no API keys, no paid services.
+vanilla HTML, CSS and JavaScript. No framework, no TypeScript, no build step, no
+install. Jarvis can answer with AI through one small server function. Animation uses GSAP and Lenis, kept in
+this repository.
 
 ```sh
 python3 serve.py --host 127.0.0.1 --port 5500
@@ -24,20 +25,22 @@ placeholder images, no generic card grid.
 | Section | What it does |
 |---|---|
 | Hero | Cycled headline — the `<h1>` always reads **“I write code that…”** — with an expressive inline-SVG robot labelled **Ask Shounak** |
-| Dock | Compact icon rail: terminal, todo, ask, GitHub, LinkedIn, email |
+| Dock | Eight apps; the icons swell under the pointer |
 | **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
-| Experience | Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
+| Experience | A drive along the road from 2023 to today, then Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
+| Projects | Real screenshots of the live apps on cards that stack as you scroll |
+| Skills | A 3D keyboard: press a key to read where the skill was used |
 | Education | A dark wood desk with a torn paper sheet on top — the degree and the two earlier records as pastel index cards (cream, mint, pink) held down with plain yellow tape, over a blue dashed timeline from SSC to Software with a round *engineering notebook* stamp |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | The real certificates, framed as exhibits on a gallery wall that **scrolls past on its own**, each with its own plaque |
-| Last Call | A visible, plain contact block: **résumé (PDF), email, GitHub, LinkedIn** |
+| Last Call | A departure board and a tearing boarding pass, with a visible, plain contact block: **résumé (PDF), email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
 on desktop and on a phone.
 
 Every world's title bar is written in the **same hand** — the Education
 section's script face, Caveat, at one fixed size of 1.5rem — so the bars read
-as a set rather than as eight unrelated captions. The face loads from the
+as a set rather than as unrelated captions. The face loads from the
 Google Fonts CDN without blocking the first paint, and has a script fallback
 behind it.
 
@@ -82,19 +85,17 @@ never hidden behind it.
 
 ## Themes
 
-The site ships **two themes**. A switch in the menu bar toggles between them,
-and the choice is remembered in `localStorage`, so it survives a reload. The
-theme is applied before first paint by a small inline script, so switching
-never shows a flash of the other ground.
+The site ships **three themes**: charcoal, deep and light. The switch in the
+menu bar steps through them, and `theme <name>` in the terminal goes straight
+to one. The choice is remembered. A visitor who has never chosen gets the
+light theme when their device is in light mode and charcoal when it is not.
+A small inline script applies the theme before first paint, so nothing
+flashes.
 
-| | Charcoal (default) | Deep |
-|---|---|---|
-| Ground | Warm charcoal `#1b1917` | Deep violet `#211e29` |
-| Grid | Bone dots, 26px | Lilac dots, 18px |
-| Light | Warm lamp from the top left | Violet glow from the upper right |
-| Accent | Amber `#c8892f` | Lilac `#d7b9ef` |
-| Text | Bone `#e9e3d6` | Bone `#f5ecdf` |
-| Paper | Cream | Cream, unchanged |
+The **light** theme is the desk by day: pale paper, dark ink, the green of the
+road signs as the accent, and the Experience road in daylight. The terminal
+and Jarvis stay dark, because they are screens. It lives in
+`public/theme-light.css`.
 
 The **charcoal** theme is the default and stays exactly as it has always
 been — a warm charcoal desk with the amber accent and the bone dot grid. It
@@ -115,21 +116,16 @@ them from a violet-leaning ground to a blue-leaning one, so scrolling from
 one section to the next reads as a change of colour. The drift is
 deliberately small — the largest gap between neighbouring sections is 13
 units of RGB, which is felt rather than seen. The Education section keeps
-its wood desk in both themes, because the paper is the subject there.
+its wood desk in every theme (pale birch in the light one), because the paper is the subject there.
 
 The deep skin lives in its own file, `public/theme-dusk.css`, so the
 charcoal theme's stylesheet is untouched when the deep theme is not in use.
 The theme only ever changes colour — no layout rule is themed, so contrast
 and spacing are identical in both.
 
-**The boxes on the ground are violet too.** In the charcoal theme the
-surfaces that sit on the desk — the project cards, the boarding pass, the
-museum frames — are warm brown. Left alone in the deep theme they keep that
-brown, and a chocolate-coloured box on a violet ground reads as a mistake
-rather than as a material. The deep theme gives each of them the same
-violet the rest of the theme uses, one step lighter than the ground so they
-still read as separate surfaces. The lilac accent stays the accent; only the
-surface changes.
+**The museum frames are violet too.** They are warm brown in charcoal, and a
+brown box on a violet ground reads as a mistake. The project cards and the
+boarding pass keep their own bright paper in every theme.
 
 ---
 
@@ -169,6 +165,33 @@ announced, numbered and counted.
 ---
 ---
 
+## Scenes and motion
+
+`public/scenes.js` and `public/scenes.css` hold the large scenes. Their words
+live in `public-content.js`.
+
+- **Opening.** The camera starts inside the robot's screen and pulls out, the
+  headline falls into place, and the terminal types `whoami` by itself. A
+  scroll, tap or key press skips it.
+- **The road.** Scrolling through Experience drives a car from June 2023 to
+  January 2026, one road sign for each role (`road`).
+- **Projects.** The cards stack over one another as the page scrolls.
+- **The keyboard.** Each skill is a key. Pressing one says where it was used
+  (`keyboard`).
+- **Last Call.** A departure board flips to its message and the boarding pass
+  tears at the gate (`lastCall.board`).
+
+Sections open like windows from their dock icons. `public/motion.css` holds
+the smaller movement: headline words, terminal lines, the dock and the theme
+change. With reduced motion, or if the libraries do not load, there is no
+opening, the road stands still at its last sign, and everything is visible.
+
+Three libraries are kept in `public/vendor/` and served from this site, never
+from a CDN: GSAP and ScrollTrigger 3.15.1 (GSAP's free standard licence) and
+Lenis 1.3.32 (MIT) for smooth scrolling.
+
+---
+
 ## Editing the content
 
 **`public/public-content.js` is the only file you normally need to touch.**
@@ -182,7 +205,8 @@ placeholder rather than inventing copy when a value is missing.
 | `identity` | Name, role, tagline, headline rotator, summary, `whoami` |
 | `contact` | Email, GitHub, LinkedIn, location, availability |
 | `experience` | Roles, employers, dates, bullets |
-| `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and an illustration each |
+| `road`, `keyboard` | The road signs, and the note behind each key |
+| `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and a picture each |
 | `skills` | Skill groups |
 | `education` | Degree (`B.Sc.`), field (the full subject), institution, `displayYear`, `sourceNote`, plus `priorRecords` (HSC, SSC) and `timeline` |
 | `exhibits` | Museum records — the real certificates, framed with their issuer and date |
@@ -191,7 +215,7 @@ placeholder rather than inventing copy when a value is missing.
 | `readme` | The cat panel body |
 | `lastCall` | The closing contact block |
 | `terminal` | Terminal metadata and per-command output bodies |
-| `jarvis` | `suggested`, `quickIntents`, language keyword groups, answers |
+| `jarvis` | `suggested`, `quickIntents`, answers, and `ai` (instructions and notices) |
 
 **Keep `jarvis.suggested` and `jarvis.quickIntents` in sync** when you change a
 starter question — the suggested buttons and the exact-match router read the
@@ -203,7 +227,12 @@ same strings.
 | `public/styles.css` | All styling, including the reduced-motion rules |
 | `public/app.js` | Rendering, dock, todo, readme, workshop wiring |
 | `public/terminal.js` | The read-only command terminal |
-| `public/jarvis.js` | Intent matching, language detection, speech |
+| `public/scenes.js`, `public/scenes.css` | The opening, the road, the project cards, the keyboard, Last Call |
+| `public/vendor/` | GSAP, ScrollTrigger and Lenis |
+| `public/motion.css` | Page-wide motion |
+| `public/jarvis.js` | Jarvis: AI answers, hand-written answers, speech |
+| `api/ask.js`, `vercel.json` | The server function behind the AI answers |
+| `start-jarvis.sh`, `jarvis-local.js` | Run that function on this machine |
 | `serve.py` | Allowlist static server |
 
 Reload the browser after saving. No build, no install.
@@ -243,6 +272,9 @@ line is yours and which line is the site's.
 | Command | `rgb(224, 169, 79)` | `rgb(236, 220, 251)` |
 | Output | `rgb(233, 227, 214)` | `rgb(245, 236, 223)` |
 
+**The rest of the line is offered in grey.** It comes from the visitor's own
+history first, then the command list. The right arrow takes it.
+
 **The suggestion chips.** Eleven buttons sit under the input row, and each one
 runs its command when clicked: `help`, `work`, `projects`, `ls`, `pwd`, `tree`,
 `whoami --verbose`, `open museum`, `cv`, `theme`, `clear`.
@@ -257,8 +289,8 @@ line alone.
 
 ### `theme` drives the same switch as the menu bar
 
-`theme` with no argument lists the desk moods; `theme deep` and
-`theme charcoal` switch between them. It is the same function the menu bar's
+`theme` with no argument lists the desk moods; `theme deep`,
+`theme light` and `theme charcoal` switch between them. It is the same function the menu bar's
 switch calls, so typing the command and clicking the button land in exactly
 the same place, and the choice is remembered the same way.
 
@@ -286,6 +318,39 @@ A **local curated Q&A**, not a live language model. It answers from
   the nearest topics instead of guessing.
 - **Deep links** into the relevant section are attached where an answer has
   one.
+- For a hand-written answer, **How I chose this answer** unfolds under each reply: the language, the words
+  that matched, the topic and the source.
+
+**AI answers**
+
+A typed question goes to `/api/ask`. That is `api/ask.js`, a small function
+Vercel runs next to the static page. It sends the question to a model on
+TokenHarbor together with the facts in `public-content.js`, and streams the
+answer back. The suggested questions keep their hand-written answers.
+
+- **The key never reaches the browser.** It is the environment variable
+  `TOKENHARBOR_API_KEY`. `JARVIS_MODEL` can name another model on the pass;
+  the default is `deepseek-v4-flash`.
+- **Jarvis always answers.** With no key, no allowance left or no server, the
+  hand-written answers take over.
+- **Limits:** 500 characters a question, 20 questions an hour per visitor and
+  400 a day. The counts live in memory, once per running copy of the
+  function, so set a spend cap on the key as the real limit.
+- **What Jarvis may say** is in `jarvis.ai.instructions`.
+- **Visitors are told** under the input that an outside AI service answers,
+  and each AI answer says it was written by one.
+
+To try it here, keep `serve.py` running and, in a second terminal, run
+`bash start-jarvis.sh`. It asks for the key and never saves it. To put it
+live, add `TOKENHARBOR_API_KEY` to the project's environment variables on
+Vercel and deploy with the repository root, not `public/`, as the root
+directory.
+
+**The window**
+
+Red closes, yellow leaves a small bar in the corner, green fills the screen.
+While the window is up the page behind it cannot scroll. A link in an answer
+goes to that section and minimizes Jarvis.
 
 **Speech**
 
@@ -306,14 +371,17 @@ A **local curated Q&A**, not a live language model. It answers from
 
 - **No `eval`, no `new Function`, no string-based `setTimeout`** anywhere in
   the public source — checked by `verify.js`.
-- **No API calls from the page.** Everything is local. The only outbound
-  request is the Google Fonts stylesheet and the font files it pulls — the
-  standard webfont CDN, which sets no identifier and carries no analytics.
-  `verify.js` allows only those two origins and fails on anything else.
-- **No API keys, no paid services, no external runtime data sources.**
+- **One API call from the page:** a typed question for Jarvis, sent to this
+  site's own `/api/ask`. Outside this site, the page itself only fetches the
+  Google Fonts stylesheet and its font files, and `verify.js` fails on
+  anything else.
+- **No API key in the page or the repository.** The function refuses other
+  websites and passes on neither the key nor the service's error details.
 - **The server serves an explicit allowlist**, not a directory listing:
-  `/`, `/index.html`, `/styles.css`, `/theme-dusk.css`, `/public-content.js`, `/app.js`,
-  `/terminal.js`, `/jarvis.js`, `/favicon.ico`. Everything else — including
+  `/`, `/index.html`, `/styles.css`, `/theme-dusk.css`, `/theme-light.css`, `/public-content.js`, `/app.js`,
+  `/terminal.js`, `/jarvis.js`, `/scenes.js`, `/scenes.css`, `/motion.css`,
+  the three files in `/vendor/`, the images and the CV in `/assets/`,
+  `/favicon.ico`. Everything else — including
   this README's siblings — returns **404**.
 - **Private files stay out of `public/`.** `LOCAL_CONTENT_REVIEW.md`,
   `verify.js` and `.verify-shots/` live in the repository root and are
@@ -326,7 +394,7 @@ A **local curated Q&A**, not a live language model. It answers from
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**409 checks passed. 0 failed.**
+**472 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -339,7 +407,7 @@ local server.
 | Terminal — `open museum` reaches the section, `open <bad>` refused | ✅ |
 | Terminal — `cv` links the résumé PDF, and the PDF is served | ✅ `200 application/pdf` |
 | Last Call — the résumé is linked from the page too, not only the terminal | ✅ |
-| Terminal — `theme deep` / `theme charcoal` switch the desk, `theme <bad>` refused | ✅ `null` → `dusk` → `null` |
+| Terminal — `theme deep` / `theme light` / `theme charcoal` switch the desk, `theme <bad>` refused | ✅ `null` → `dusk` → `null` |
 | Terminal — the echoed command is a different colour from the output | ✅ distance 192.6 |
 | Terminal — the echo wears the theme accent, the prompt and command are told apart | ✅ |
 | Terminal — the deep theme gives the echo its own colour too | ✅ lilac on bone |
@@ -353,10 +421,18 @@ local server.
 | Jarvis — Pathao answer carries no dates | ✅ |
 | Jarvis — FinTracker answer links the live app, no staging wording | ✅ |
 | Jarvis — museum answer lists all five real certificates with their dates | ✅ English, Bangla, Banglish |
+| Jarvis — AI answer streams in as plain text, labelled as AI | ✅ |
+| Jarvis — falls back to the hand-written answer with no AI or over the limit | ✅ |
+| Jarvis server — key, other sites, size and hourly limit | ✅ |
 | Jarvis — museum intent is not shadowed by the E-sheba intent | ✅ routed in all three languages |
 | Last Call — email shown as the bare address, click still opens the mail client | ✅ |
 | Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
-| Pathao role dated from Dec 2023 in the hero facts | ✅ |
+| At Pathao since Dec 2023; Software Engineer II since Jan 2026 | ✅ |
+| Opening — plays, then cleans up after itself | ✅ |
+| Road — runs Jun 2023 to Jan 2026, and backwards | ✅ |
+| Keyboard — every skill has a key, and pressing one shows its note | ✅ |
+| Last Call — the board settles on its words and the pass is stamped | ✅ |
+| Deep theme — project cards stay readable | ✅ |
 | Experience — every role is a collapsible disclosure with a chevron | ✅ 5 roles |
 | Experience — every record and rail item carries a timeline dot | ✅ 5 and 5 |
 | Experience — the rule reaches the next dot with no gap | ✅ |
@@ -401,7 +477,9 @@ local server.
 | Education — the discrepancy note sits inside the B.Sc. card as its own slip | ✅ |
 | Education — the fixed dock never covers the timeline while scrolling | ✅ overlap 0px |
 | The theme switch is a labelled button in the menu bar | ✅ |
-| The switch turns the deep theme on and off | ✅ `data-theme=dusk` |
+| The switch steps through charcoal, deep and light | ✅ |
+| A light device opens the light theme; a saved choice wins | ✅ |
+| All text on a flat ground in the light theme is readable | ✅ 360 pieces |
 | The chosen theme is remembered across a reload | ✅ |
 | Every world sits on its own colour in the deep theme | ✅ 7 distinct of 7 |
 | The section colours drift only a little from each other | ✅ max 13 units of RGB |
@@ -434,7 +512,7 @@ local server.
 | Museum — the wall never travels past one set, so the wrap is seamless | ✅ 24 samples |
 | Every world title is the same face at the same size | ✅ Caveat, 24px |
 | The job timeline hangs clear of the world's title bar | ✅ 41px |
-| The deep theme's boxes are violet, not chocolate brown | ✅ 3 of 3 |
+| The deep theme's museum frames are violet, not chocolate brown | ✅ |
 | FinTracker card reads as Live, with a "Live app" link | ✅ no staging wording |
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
@@ -462,19 +540,26 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 29,080 | 6,879 | 23% |
-| `styles.css` | 95,054 | 21,862 | 22% |
-| `theme-dusk.css` | 7,092 | 2,074 | 29% |
-| `public-content.js` | 81,800 | 22,554 | 27% |
-| `app.js` | 66,830 | 17,470 | 26% |
-| `terminal.js` | 26,419 | 6,299 | 23% |
-| `jarvis.js` | 30,372 | 9,046 | 29% |
-| `assets/*.jpg` (5 certificates) | 229,141 | 178,984 | 78% |
-| `assets/*.svg` (3 project plates) | 7,436 | 2,333 | 31% |
+| `index.html` | 30,443 | 7,357 | 24% |
+| `styles.css` | 97,244 | 22,412 | 23% |
+| `theme-light.css` | 7,734 | 2,490 | 32% |
+| `theme-dusk.css` | 6,798 | 2,014 | 30% |
+| `motion.css` | 3,653 | 1,471 | 40% |
+| `scenes.css` | 18,431 | 5,272 | 29% |
+| `public-content.js` | 90,010 | 24,863 | 28% |
+| `app.js` | 80,575 | 21,455 | 27% |
+| `terminal.js` | 28,335 | 7,001 | 25% |
+| `jarvis.js` | 44,224 | 13,595 | 31% |
+| `scenes.js` | 26,026 | 8,212 | 32% |
+| `vendor/*.js` (3 files) | 142,639 | 53,342 | 37% |
+| `assets/cert-*.jpg` (5 files) | 229,141 | 178,984 | 78% |
+| `assets/shot-*.jpg` (2 files) | 140,623 | 113,246 | 81% |
+| `assets/project-eseba.svg` | 2,575 | 768 | 30% |
 | `assets/CV.pdf` | 72,535 | 72,535 | 100% |
-| **Total** | **645,759 (630.6 KB)** | **340,033 (332.1 KB)** | **53%** |
+| **Total** | **1,020,986 (997.1 KB)** | **535,017 (522.5 KB)** | **52%** |
 
-The three project plates are hand-written SVG. The five certificates are the
+Two projects show screenshots of the live apps and the third a hand-written
+SVG. The five certificates are the
 real documents, resized to 900px wide and re-encoded as JPEG, which is where
 most of the weight sits — JPEG does not compress like text does, so they make
 up the bulk of the page.
@@ -489,7 +574,7 @@ the transfer table above because they are fetched from the CDN rather than
 from this server.
 
 All seven are still used, by the section *content* — headings, badges and
-labels keep their own faces. Only the eight world **title bars** were
+labels keep their own faces. Only the world **title bars** were
 unified, onto Caveat at 1.5rem.
 
 ---
@@ -500,6 +585,10 @@ unified, onto Caveat at 1.5rem.
 Terminal_portfolio/
 ├── README.md                 ← this file (not served)
 ├── LOCAL_CONTENT_REVIEW.md   ← private review notes (not served)
+├── api/ask.js                ← the server function behind Jarvis's AI
+├── jarvis-local.js           ← runs that function on this machine
+├── start-jarvis.sh           ← starts it, asking for the key
+├── vercel.json
 ├── serve.py                  ← allowlist static server
 ├── verify.js                 ← browser verification harness
 ├── .verify-shots/            ← screenshots from the last verification run (gitignored)
@@ -507,13 +596,20 @@ Terminal_portfolio/
     ├── index.html
     ├── styles.css
     ├── theme-dusk.css
+    ├── theme-light.css
+    ├── scenes.css
+    ├── motion.css
     ├── public-content.js
     ├── app.js
     ├── terminal.js
     ├── jarvis.js
+    ├── scenes.js
+    ├── vendor/                ← gsap, ScrollTrigger, lenis
     └── assets/                ← images
-        ├── project-fintracker.svg   ← original SVG plate
-        ├── project-prizebond.svg    ← original SVG plate
+        ├── shot-fintracker.jpg      ← screenshot of the live app
+        ├── shot-prizebond.jpg       ← screenshot of the live app
+        ├── project-fintracker.svg   ← earlier SVG plate, no longer used
+        ├── project-prizebond.svg    ← earlier SVG plate, no longer used
         ├── project-eseba.svg        ← original SVG plate
         ├── cert-javascript.jpg      ← the real certificate
         ├── cert-react.jpg           ← the real certificate

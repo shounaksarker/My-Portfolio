@@ -5,10 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rajanya Sarker Shounak — Software Engineer II at Pathao</title>
 <meta name="description" content="Portfolio of Rajanya Sarker Shounak, Software Engineer II at Pathao. Frontend architecture, SSR and BFF, frontend standards, workload views, and support tooling. Vanilla HTML, CSS and JavaScript.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#1b1917">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" id="themeColor" content="#1b1917">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="motion.css">
+<link rel="stylesheet" href="scenes.css">
+<script>
+  /* Set before the first paint, so the page is never seen for a moment
+   * before the opening scene covers it. scenes.js takes it off. */
+  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.className += ' is-opening';
+  }
+</script>
 <link rel="stylesheet" href="theme-dusk.css">
+<link rel="stylesheet" href="theme-light.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;700&family=Archivo+Black&family=Playfair+Display:ital,wght@0,500;0,800;1,500&family=Permanent+Marker&family=Share+Tech+Mono&display=swap" onload="this.onload=null;this.rel='stylesheet'">
@@ -16,15 +26,17 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b1917'/><rect x='6' y='9' width='20' height='14' rx='3' fill='%23e9e3d6'/><circle cx='12' cy='16' r='2' fill='%23c8892f'/><circle cx='20' cy='16' r='2' fill='%23c8892f'/></svg>">
 <script>
 /* Apply the saved theme before first paint, so switching themes never
- * shows a flash of the default ground. If localStorage is unavailable
- * the page simply stays on the default theme. */
+ * shows a flash of the default ground. A visitor who has never chosen gets
+ * the light theme if their device is in light mode, charcoal otherwise. */
 (function () {
+  var theme = null;
   try {
-    var saved = window.localStorage.getItem('portfolio-theme');
-    if (saved === 'dusk') {
-      document.documentElement.setAttribute('data-theme', 'dusk');
-    }
-  } catch (e) { /* storage blocked — the default theme is fine */ }
+    theme = window.localStorage.getItem('portfolio-theme');
+  } catch (e) { /* storage blocked — the device's setting decides */ }
+  if (!theme && matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+  if (theme === 'dusk' || theme === 'light') {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
 })();
 </script>
 </head>
@@ -40,22 +52,22 @@
     <span class="menubar__os" aria-label="Operating system">shounak_os</span>
     <span class="menubar__osmenu" id="menubarApp">Finder</span>
     <span class="menubar__sep" aria-hidden="true"></span>
-    <span class="menubar__osmenu" id="menubarSection">Desktop</span>
-    <span class="menubar__sep" aria-hidden="true"></span>
-    <span class="menubar__osmenu menubar__osmenu--muted">File</span>
-    <span class="menubar__osmenu menubar__osmenu--muted">Edit</span>
-    <span class="menubar__osmenu menubar__osmenu--muted">View</span>
+    <a class="menubar__osmenu menubar__link" href="#experience">Experience</a>
+    <a class="menubar__osmenu menubar__link" href="assets/CV.pdf" target="_blank" rel="noopener">Résumé</a>
+    <a class="menubar__osmenu menubar__link" href="https://github.com/shounaksarker" target="_blank" rel="noopener noreferrer">GitHub</a>
   </div>
   <div class="menubar__right">
     <span class="menubar__stat" id="menubarStat">SE II · Pathao</span>
     <span class="menubar__sep" aria-hidden="true"></span>
     <span class="menubar__stat menubar__stat--dim" id="menubarHint">type "help" in the terminal</span>
     <button class="theme-toggle" id="themeToggle" type="button"
-            aria-label="Switch to the deep theme" aria-pressed="false">
+            aria-label="Switch to the deep theme">
       <span class="theme-toggle__swatch theme-toggle__swatch--default"
-            aria-hidden="true"></span>
+            data-swatch="default" aria-hidden="true"></span>
       <span class="theme-toggle__swatch theme-toggle__swatch--dusk"
-            aria-hidden="true"></span>
+            data-swatch="dusk" aria-hidden="true"></span>
+      <span class="theme-toggle__swatch theme-toggle__swatch--light"
+            data-swatch="light" aria-hidden="true"></span>
       <span class="theme-toggle__label" id="themeToggleLabel">Deep</span>
     </button>
     <span class="menubar__clock" id="menubarClock">—</span>
@@ -311,6 +323,10 @@
       <h2 class="world__title" id="experienceHeading">Experience — service record</h2>
       <span class="world__path">~/shounak_os/experience</span>
     </div>
+    <!-- The career as a drive, built by scenes.js. It repeats the records
+         below it, which are what assistive tech reads. -->
+    <div class="road" id="road" aria-hidden="true"></div>
+
     <div class="world__body">
       <div class="exp__intro">
         <div class="exp__sticky">
@@ -347,11 +363,11 @@
         <span class="light light--min is-static"></span>
         <span class="light light--max is-static"></span>
       </div>
-      <h2 class="world__title" id="skillsHeading">Skills — the bench</h2>
+      <h2 class="world__title" id="skillsHeading">Skills — the keyboard</h2>
       <span class="world__path">~/shounak_os/skills</span>
     </div>
     <div class="world__body">
-      <div class="bench" id="skillsList"></div>
+      <div class="keys" id="skillsList"></div>
     </div>
   </section>
 
@@ -491,7 +507,8 @@
       <span class="world__path">~/shounak_os/lastcall</span>
     </div>
     <div class="world__body">
-      <div class="pass">
+      <div class="flap" id="flap"></div>
+      <div class="pass" id="pass">
         <div class="pass__stub">
           <p class="pass__label">Boarding pass</p>
           <h3 class="pass__title" id="lastCallHeadingText"></h3>
@@ -512,6 +529,7 @@
           </dl>
           <p class="pass__note">Email is the fastest way to reach me.</p>
         </div>
+        <p class="pass__stamp" id="passStamp" aria-hidden="true"></p>
       </div>
     </div>
   </section>
@@ -533,10 +551,10 @@
   <div class="ask__panel">
     <header class="ask__head">
       <div class="ask__head-left">
-        <div class="lights lights--static" aria-hidden="true">
-          <span class="light light--close is-static"></span>
-          <span class="light light--min is-static"></span>
-          <span class="light light--max is-static"></span>
+        <div class="lights">
+          <button class="light light--close" id="askLightClose" type="button" aria-label="Close Jarvis"></button>
+          <button class="light light--min" id="askLightMin" type="button" aria-label="Minimize Jarvis"></button>
+          <button class="light light--max" id="askLightMax" type="button" aria-label="Enlarge Jarvis"></button>
         </div>
         <div>
           <p class="ask__kicker">Ask Shounak</p>
@@ -597,6 +615,10 @@
 <script src="public-content.js"></script>
 <script src="terminal.js"></script>
 <script src="jarvis.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="scenes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

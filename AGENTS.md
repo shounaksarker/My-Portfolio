@@ -25,16 +25,17 @@ and the load order of every script. From it you can derive the whole project:
 | Which stylesheet controls what | The `<link rel="stylesheet">` tags in `<head>` |
 | What the terminal accepts | The `data-cmd` hints and the `id="terminal-*"` hooks |
 
-After `public/index.html`, read the four files it loads, in this order:
+After `public/index.html`, read these files it loads, in this order:
 
 ```
 public/terminal.js        → the shell: command parsing, history, tab completion, rendering
 public/public-content.js  → the content every command answers with (one object, keyed by command)
 public/app.js             → the page itself: sections, carousel, todo, tools, robot
+public/scenes.js          → the large scenes: opening, road, project cards, keyboard, Last Call (styled by scenes.css)
 public/styles.css         → all styling for the above
 ```
 
-Read `public/theme-dusk.css` and `public/jarvis.js` only when a task touches
+Page-wide animation lives in `public/motion.css`. Read `public/theme-dusk.css`, `public/theme-light.css` and `public/jarvis.js` only when a task touches
 them.
 
 ---
@@ -43,12 +44,15 @@ them.
 
 A recruiter-facing "mini-OS" portfolio for **Rajanya Sarker Shounak**.
 
-- **Vanilla HTML, CSS, JavaScript.** No frameworks, no TypeScript, no build step,
-  no package manager, no dependencies, no network calls, no API keys.
+- **Vanilla HTML, CSS, JavaScript.** No framework, no TypeScript, no build step,
+  no package manager. GSAP, ScrollTrigger and Lenis are kept in
+  `public/vendor/` for animation.
 - **Served by a single Python file.** `python3 serve.py --host 127.0.0.1 --port 5500`
   → open <http://localhost:5500/>.
 - **Everything is local.** All content is hand-written in
-  `public/public-content.js`. Nothing is fetched at runtime.
+  `public/public-content.js`. The one runtime call is Jarvis's
+  typed question to `/api/ask` (`api/ask.js`). The API key is an environment
+  variable and must never appear in `public/` or in the repository.
 - **One file per concern, no build.** If you add a file, link it directly from
   `public/index.html`.
 
@@ -75,8 +79,8 @@ renderer.
 2. **The echoed command line must be a different colour from its response.**
    The echo uses the prompt colour; the response body uses the body-text
    colour. Do not let a theme collapse these two to the same value.
-3. **Themes:** Charcoal (default) and Deep. `theme deep` / `theme charcoal`
-   switch between them, and the switch must survive a reload.
+3. **Themes:** Charcoal (default), Deep and Light. `theme deep` / `theme light` /
+   `theme charcoal` switch between them, a device in light mode starts on Light, and the switch must survive a reload.
 4. **Suggestion chips** sit under the input. They are suggestions only — the
    text is inserted into the input, never auto-run.
 5. **Tab completion** works on both command names and their arguments.
@@ -109,7 +113,7 @@ The certificates are exhibits on a gallery wall that scrolls on its own.
 - Pause is decided **every frame**, not by `mouseenter`/`mouseleave`. The wall
   is moving, so a pointer resting on a certificate slides off it within a few
   frames, and the leave event that follows would restart the wall instantly.
-- The pointer's screen x is converted to **track space** (`pointer.x + offset`)
+- The pointer's screen x is converted to **track space** (`pointer.x - offset`; `offset` is negative)
   and compared against the pictures' track-space bounds
   (`pictureLefts`/`pictureRights`, captured in `measurePictures()`). This makes
   the answer independent of how far the wall has already travelled.
@@ -180,7 +184,8 @@ A change is done when:
   for a non-obvious decision in a short paragraph above it.
 - Keep the palette in `public/styles.css` as the single source of truth; do not
   hard-code colours in scripts.
-- No new dependencies. The project has none and wants none.
+- No dependencies beyond the three files in `public/vendor/`. Anything that
+  moves must have a still, fully visible state for reduced motion.
 
 ---
 

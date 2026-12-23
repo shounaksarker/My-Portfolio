@@ -209,15 +209,11 @@ The public source lists the top Pathao role as **"Software Engineer-I"**,
 **Software Engineer II, Jan 2026 — present**, with SE I running Jul 2024 –
 Dec 2025. The owner has since corrected the start date to **Dec 2023**.
 
-**Handling:** the owner's version is published — SE II is dated
-**Dec 2023 — Present**. The public source is treated as an older snapshot.
-
-**Note on the chronology:** the published role list now shows SE II from
-Dec 2023, SE I from Jul 2024 – Dec 2025, and Associate SE from Apr – Jun
-2024. These overlap, because the earlier roles are the promotion trail
-inside the same Pathao tenure rather than separate periods of
-employment. The dates for SE I and Associate SE were **not** changed —
-they come from the public source, not from the owner's correction.
+**Handling (22 Dec 2026, confirmed by the owner):** the owner has been a
+software engineer at Pathao since **Dec 2023** and Software Engineer II since
+**Jan 2026**. SE II is dated **Jan 2026 — Present**, and the page says "at
+Pathao since December 2023" wherever it speaks of the whole tenure. The role
+dates no longer overlap.
 
 **Action needed:** confirm that the SE II title applies from Dec 2023 and
 not only from the later promotion, and that the overlapping earlier-role

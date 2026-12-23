@@ -1,0 +1,185 @@
+/* ======================================================================
+   THEME — LIGHT
+   --------------------------------------------------------------------------
+   The desk by day: pale ledger paper, dark green-black ink, and the green
+   of the road signs as the one accent. Applied when <html data-theme="light">
+   is set, which is also what a visitor whose device is in light mode sees
+   first.
+
+   The palette names describe the dark desk ("bone" is the text, "amber" the
+   accent). Here they keep their jobs and change their colours.
+
+   The terminal and Jarvis stay dark. They are screens, and a lit screen on
+   a pale desk is what the eye should find first.
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --desk:        #e6eae1;
+  --desk-deep:   #f8f9f4;
+  --desk-lift:   #ffffff;
+  --desk-line:   #cbd2c6;
+
+  --bone:        #1b231e;
+  --bone-rgb:    27, 35, 30;
+  --bone-soft:   #37423b;
+  --bone-faint:  #515c55;
+  --bone-ghost:  #58635c;
+
+  --amber:       #1f6b4a;
+  --amber-lit:   #17583c;
+  --amber-deep:  #5c9478;
+  --amber-wash:  rgba(31, 107, 74, .1);
+
+  --bar-grad: linear-gradient(180deg, #ffffff, #eceee7);
+  --lift-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 22px 50px rgba(38, 54, 44, .16);
+
+  --world-1: #f8f9f4;
+  --world-2: #f3f6f1;
+  --world-3: #eef3f2;
+  --world-4: #f8f9f4;
+  --world-5: #f8f9f4;
+  --world-6: #f4f2ea;
+  --world-7: #f8f9f4;
+  --world-8: #eef2ec;
+
+  /* the road, from first light to a clear morning */
+  --road-night: linear-gradient(#a9bccb 0, #cfd6d3 48%, #ecdcc2 78%);
+  --road-dusk:  linear-gradient(#93bdd6 0, #c5dbdf 48%, #f1e6c8 80%);
+  --road-dawn:  linear-gradient(#6fb1d8 0, #b2d7e4 48%, #f6efd2 80%);
+  --road-sun: #fff3c4;
+  --road-far: #a7bac0;
+  --road-town: #75898d;
+  --road-pole: #37413f;
+  --road-tarmac: #67706d;
+}
+
+/* The two screens keep the dark palette, whatever the page around them does. */
+[data-theme="light"] .window--terminal,
+[data-theme="light"] .robot__btn,
+[data-theme="light"] .road {
+  --desk:       #1b1917;
+  --desk-deep:  #141210;
+  --desk-lift:  #232019;
+  --desk-line:  #2e2a24;
+  --bone:       #e9e3d6;
+  --bone-rgb:   233, 227, 214;
+  --bone-soft:  #cfc7b7;
+  --bone-faint: #9b9384;
+  --bone-ghost: #8f8779;
+  --amber:      #c8892f;
+  --amber-lit:  #e0a94f;
+  --amber-deep: #8f5f1d;
+  --amber-wash: rgba(200, 137, 47, .12);
+}
+
+/* ---- the desk ---- */
+[data-theme="light"] .desktop::before {
+  background:
+    radial-gradient(120% 70% at 12% -6%, rgba(255, 255, 255, .85), transparent 58%),
+    radial-gradient(90% 60% at 88% 4%, rgba(143, 190, 212, .28), transparent 60%);
+}
+[data-theme="light"] .window,
+[data-theme="light"] .world { box-shadow: var(--lift-shadow); }
+[data-theme="light"] .window--terminal { box-shadow: 0 26px 54px rgba(38, 54, 44, .3); }
+[data-theme="light"] .world__bar {
+  border-bottom-color: var(--desk-line);
+  box-shadow: none;
+}
+[data-theme="light"] .robot__art { filter: drop-shadow(0 22px 26px rgba(38, 54, 44, .3)); }
+[data-theme="light"] .workspace .robot__hint { color: var(--amber-lit); }
+[data-theme="light"] .workspace .hero__eyebrow #heroEyebrow { color: var(--bone-faint); }
+
+/* ink that sits on the accent */
+[data-theme="light"] .btn--amber,
+[data-theme="light"] .tool__btn:not(.tool__btn--ghost),
+[data-theme="light"] .ask__send { color: #ffffff; }
+[data-theme="light"] ::selection { color: #ffffff; }
+
+/* ---- sticky note: its tape is clear, not dark ---- */
+[data-theme="light"] .sticky { box-shadow: 0 14px 28px rgba(38, 54, 44, .2), 0 2px 5px rgba(38, 54, 44, .14); }
+[data-theme="light"] .sticky__tape { background: rgba(255, 255, 255, .6); border-color: rgba(38, 54, 44, .12); }
+
+/* ---- menu bar and dock ---- */
+[data-theme="light"] .menubar { background: rgba(248, 249, 244, .88); }
+[data-theme="light"] .dock {
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 14px 34px rgba(38, 54, 44, .2);
+}
+[data-theme="light"] .dock__icon {
+  background: linear-gradient(160deg, #ffffff, #e7ece3);
+  box-shadow: 0 2px 5px rgba(38, 54, 44, .14);
+}
+[data-theme="light"] .dock__item.is-active .dock__icon { box-shadow: 0 0 0 1px var(--amber-wash), 0 2px 5px rgba(38, 54, 44, .14); }
+@media (min-width: 701px) {
+  [data-theme="light"] .dock__label { background: #ffffff; }
+}
+
+/* ---- the road by day: no headlights, and dark words on a bright sky ---- */
+[data-theme="light"] .road__words,
+[data-theme="light"] .road__date { color: #14231f; }
+[data-theme="light"] .road__title,
+[data-theme="light"] .road__lede,
+[data-theme="light"] .road__date { text-shadow: none; }
+[data-theme="light"] .road__beam { display: none; }
+[data-theme="light"] .road__lamp { fill: #d5e4e6; }
+[data-theme="light"] .road__lamp.is-cool { fill: #5d7075; }
+[data-theme="light"] .car__shadow { opacity: .28; }
+
+/* ---- projects and skills ---- */
+[data-theme="light"] .proj { box-shadow: 0 -10px 34px rgba(38, 54, 44, .16); }
+[data-theme="light"] .proj__figure { box-shadow: 0 24px 48px rgba(16, 26, 20, .24); }
+[data-theme="light"] .key:focus-visible { outline-color: var(--bone); }
+[data-theme="light"] .key--ship { --cream: #ffffff; --cream-deep: #a9b2aa; }
+[data-theme="light"] .key.is-lit { filter: saturate(1.25) drop-shadow(0 0 16px var(--honey)); }
+@media (min-width: 901px) {
+  [data-theme="light"] .keys__board::before {
+    background: #c3cbc4;
+    box-shadow: -8px 16px #9aa59d, -15px 32px #9aa59d, -23px 48px #9aa59d, -50px 110px 60px rgba(38, 54, 44, .28);
+  }
+}
+
+/* ---- the notebook lies on pale birch instead of walnut ---- */
+[data-theme="light"] .world--notebook {
+  background-color: #cdb48f;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, rgba(96, 66, 32, .04) 2px 5px, transparent 5px 11px),
+    linear-gradient(160deg, #d9c3a0 0%, #cdb48f 48%, #bfa47c 100%);
+  border-color: #b59a72;
+  box-shadow: var(--lift-shadow);
+}
+
+/* ---- workshop, readme and museum ---- */
+[data-theme="light"] .ws { background: #ffffff; }
+[data-theme="light"] .ws__tabs { background: #eaeee6; }
+[data-theme="light"] .ws__tab[aria-selected="true"] { background: #ffffff; }
+[data-theme="light"] .field input,
+[data-theme="light"] .field select,
+[data-theme="light"] .field textarea,
+[data-theme="light"] .tool__out,
+[data-theme="light"] .catpanel__file,
+[data-theme="light"] .ask__input { background: #f4f6f0; }
+[data-theme="light"] .tool__out--err,
+[data-theme="light"] .tool__status--err { color: #a3301d; }
+[data-theme="light"] .exhibit__frame {
+  background: linear-gradient(160deg, #ffffff, #e9e4d6);
+  border-color: #cfc6b2;
+  box-shadow: 0 14px 28px rgba(38, 54, 44, .18);
+}
+[data-theme="light"] .exhibit__img { border-color: #d8d2c3; }
+
+/* ---- last call: paper on paper needs a shadow to lift it ---- */
+[data-theme="light"] .pass { filter: drop-shadow(0 18px 26px rgba(38, 54, 44, .2)); }
+[data-theme="light"] .pass__stub:not(.pass__stub--right) { background: #ffffff; }
+[data-theme="light"] .flap { box-shadow: 0 20px 40px rgba(38, 54, 44, .24); }
+
+/* ---- the Jarvis dialog ---- */
+[data-theme="light"] .ask__panel { background: #f8f9f4; box-shadow: 0 32px 80px rgba(20, 32, 25, .34); }
+[data-theme="light"] .ask__backdrop { background: rgba(38, 54, 44, .42); }
+[data-theme="light"] .ask__head { background: var(--bar-grad); border-bottom-color: var(--desk-line); }
+[data-theme="light"] .ask__voicebar { background: #eaeee6; }
+
+/* The window lets its content run square into its round corners. On a dark
+ * desk that cannot be seen; here it would show as four dark points. */
+[data-theme="light"] .window--terminal .window__bar { border-radius: 9px 9px 0 0; }
+[data-theme="light"] .window--terminal .term__foot { border-radius: 0 0 9px 9px; }

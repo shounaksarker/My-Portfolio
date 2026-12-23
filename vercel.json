@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/ask.js": {
+      "includeFiles": "public/public-content.js",
+      "maxDuration": 30
+    }
+  }
+}

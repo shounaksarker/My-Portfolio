@@ -26,6 +26,7 @@ Binds to loopback only by default.
 """
 
 import argparse
+import http.client
 import http.server
 import os
 import socketserver
@@ -40,14 +41,24 @@ ALLOWED_FILES = {
     "/",
     "/index.html",
     "/styles.css",
-    # The optional second theme (the indigo "dusk" skin).
+    # The two optional themes: the violet "dusk" skin and the light one.
     "/theme-dusk.css",
+    "/theme-light.css",
     "/public-content.js",
     "/app.js",
+    # The scenes, the page-wide motion layer, and the libraries they use.
+    "/scenes.js",
+    "/scenes.css",
+    "/motion.css",
+    "/vendor/gsap.min.js",
+    "/vendor/ScrollTrigger.min.js",
+    "/vendor/lenis.min.js",
     "/terminal.js",
     "/jarvis.js",
     "/favicon.ico",
-    # Original illustrations for the project cards.
+    # Project cards: screenshots of the live apps, and one illustration.
+    "/assets/shot-fintracker.jpg",
+    "/assets/shot-prizebond.jpg",
     "/assets/project-fintracker.svg",
     "/assets/project-prizebond.svg",
     "/assets/project-eseba.svg",
@@ -75,6 +86,11 @@ CONTENT_TYPES = {
     ".md": "text/markdown; charset=utf-8",
     ".pdf": "application/pdf",
 }
+
+
+# Jarvis's server function, when start-jarvis.sh is running.
+JARVIS_PORT = int(os.environ.get("JARVIS_PORT", "5501"))
+MAX_QUESTION_BYTES = 20000
 
 
 class AllowlistHandler(http.server.SimpleHTTPRequestHandler):
@@ -106,6 +122,45 @@ class AllowlistHandler(http.server.SimpleHTTPRequestHandler):
         if not candidate.is_file():
             return None
         return candidate
+
+    def do_POST(self):
+        """Pass a question for Jarvis to jarvis-local.js, and nothing else."""
+        length = self.headers.get("Content-Length", "")
+        if self.path != "/api/ask" or not length.isdigit():
+            self.send_error(404, "Not Found")
+            return
+        if int(length) > MAX_QUESTION_BYTES:
+            self.send_error(413, "Too long")
+            return
+        body = self.rfile.read(int(length))
+        link = http.client.HTTPConnection("127.0.0.1", JARVIS_PORT, timeout=40)
+        try:
+            link.request("POST", "/api/ask", body, {
+                "Content-Type": "application/json",
+                "Host": self.headers.get("Host", ""),
+                "Origin": self.headers.get("Origin", ""),
+            })
+            reply = link.getresponse()
+        except OSError:
+            # Not running. The page answers from its own content instead.
+            self.send_error(503, "Jarvis has no AI here")
+            return
+        self.send_response(reply.status)
+        self.send_header("Content-Type", reply.getheader("Content-Type", "text/plain"))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        # Handed on piece by piece, so the answer appears as it is written.
+        try:
+            while True:
+                part = reply.read1(4096)
+                if not part:
+                    break
+                self.wfile.write(part)
+                self.wfile.flush()
+        except OSError:
+            pass
+        finally:
+            link.close()
 
     def do_GET(self):
         target = self._resolve()

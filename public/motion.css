@@ -1,0 +1,102 @@
+/* =============================================================================
+   motion.css — how the desktop moves
+   -----------------------------------------------------------------------------
+   The small movements: the headline, the terminal, the dock, the theme change
+   and Jarvis. The big scenes (opening, road, windows) are in scenes.js.
+
+   Only transform, opacity and clip-path are animated, so nothing here causes
+   layout while the page scrolls. (The dock is the exception: nine fixed
+   items, and only while a pointer is on it.) The global reduced-motion rule
+   in styles.css neutralises the lot.
+   ========================================================================== */
+
+/* ---- 1. the robot blinks ---- */
+.robot__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.6s 2.4s infinite;
+}
+@keyframes blink {
+  0%, 95.5%, 100% { transform: scaleY(1); }
+  97.5%           { transform: scaleY(.08); }
+}
+
+/* ---- 2. the headline streams in, word by word ---- */
+.hero__token {
+  display: inline-block;
+  white-space: pre;
+  --drop: -1.1em;
+  --lean: -9deg;
+  animation: token-in 480ms cubic-bezier(.3, 1.6, .5, 1) backwards;
+}
+@keyframes token-in {
+  from { opacity: 0; transform: translateY(var(--drop, .18em)) rotate(var(--lean, 0deg)); }
+}
+.hero__caret {
+  display: inline-block;
+  width: .5em; height: .82em;
+  margin-left: .16em;
+  vertical-align: -.06em;
+  background: currentColor;
+  animation: caret 1.1s steps(1) infinite;
+}
+@keyframes caret { 50% { opacity: 0; } }
+
+/* ---- 3. the terminal prints, and offers the rest of the line ---- */
+.term__line--in { animation: line-in 200ms var(--ease) backwards; }
+@keyframes line-in {
+  from { opacity: 0; transform: translateX(-6px); }
+}
+.term__inputrow { position: relative; }
+.term__ghost {
+  position: absolute;
+  overflow: hidden;
+  white-space: pre;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: clamp(.7rem, .66rem + .14vw, .77rem);
+  line-height: 1.48;
+  color: var(--bone-ghost);
+}
+
+/* ---- 4. roles open to their real height ---- */
+/* The fallback in styles.css animates max-height, which stalls before a
+ * short panel starts to close. */
+.role__body { visibility: hidden; }
+.role.is-open .role__body { visibility: visible; }
+@supports (interpolate-size: allow-keywords) {
+  .role__body {
+    interpolate-size: allow-keywords;
+    height: 0;
+    max-height: none;
+    transition: height var(--dur-slow) var(--ease), opacity var(--dur) var(--ease),
+                padding var(--dur-slow) var(--ease), visibility var(--dur-slow);
+  }
+  .role.is-open .role__body { height: auto; max-height: none; }
+}
+
+/* ---- 5. the dock swells under the pointer ---- */
+@media (hover: hover) and (min-width: 701px) {
+  .dock__item {
+    width: calc(54px * var(--swell, 1));
+    transition: width 110ms linear, color 220ms var(--ease);
+  }
+  .dock__item:hover, .dock__item:active { transform: none; }
+  .dock__icon {
+    transform: scale(var(--swell, 1));
+    transform-origin: 50% 100%;
+    transition: transform 110ms linear, border-color 220ms var(--ease);
+  }
+  .dock__label { bottom: calc(100% + 12px + 42px * (var(--swell, 1) - 1)); }
+}
+
+/* ---- 6. a theme change opens outward from its button ---- */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: theme-open 620ms cubic-bezier(.4, 0, .2, 1); }
+@keyframes theme-open {
+  from { clip-path: circle(0 at var(--from-x, 100%) var(--from-y, 0)); }
+  to   { clip-path: circle(150vmax at var(--from-x, 100%) var(--from-y, 0)); }
+}
+
+/* ---- 7. Jarvis writes his answer ---- */
+.msg__word { animation: token-in 240ms var(--ease) backwards; }

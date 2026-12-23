@@ -433,7 +433,7 @@
         ]);
       }
       this.blank();
-      this.write('try "theme deep" or "theme charcoal".', 'dim');
+      this.write('try "theme light", "theme deep" or "theme charcoal".', 'dim');
       return;
     }
 
@@ -461,9 +461,7 @@
 
   /** The theme id currently on the document. */
   Terminal.prototype.currentThemeId = function () {
-    return document.documentElement.getAttribute('data-theme') === 'dusk'
-      ? 'dusk'
-      : 'default';
+    return document.documentElement.getAttribute('data-theme') || 'default';
   };
 
   Terminal.prototype.cmdSkills = function () {
@@ -606,7 +604,42 @@
     this.screen.appendChild(echo);
 
     this.dispatch(parsed);
+    this.stagger(echo);
     this.scrollToEcho(echo);
+  };
+
+  /* The answer prints line by line. The text is in the document at once, so
+   * screen readers and copying are unaffected: only the paint is delayed,
+   * and never by more than half a second however long the answer is. */
+  Terminal.prototype.stagger = function (echo) {
+    var line = echo.nextSibling;
+    for (var i = 0; line; line = line.nextSibling, i++) {
+      line.classList.add('term__line--in');
+      line.style.animationDelay = Math.min(i * 22, 500) + 'ms';
+    }
+  };
+
+  /**
+   * The rest of the line a visitor is probably typing, or ''. Their own
+   * history comes first, then the command list with its arguments.
+   */
+  Terminal.prototype.suggest = function (value) {
+    var typed = String(value || '').toLowerCase();
+    if (!typed.trim()) return '';
+    var pool = this.history.slice().reverse();
+    var commands = this.content.terminal.commands;
+    for (var i = 0; i < commands.length; i++) {
+      pool.push(commands[i].name);
+      if (!commands[i].args) continue;
+      var args = this.argumentTargets(commands[i].name);
+      for (var a = 0; a < args.length; a++) pool.push(commands[i].name + ' ' + args[a]);
+    }
+    for (var p = 0; p < pool.length; p++) {
+      if (pool[p].length > typed.length && pool[p].toLowerCase().indexOf(typed) === 0) {
+        return pool[p].slice(typed.length);
+      }
+    }
+    return '';
   };
 
   /* ------------------------------------------------------------------ */
@@ -722,6 +755,7 @@
       return themeTargets;
     }
     if (command === 'work') return (T.workRoles || []).map(function (r) { return r.id; });
+    if (command === 'ask') return [];
     if (command === 'cat') return ['readme.txt'];
     if (command === 'whoami') return ['--verbose'];
     return shared.slice();

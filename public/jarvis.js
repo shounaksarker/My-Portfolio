@@ -1,17 +1,18 @@
 /* =============================================================================
    jarvis.js — Ask Shounak (Jarvis)
    -----------------------------------------------------------------------------
-   Everything Jarvis knows comes from window.PUBLIC_CONTENT.jarvis.answers.
-   It matches a typed or spoken question against an intent table using
-   keyword sets for English, Bangla and Banglish, then answers in the
-   language the question was asked in.
+   Two ways to answer:
+     1. A typed question goes to /api/ask, a small function on this site's own
+        server. It passes the question to an AI model together with the facts
+        in public-content.js, and the answer appears as it is written.
+     2. The suggested questions, and any question the AI cannot take, are
+        answered from window.PUBLIC_CONTENT.jarvis.answers. Keyword sets for
+        English, Bangla and Banglish pick an answer that was written by hand.
 
-   NO API CALLS. NO NETWORK. NO EVAL. The intent matcher is a plain loop over
-   keyword arrays — a matched keyword selects an answer string that was
-   written by hand in public-content.js.
+   So Jarvis always works: with no server, no key or no allowance left, the
+   second way simply answers everything.
 
-   If nothing matches, Jarvis returns the "unknown" answer. It never invents
-   a fact, and it says plainly that it does not know.
+   NO EVAL, and no key in this file. If neither way knows, Jarvis says so.
 
    Voice:
      - speechSynthesis is only ever started by a user gesture (a click).
@@ -191,7 +192,7 @@
     {
       id: 'museum',
       groups: [
-        ['museum', 'gallery', 'exhibit', 'মিউজিয়াম', 'গ্যালারি', 'প্রদর্শনী'],
+        ['museum', 'gallery', 'exhibit', 'certificate', 'সার্টিফিকেট', 'মিউজিয়াম', 'গ্যালারি', 'প্রদর্শনী'],
         ['certificate', 'certificates', 'সার্টিফিকেট', 'cert'],
         ['javascript', 'react basics', 'front-end', 'frontend development', 'git and github',
          'programming for everybody', 'python', 'award', 'awards', 'recognition',
@@ -315,8 +316,31 @@
    *    intent is not generic. Generic intents (skills, projects, contact)
    *    require two hits, because a lone "project" or "skill" word is too
    *    weak a signal to route on its own.
+   *  - Between those two, a topic named outright ("devfirm", "ssr") wins,
+   *    then the common ways of asking (COMMON_QUESTIONS).
    *  - Ties break toward the earlier intent in the table.
    */
+  /* The ordinary ways people ask the basic questions, in the three languages.
+   * Keyword groups need two hits, and "what does Shounak do at Pathao" gives
+   * only one, so the plainest questions used to be the ones that failed.
+   * Read top to bottom: how long and where he studied come before what he
+   * does, because those questions mention Pathao and work too. */
+  var COMMON_QUESTIONS = [
+    ['experience', /\b(how long|how many years|since when|years of|experience|work history|career|when did (he|shounak) (join|start)|kotodin|koto (din|bochor)|kobe theke|obhiggota|ovigota)\b|অভিজ্ঞতা|কত (দিন|বছর)|কতদিন|কবে (থেকে|জয়েন|যোগ)|ক্যারিয়ার/],
+    ['education', /\b(stud(y|ied|ies)|graduat\w*|degree|universit\w*|college|school|porasona|porashona|porashuna|poreche|porechen)\b|পড়াশোনা|পড়ালেখা|পড়েছ|ডিগ্রি|ইউনিভার্সিটি|বিশ্ববিদ্যালয়/],
+    ['availability', /\b(available|notice period|(open|looking) (to|for) (a |new )*(work|jobs?|roles?|opportunit\w*))\b/],
+    ['contact', /\b(contact|e ?mail|linkedin|github|hire (him|shounak)|(reach|message|call) (him|shounak|out)|phone|jogajog)\b|যোগাযোগ|ইমেইল|মেইল|লিংকডইন|গিটহাব|ফোন/],
+    ['projects', /\b(projects?|side projects?|(has|did|have) (he|shounak) (built|build|made|make)|ki (ki )?(banaise|baniyeche|banieche))\b|প্রজেক্ট|প্রোজেক্ট|বানিয়েছ/],
+    ['skills', /\b(skills?|tech stack|stack|technolog\w*|good (at|with)|how good|(does|can|is) (he|shounak) (know|use|code|work with|familiar)|ki (ki )?pare|jane)\b|দক্ষতা|স্কিল|পারে|পারেন|জানে|জানেন/],
+    ['pathao', /\b((what|where) (does|do|is) (he|shounak|rajanya)( currently| now)? (do|does|work|doing|working)\w*|(his|shounaks?|shounak s) (current |present )?(job|role|position|title|work|company|employer)|(current|present) (job|role|position|company|employer)|(who|which company) does (he|shounak) work for|(ki|kothay) (kaj|job|chakri)|ki (kore|koren|korche|korchen)|pathao)\b|কী কর(ে|েন|ছে|ছেন)|কি কর(ে|েন|ছে|ছেন)|কাজ|চাকরি|পাঠাও/],
+    ['who', /\b(who (is|s) (he|shounak|rajanya|this)|about (him|shounak|rajanya)|introduce|(shounak|rajanya|se) ke)\b|^(শৌনক|সে|তিনি|রাজন্য)( সরকার)? কে$|(শৌনক|তার|তাঁর)( সম্পর্কে| পরিচয়)/]
+  ];
+
+  /* These topics are only settled by their name once the common questions have
+   * had their turn: "hi, where does he work" is not a greeting, and "ase" is
+   * a job title in English but "is" in Banglish. */
+  var YIELDING_INTENTS = { pathao: true, greeting: true, thanks: true, ase: true };
+
   var GENERIC_INTENTS = { skills: true, projects: true, contact: true, who: true };
 
   function matchIntent(question) {
@@ -324,14 +348,18 @@
     if (!q) return null;
     var quick = JC.quickIntents || {};
     for (var phrase of Object.keys(quick)) {
-      if (normalise(phrase) === q) return { id: quick[phrase], score: 3 };
+      if (normalise(phrase) === q) return { id: quick[phrase], score: 3, words: [q] };
     }
     var best = null;
     var bestScore = 0;
+    var bestWords = [];
+    var named = null;      /* a specific topic, called by its own name */
+    var single = null;     /* a specific topic, from one weaker word */
 
     for (var i = 0; i < INTENTS.length; i++) {
       var intent = INTENTS[i];
       var score = 0;
+      var words = [];
       for (var g = 0; g < intent.groups.length; g++) {
         var group = intent.groups[g];
         for (var k = 0; k < group.length; k++) {
@@ -342,28 +370,38 @@
            * user input, so nothing the user types is ever evaluated. */
           if (hasKeyword(q, group[k])) {
             score++;
+            words.push(group[k]);
             break; /* one hit per group is enough */
           }
         }
       }
+      if (score && !GENERIC_INTENTS[intent.id]) {
+        var hit = { id: intent.id, score: score, words: words };
+        var byName = intent.groups[0].indexOf(words[0]) !== -1;
+        /* "react" or "python" alone says nothing about the migration or the
+         * certificates, so those two need their own name. */
+        if (!single && (byName || (intent.id !== 'migration' && intent.id !== 'museum'))) single = hit;
+        if (!named && byName && !YIELDING_INTENTS[intent.id]) named = hit;
+      }
       if (score > bestScore) {
         bestScore = score;
         best = intent.id;
+        bestWords = words;
       }
     }
 
-    if (!best) return null;
-
-    /* Strong match: two or more independent keyword groups agreed. */
-    if (bestScore >= 2) return { id: best, score: bestScore };
-
-    /* Weak match: a single group hit. Accept it only for a specific
-     * intent, where one unambiguous keyword is enough to route. */
-    if (bestScore === 1 && !GENERIC_INTENTS[best]) {
-      return { id: best, score: bestScore };
+    /* Strong match: two or more independent keyword groups agreed. Pathao is
+     * the exception, since "how long has he worked at Pathao" fits it too. */
+    if (bestScore >= 2 && best !== 'pathao') {
+      return { id: best, score: bestScore, words: bestWords };
     }
+    if (named) return named;
 
-    return null;
+    for (var c = 0; c < COMMON_QUESTIONS.length; c++) {
+      var asked = q.match(COMMON_QUESTIONS[c][1]);
+      if (asked) return { id: COMMON_QUESTIONS[c][0], score: 1, words: [asked[0].trim()] };
+    }
+    return single;
   }
 
   /* ==================================================================== */
@@ -406,6 +444,7 @@
       lang: lang,
       links: entry.links || [],
       intent: matched.id,
+      words: matched.words,
       known: true
     };
   }
@@ -492,6 +531,20 @@
   };
 
   /* ==================================================================== */
+  /* AI                                                                   */
+  /* ================================================================== */
+
+  /* Off for a minute after a failure, then tried again. A page opened
+   * straight from disk has no server to ask. */
+  var AI = {
+    on: 'fetch' in global && /^http/.test(global.location.protocol),
+    rest: function () {
+      AI.on = false;
+      global.setTimeout(function () { AI.on = true; }, 60 * 1000);
+    }
+  };
+
+  /* ==================================================================== */
   /* UI controller                                                        */
   /* ================================================================== */
 
@@ -510,9 +563,14 @@
     this.privacyToggle = document.getElementById('askPrivacyToggle');
     this.privacyPanel = document.getElementById('askPrivacyPanel');
     this.closeBtn = document.getElementById('askClose');
+    this.panel = this.root.querySelector('.ask__panel');
+    this.minLight = document.getElementById('askLightMin');
+    this.maxLight = document.getElementById('askLightMax');
     this.robot = document.getElementById('robot');
     this.lastFocused = null;
     this.greeted = false;
+    this.busy = false;
+    this.history = [];
   }
 
   Jarvis.prototype.init = function () {
@@ -531,6 +589,9 @@
         self.suggestBox.appendChild(btn);
       })(JC.suggested[i]);
     }
+
+    /* A visitor should know where a typed question goes before typing it. */
+    document.getElementById('askFormHint').textContent = JC.ai.notice;
 
     /* Privacy / disclosure copy */
     document.getElementById('askPrivacyBody').textContent = JC.voiceDisclosure.body;
@@ -621,9 +682,23 @@
     var backdrop = this.root.querySelector('[data-close-ask]');
     if (backdrop) backdrop.addEventListener('click', function () { self.close(); });
 
+    /* The three lights work as they do on a Mac window. */
+    document.getElementById('askLightClose').addEventListener('click', function () { self.close(); });
+    this.minLight.addEventListener('click', function () {
+      self.setSize(self.isMinimized() ? 'normal' : 'min');
+    });
+    this.maxLight.addEventListener('click', function () {
+      self.setSize(self.isMinimized() || self.root.classList.contains('is-max') ? 'normal' : 'max');
+    });
+    /* Minimized, the whole bar is the way back. The buttons on it keep their
+     * own jobs. */
+    this.root.querySelector('.ask__head').addEventListener('click', function (e) {
+      if (self.isMinimized() && !e.target.closest('button')) self.setSize('normal');
+    });
+
     /* Escape closes */
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !self.root.hidden) {
+      if (e.key === 'Escape' && !self.root.hidden && !self.isMinimized()) {
         self.close();
       }
     });
@@ -631,7 +706,7 @@
 
   /** Keep focus inside the dialog while it is open. */
   Jarvis.prototype.trapFocus = function (e) {
-    if (this.root.hidden || e.key !== 'Tab') return;
+    if (this.root.hidden || this.isMinimized() || e.key !== 'Tab') return;
     var focusables = this.root.querySelectorAll(
       'button, input, [href], textarea, [tabindex]:not([tabindex="-1"])'
     );
@@ -679,9 +754,60 @@
     if (this.robot) this.robot.classList.toggle('is-listening', isListening);
   };
 
+  Jarvis.prototype.isMinimized = function () {
+    return this.root.classList.contains('is-min');
+  };
+
+  /* While the window is up, the page behind it stays where it is. Minimized,
+   * Jarvis is only a bar in the corner and the page is free again. */
+  Jarvis.prototype.holdPage = function () {
+    var on = !this.root.hidden && !this.isMinimized();
+    var body = document.body;
+    if (on === body.classList.contains('is-held')) return;
+    /* Hiding the scrollbar would widen the page by its width. */
+    var bar = global.innerWidth - document.documentElement.clientWidth;
+    body.style.paddingRight = on && bar > 0 ? bar + 'px' : '';
+    body.classList.toggle('is-held', on);
+    if (global.Scenes) global.Scenes.hold(on);
+  };
+
+  /** 'normal', 'min' (a bar in the corner) or 'max' (the whole screen). */
+  Jarvis.prototype.setSize = function (size) {
+    var min = size === 'min';
+    var max = size === 'max';
+    var before = this.panel.getBoundingClientRect();
+    this.root.classList.toggle('is-min', min);
+    this.root.classList.toggle('is-max', max);
+    this.root.setAttribute('aria-modal', min ? 'false' : 'true');
+    this.minLight.setAttribute('aria-label', min ? 'Restore Jarvis' : 'Minimize Jarvis');
+    this.maxLight.setAttribute('aria-label', min || max ? 'Restore Jarvis' : 'Enlarge Jarvis');
+    this.holdPage();
+    if (!min) {
+      this.log.scrollTop = this.log.scrollHeight;
+      if (!this.root.hidden) this.input.focus();
+    }
+
+    /* The window travels from the place and width it had. */
+    var after = this.panel.getBoundingClientRect();
+    if (!before.width || !after.width || !this.panel.animate ||
+        global.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.panel.animate([
+      { transformOrigin: '0 0', opacity: .5,
+        transform: 'translate(' + (before.left - after.left) + 'px,' + (before.top - after.top) + 'px) ' +
+          'scale(' + before.width / after.width + ')' },
+      { transformOrigin: '0 0', opacity: 1, transform: 'none' }
+    ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  };
+
   Jarvis.prototype.open = function () {
+    if (!this.root.hidden) {
+      if (this.isMinimized()) this.setSize('normal');
+      this.input.focus();
+      return;
+    }
     this.lastFocused = document.activeElement;
     this.root.hidden = false;
+    this.holdPage();
     this.askBtnExpanded(true);
 
     if (!this.greeted) {
@@ -699,6 +825,7 @@
 
   Jarvis.prototype.close = function () {
     this.root.hidden = true;
+    this.setSize('normal');
     this.askBtnExpanded(false);
     Voice.stopRecognition();
     Voice.stopSpeaking();
@@ -709,6 +836,31 @@
   Jarvis.prototype.askBtnExpanded = function (state) {
     var btn = document.getElementById('askBtn');
     if (btn) btn.setAttribute('aria-expanded', state ? 'true' : 'false');
+  };
+
+  /** The links under an answer. A link into the page minimizes the window, so
+   *  the section can be seen and the conversation is one click away. */
+  Jarvis.prototype.linkBox = function (links) {
+    var self = this;
+    var box = document.createElement('div');
+    box.className = 'msg__links';
+    links.forEach(function (link) {
+      var a = document.createElement('a');
+      a.textContent = link.label;
+      a.href = link.target;
+      if (link.target.charAt(0) !== '#') {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      } else {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          self.setSize('min');
+          global.App.goTo(link.target);
+        });
+      }
+      box.appendChild(a);
+    });
+    return box;
   };
 
   /** Append a message bubble. */
@@ -723,36 +875,28 @@
 
     var body = document.createElement('p');
     body.className = 'msg__body';
-    body.textContent = text;
+    if (who === 'jarvis') {
+      /* Written out word by word. The whole answer is in the document at
+       * once and only its paint is delayed, by a second at the most. */
+      var parts = text.split(/(\s+)/);
+      var pace = Math.min(28, 1000 / parts.length);
+      for (var w = 0; w < parts.length; w++) {
+        if (!/\S/.test(parts[w])) {
+          body.appendChild(document.createTextNode(parts[w]));
+          continue;
+        }
+        var word = document.createElement('span');
+        word.className = 'msg__word';
+        word.style.animationDelay = Math.round(w * pace) + 'ms';
+        word.textContent = parts[w];
+        body.appendChild(word);
+      }
+    } else {
+      body.textContent = text;
+    }
     wrap.appendChild(body);
 
-    if (links && links.length) {
-      var linkBox = document.createElement('div');
-      linkBox.className = 'msg__links';
-      for (var i = 0; i < links.length; i++) {
-        (function (link) {
-          var a = document.createElement('a');
-          a.textContent = link.label;
-          a.href = link.target;
-          if (link.target.charAt(0) !== '#') {
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-          } else {
-            a.addEventListener('click', function (e) {
-              e.preventDefault();
-              var t = document.querySelector(link.target);
-              if (t) {
-                t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                self_close();
-              }
-            });
-            function self_close() { /* the dialog stays open so the user can keep asking */ }
-          }
-          linkBox.appendChild(a);
-        })(links[i]);
-      }
-      wrap.appendChild(linkBox);
-    }
+    if (links && links.length) wrap.appendChild(this.linkBox(links));
 
     if (lang && lang !== 'en' && who === 'jarvis') {
       var langEl = document.createElement('p');
@@ -768,29 +912,162 @@
     return wrap;
   };
 
+  /* How the answer was made, folded away under it. An assistant that shows
+   * its working is easier to trust, and a reader should be able to tell an
+   * AI's sentence from one written by hand. */
+  Jarvis.prototype.addTrace = function (message, reply) {
+    var names = { en: 'English', bn: 'Bangla', bl: 'Banglish' };
+    var box = document.createElement('details');
+    box.className = 'msg__trace';
+    var title = document.createElement('summary');
+    title.textContent = reply.ai ? 'Where this answer came from' : 'How I chose this answer';
+    box.appendChild(title);
+    var list = document.createElement('dl');
+    var rows = reply.ai ? [
+      ['Written by', 'an AI model, just now'],
+      ['It was given', 'the facts on this page and your question'],
+      ['Language', names[reply.lang]],
+      ['Check it', 'AI can be wrong. The page itself is the record.']
+    ] : [
+      ['Language', names[reply.lang]],
+      ['Words I matched', reply.known ? reply.words.join(', ') : 'none I was sure about'],
+      ['Topic', reply.intent || 'unknown'],
+      ['Source', reply.known
+        ? 'an answer written by hand, with no AI model involved'
+        : 'I say so when I do not know']
+    ];
+    rows.forEach(function (row) {
+      var line = document.createElement('div');
+      var dt = document.createElement('dt');
+      var dd = document.createElement('dd');
+      dt.textContent = row[0];
+      dd.textContent = row[1];
+      line.appendChild(dt);
+      line.appendChild(dd);
+      list.appendChild(line);
+    });
+    box.appendChild(list);
+    message.appendChild(box);
+    box.addEventListener('toggle', function () {
+      if (box.open) box.scrollIntoView({ block: 'nearest' });
+    });
+    this.log.scrollTop = this.log.scrollHeight;
+  };
+
   /** Main entry: ask a question and render the reply. */
   Jarvis.prototype.submit = function () {
     var q = this.input.value.trim();
-    if (!q) return;
+    if (!q || this.busy) return;
     this.input.value = '';
+    this.busy = true;
 
     this.addMessage('user', q, null, [], false);
 
-    /* A brief "thinking" beat so the robot visibly reacts. The delay is
-     * short and the reply is already computed — nothing is fetched. */
+    /* A "thinking" beat so the robot visibly reacts. */
     var pending = this.addMessage('jarvis', '…', null, [], false);
     pending.classList.add('msg--pending');
     if (this.robot) this.robot.classList.add('is-thinking');
 
-    var self = this;
-    var reply = answerFor(q);
+    /* The suggested questions already have a careful answer, so they are
+     * answered at once and cost nothing. */
+    if (!AI.on || JC.suggested.indexOf(q) !== -1) {
+      var self = this;
+      global.setTimeout(function () { self.answerByHand(q, pending); }, 260);
+      return;
+    }
+    this.answerWithAI(q, pending);
+  };
 
-    global.setTimeout(function () {
-      if (self.robot) self.robot.classList.remove('is-thinking');
-      if (pending.parentNode) pending.parentNode.removeChild(pending);
-      self.addMessage('jarvis', reply.text, reply.lang, reply.links, Voice.enabled);
-      self.heard.textContent = '';
-    }, 260);
+  Jarvis.prototype.settle = function (pending) {
+    this.busy = false;
+    if (this.robot) this.robot.classList.remove('is-thinking');
+    if (pending.parentNode) pending.parentNode.removeChild(pending);
+    this.heard.textContent = '';
+  };
+
+  Jarvis.prototype.remember = function (question, answer) {
+    this.history.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
+    this.history = this.history.slice(-6);
+  };
+
+  Jarvis.prototype.answerByHand = function (q, pending, note) {
+    var reply = answerFor(q);
+    this.settle(pending);
+    if (note) this.addMessage('jarvis', note, null, [], false);
+    var message = this.addMessage('jarvis', reply.text, reply.lang, reply.links, Voice.enabled);
+    this.addTrace(message, reply);
+    this.remember(q, reply.text);
+  };
+
+  /* The answer arrives in pieces, and each piece is shown as it lands. If
+   * nothing has arrived, the answer written by hand takes over. */
+  Jarvis.prototype.answerWithAI = function (q, pending) {
+    var self = this;
+    var message = null;
+    var body = null;
+    var text = '';
+
+    function show(piece) {
+      if (!piece) return;
+      text += piece;
+      if (!message) {
+        if (!text.trim()) return;
+        self.settle(pending);
+        self.busy = true;
+        message = self.addMessage('jarvis', '', null, [], false);
+        body = message.querySelector('.msg__body');
+        piece = text.replace(/^\s+/, '');
+      }
+      var span = document.createElement('span');
+      span.className = 'msg__word';
+      span.textContent = piece;
+      body.appendChild(span);
+      self.log.scrollTop = self.log.scrollHeight;
+    }
+
+    function finish() {
+      self.busy = false;
+      text = text.trim();
+      /* The same keywords that pick a written answer also know which section
+       * the question is about, so the reader still gets a way there. */
+      var topic = matchIntent(q);
+      var entry = topic && JC.answers[topic.id];
+      if (entry && entry.links && entry.links.length) {
+        message.appendChild(self.linkBox(entry.links));
+      }
+      self.addTrace(message, { ai: true, lang: detectLanguage(q), intent: topic && topic.id });
+      self.remember(q, text);
+      if (Voice.enabled) Voice.speak(text);
+    }
+
+    var status = 0;
+    global.fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q.slice(0, 500), history: self.history })
+    }).then(function (response) {
+      status = response.status;
+      if (!response.ok || !response.body) throw new Error('no AI answer');
+      var reader = response.body.getReader();
+      var decoder = new global.TextDecoder();
+      return (function next() {
+        return reader.read().then(function (part) {
+          if (part.done) return;
+          show(decoder.decode(part.value, { stream: true }));
+          return next();
+        });
+      })();
+    }).then(function () {
+      if (!message) throw new Error('empty answer');
+      finish();
+    }).catch(function () {
+      /* Half an answer is kept: it was already being read. */
+      if (message) { finish(); return; }
+      /* No AI here, or its allowance is spent. Asking again with every
+       * question would only make the visitor wait, so it rests a minute. */
+      if (status !== 429 && status !== 400) AI.rest();
+      self.answerByHand(q, pending, status === 429 ? JC.ai.limit : '');
+    });
   };
 
   /** Called by the terminal's `ask` command. */
@@ -828,7 +1105,8 @@
     /* Exposed for testing/debugging in the console. */
     _answerFor: answerFor,
     _matchIntent: matchIntent,
-    _detectLanguage: detectLanguage
+    _detectLanguage: detectLanguage,
+    _ai: AI
   };
 
 })(window);

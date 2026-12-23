@@ -55,6 +55,8 @@
   function scrollToSection(selector) {
     var target = document.querySelector(selector);
     if (!target) return;
+    var clear = target.getBoundingClientRect().top + global.scrollY - menubarHeight() - 18;
+    if (global.Scenes && global.Scenes.scrollTo(Math.max(0, clear))) return;
     var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
     target.scrollIntoView({ behavior: behavior, block: 'start' });
   }
@@ -72,8 +74,9 @@
       scrollToSection(selector);
       return;
     }
-    var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
     var top = target.getBoundingClientRect().top + global.scrollY - menubarHeight();
+    if (global.Scenes && global.Scenes.scrollTo(Math.max(0, top))) return;
+    var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
     global.scrollTo({ top: Math.max(0, top), behavior: behavior });
   }
 
@@ -107,7 +110,6 @@
       if (APPS[i].id === appId) { app = APPS[i]; break; }
     }
     setText('menubarApp', app ? app.menubar : 'Finder');
-    setText('menubarSection', app ? app.label : 'Desktop');
 
     var dockItems = document.querySelectorAll('.dock__item');
     for (var d = 0; d < dockItems.length; d++) {
@@ -159,7 +161,7 @@
     clear(facts);
     var rows = [
       ['Role', id.role + ' · ' + id.companyFull],
-      ['Since', C.experience[0] ? C.experience[0].periodShort : ''],
+      ['Since', C.identity.since],
       ['Location', id.location],
       ['Email', id.email, C.links.email]
     ];
@@ -197,25 +199,56 @@
     }
 
     var index = 0;
-    node.textContent = cycles[0];
 
-    if (prefersReducedMotion()) return; /* one static line is the reduced-motion behaviour */
+    if (prefersReducedMotion()) {
+      node.textContent = cycles[0]; /* one static line is the reduced-motion behaviour */
+      return;
+    }
+
+    /* The line arrives one word at a time, the way a language model writes.
+     * Every word is in the document at once and only its paint is delayed,
+     * so the heading never reads as a fragment. */
+    function stream(text) {
+      clear(node);
+      text.split(' ').forEach(function (word, i) {
+        if (i) node.appendChild(document.createTextNode(' '));
+        var token = el('span', 'hero__token', word);
+        token.style.animationDelay = (120 + i * 95) + 'ms';
+        node.appendChild(token);
+      });
+      var caret = el('span', 'hero__caret');
+      caret.setAttribute('aria-hidden', 'true');
+      node.appendChild(caret);
+    }
 
     var timer = null;
+    function begin() {
+      stream(cycles[0]);
+      global.clearInterval(timer);
+      timer = global.setInterval(tick, 4200);
+    }
     function tick() {
       node.classList.add('is-swapping');
       global.setTimeout(function () {
         index = (index + 1) % cycles.length;
-        node.textContent = cycles[index];
+        stream(cycles[index]);
         node.classList.remove('is-swapping');
       }, 300);
     }
-    timer = global.setInterval(tick, 4200);
+    /* The line keeps its place while the opening plays, and arrives when
+     * the letters above it have landed. */
+    node.textContent = cycles[0];
+    if (global.Scenes && global.Scenes.willOpen()) {
+      document.addEventListener('scene:opened', begin, { once: true });
+    } else {
+      begin();
+    }
 
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         global.clearInterval(timer);
-      } else {
+      } else if (timer) {
+        global.clearInterval(timer);
         timer = global.setInterval(tick, 4200);
       }
     });
@@ -278,14 +311,21 @@
 
     /* The robot watches the pointer — restrained, small movement only. */
     if (robotBox && !prefersReducedMotion() && global.matchMedia('(hover: hover)').matches) {
-      robotBox.addEventListener('mousemove', function (e) {
-        var rect = robotBox.getBoundingClientRect();
-        var relX = (e.clientX - rect.left) / rect.width - 0.5;
-        var relY = (e.clientY - rect.top) / rect.height - 0.5;
-        Robot.look(Math.max(-4, Math.min(4, relX * 8)),
-                   Math.max(-3, Math.min(3, relY * 6)));
-      });
-      robotBox.addEventListener('mouseleave', function () { Robot.resetLook(); });
+      var gaze = null;
+      document.addEventListener('mousemove', function (e) {
+        /* One look per frame, and none once the page has scrolled past him. */
+        if (gaze || global.scrollY > global.innerHeight) return;
+        gaze = global.requestAnimationFrame(function () {
+          gaze = null;
+          var rect = robotBox.getBoundingClientRect();
+          var dx = e.clientX - (rect.left + rect.width / 2);
+          var dy = e.clientY - (rect.top + rect.height * 0.32);
+          var far = Math.sqrt(dx * dx + dy * dy) || 1;
+          var reach = Math.min(1, far / 160);
+          Robot.look(dx / far * reach * 11, dy / far * reach * 7);
+        });
+      }, { passive: true });
+      document.documentElement.addEventListener('mouseleave', function () { Robot.resetLook(); });
     }
 
     /* Expression changes with the section in view. */
@@ -390,6 +430,16 @@
       body.id = panelId;
       body.setAttribute('role', 'region');
       body.setAttribute('aria-label', C.experience[i].position);
+      if (C.experience[i].impact) {
+        var impact = el('ul', 'role__impact');
+        C.experience[i].impact.forEach(function (item) {
+          var fact = el('li');
+          fact.appendChild(el('b', null, item.figure));
+          fact.appendChild(document.createTextNode(' ' + item.label));
+          impact.appendChild(fact);
+        });
+        body.appendChild(impact);
+      }
       body.appendChild(el('p', 'role__summary', C.experience[i].summary));
 
       var ul = el('ul', 'role__bullets');
@@ -409,8 +459,8 @@
       /* Case examples sit in their own indented block so they read as
        * supporting detail rather than a repeat of the bullets. */
       if (C.experience[i].cases && C.experience[i].cases.length) {
-        var cases = el('div', 'role__cases');
-        cases.appendChild(el('p', 'role__cases-title', 'case examples'));
+        var cases = el('details', 'role__cases');
+        cases.appendChild(el('summary', 'role__cases-title', 'More detail on each piece'));
         var cul = el('ul');
         for (var c = 0; c < C.experience[i].cases.length; c++) {
           var li = el('li');
@@ -520,24 +570,55 @@
   /* SKILLS — the bench                                                  */
   /* ================================================================== */
 
+  /* The skills as a keyboard. Pressing a key says what it was used for. */
   function renderSkills() {
     var list = $('skillsList');
     clear(list);
 
-    for (var i = 0; i < C.skills.length; i++) {
-      var g = C.skills[i];
-      var row = el('div', 'skill');
-      row.appendChild(el('p', 'skill__group', g.group));
+    var say = el('div', 'keys__say');
+    say.setAttribute('aria-live', 'polite');
+    var name = el('p', 'keys__name', C.keyboard.title);
+    var note = el('p', 'keys__note', C.keyboard.lede);
+    say.appendChild(name);
+    say.appendChild(note);
+    list.appendChild(say);
 
-      var items = el('ul', 'skill__items');
-      for (var k = 0; k < g.items.length; k++) {
-        items.appendChild(el('li', null, g.items[k]));
+    var lit = null;
+    function press(button, key) {
+      if (lit) {
+        lit.classList.remove('is-lit');
+        lit.setAttribute('aria-pressed', 'false');
       }
-      row.appendChild(items);
-      row.appendChild(el('p', 'skill__note', g.note));
-
-      list.appendChild(row);
+      lit = button;
+      button.classList.add('is-lit');
+      button.setAttribute('aria-pressed', 'true');
+      name.textContent = key.name;
+      note.textContent = key.note;
     }
+
+    var board = el('div', 'keys__board');
+    C.keyboard.rows.forEach(function (row, r) {
+      var line = el('div', 'keys__row');
+      row.forEach(function (key) {
+        var button = el('button', 'key key--' + key.kind);
+        button.type = 'button';
+        button.setAttribute('aria-pressed', 'false');
+        button.setAttribute('data-row', r);
+        button.style.setProperty('--w', key.width || 1);
+        button.appendChild(el('span', null, key.name));
+        button.addEventListener('click', function () { press(button, key); });
+        line.appendChild(button);
+      });
+      board.appendChild(line);
+    });
+    list.appendChild(board);
+
+    /* The tilted board is drawn at one size and scaled to the window. */
+    function fit() {
+      board.style.setProperty('--fit', Math.min(1.12, list.clientWidth / 1410).toFixed(3));
+    }
+    fit();
+    global.addEventListener('resize', fit);
   }
 
   /* ================================================================== */
@@ -1071,7 +1152,7 @@
        * The question is asked against where the pointer sits on the
        * track, not against where the pictures are on the screen. The
        * pointer's screen position is turned into a position on the
-       * untransformed track by adding back the wall's own offset. That
+       * untransformed track by taking off the wall's own offset. That
        * makes the answer independent of how far the wall has already
        * travelled, so the wall cannot slide a certificate out from under
        * the pointer and then decide, wrongly, that the pointer is no
@@ -1142,7 +1223,7 @@
       pictureRights = [];
       for (var i = 0; i < pictures.length; i++) {
         var r = pictures[i].getBoundingClientRect();
-        /* The track is moved by `offset`, so adding it back puts the
+        /* The track is moved by `offset`, so taking it off puts the
          * picture back on the track's own coordinates. */
         pictureLefts.push(r.left - offset);
         pictureRights.push(r.right - offset);
@@ -1152,7 +1233,7 @@
     /* Is the pointer over a certificate?
      *
      * The pointer's screen position is turned into a position on the
-     * untransformed track by adding the wall's offset back, and it is
+     * untransformed track by taking the wall's offset off, and it is
      * compared against the certificates' own positions on that track.
      * The answer therefore does not depend on how far the wall has
      * travelled, which is what lets the wall hold still the moment the
@@ -1163,7 +1244,7 @@
      */
     function pointerOverCertificate() {
       if (!pointer.inside) return false;
-      var x = pointer.x + offset;
+      var x = pointer.x - offset;
       for (var i = 0; i < pictures.length; i++) {
         var r = pictures[i].getBoundingClientRect();
         if (x >= pictureLefts[i] && x <= pictureRights[i] &&
@@ -1195,6 +1276,11 @@
     viewport.addEventListener('touchend', function () {
       pointer.inside = false;
     });
+    /* A touch that turns into a page scroll is cancelled, not ended. Without
+     * this the wall would stay held after the finger has gone. */
+    viewport.addEventListener('touchcancel', function () {
+      pointer.inside = false;
+    });
 
     /* A touch screen has no hover, so the wall keeps moving. */
     viewport.addEventListener('focusin', stop);
@@ -1211,6 +1297,7 @@
     }
     global.addEventListener('resize', measureAll);
     global.addEventListener('load', measureAll);
+    document.addEventListener('scene:window', measureAll);
     measureAll();
 
     /* Only start once the wall is actually on screen. */
@@ -1376,9 +1463,28 @@
     b.rel = 'noopener noreferrer';
     actions.appendChild(b);
 
+    /* The departure board. The cells are for the eye; the words are read
+     * out from one hidden line. */
+    var board = $('flap');
+    clear(board);
+    var longest = Math.max.apply(null, lc.board.map(function (line) { return line.length; }));
+    lc.board.forEach(function (line) {
+      var row = el('div', 'flap__row');
+      row.setAttribute('aria-hidden', 'true');
+      for (var c = 0; c < longest; c++) {
+        var cell = el('div', 'flap__cell');
+        cell.setAttribute('data-letter', line.charAt(c).trim());
+        cell.appendChild(el('span', null, line.charAt(c).trim()));
+        row.appendChild(cell);
+      }
+      board.appendChild(row);
+    });
+    board.appendChild(el('p', 'visually-hidden', lc.board.join('. ')));
+    setText('passStamp', lc.stamp);
+
     /* the gate stub */
     setText('passCompany', C.identity.companyFull);
-    setText('passSince', C.experience[0] ? C.experience[0].periodShort : '');
+    setText('passSince', C.identity.since);
     setText('passBase', C.identity.location);
     setText('passContact', C.identity.email);
   }
@@ -1521,6 +1627,34 @@
       }
     });
 
+    /* The rest of the likely line, in grey after the caret. The right arrow
+     * takes it, the way it does in fish and in code editors. */
+    var ghost = el('span', 'term__ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    form.appendChild(ghost);
+    var ruler = document.createElement('canvas').getContext('2d');
+    function showGhost() {
+      var rest = term.suggest(input.value);
+      ghost.textContent = rest;
+      if (!rest) return;
+      ruler.font = global.getComputedStyle(input).font;
+      var typed = ruler.measureText(input.value).width;
+      ghost.style.left = (input.offsetLeft + typed) + 'px';
+      ghost.style.top = input.offsetTop + 'px';
+      ghost.style.maxWidth = Math.max(0, input.offsetWidth - typed) + 'px';
+    }
+    input.addEventListener('input', showGhost);
+    /* After history recall and Tab have changed the value. */
+    input.addEventListener('keyup', showGhost);
+    form.addEventListener('submit', showGhost);
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' || !ghost.textContent) return;
+      if (input.selectionStart !== input.value.length) return;
+      e.preventDefault();
+      input.value += ghost.textContent;
+      showGhost();
+    });
+
     /* Suggested command buttons. */
     var suggest = $('termSuggest');
     clear(suggest);
@@ -1646,6 +1780,34 @@
         inner.appendChild(item);
       })(APPS[i]);
     }
+    initDockSwell(inner);
+  }
+
+  /* The icons grow as the pointer nears them. Distances are taken from where
+   * the icons sat when the pointer arrived: measuring the grown icons would
+   * feed the growth back into itself and make the dock shiver. */
+  function initDockSwell(dock) {
+    if (prefersReducedMotion() || !global.matchMedia('(hover: hover)').matches) return;
+    var items = dock.querySelectorAll('.dock__item');
+    var homes = [];
+    var REACH = 130;
+    var GROWTH = 0.42;
+
+    dock.addEventListener('pointerenter', function () {
+      homes = Array.prototype.map.call(items, function (item) {
+        var r = item.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+    });
+    dock.addEventListener('pointermove', function (e) {
+      for (var i = 0; i < items.length; i++) {
+        var near = Math.max(0, 1 - Math.abs(e.clientX - homes[i]) / REACH);
+        items[i].style.setProperty('--swell', (1 + GROWTH * near * near * (3 - 2 * near)).toFixed(3));
+      }
+    });
+    dock.addEventListener('pointerleave', function () {
+      for (var i = 0; i < items.length; i++) items[i].style.removeProperty('--swell');
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -1725,7 +1887,9 @@
         /* How much of the section has already gone past the top of the
          * screen, as a share of the section's own height. */
         var passed = (menubarH - rect.top) / Math.max(1, rect.height);
-        var released = passed >= RELEASE_AT;
+        /* In a section many windows long, the last 20% is still several
+         * screens, so the bar also waits for the final one. */
+        var released = passed >= RELEASE_AT && rect.bottom - menubarH <= global.innerHeight;
 
         /* The bar's own height, so the release lifts it by exactly its own
          * height and no more. */
@@ -1772,9 +1936,17 @@
         }
       }, { threshold: 0.3, rootMargin: '-40px 0px -40px 0px' });
 
+      /* A long section never shows 30% of itself at once, so a world is
+       * the active one when it crosses the middle of the screen. */
+      var middle = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) setActiveApp(entry.target.getAttribute('data-app'));
+        });
+      }, { rootMargin: '-50% 0px -49% 0px' });
+
       var sections = document.querySelectorAll('[data-app]');
       for (var s = 0; s < sections.length; s++) {
-        observer.observe(sections[s]);
+        (sections[s].classList.contains('world') ? middle : observer).observe(sections[s]);
       }
     }
   }
@@ -1783,21 +1955,21 @@
   /* THEME                                                                */
   /* ================================================================== */
 
-  /* The two themes. "default" is the charcoal desktop the site has always
-   * had; "dusk" is the deep violet ground from the reference. The stored
-   * key is still "dusk" so a visitor who already chose it keeps it. */
-  var THEMES = ['default', 'dusk'];
+  /* The three themes, in the order the button steps through them.
+   * "default" is the charcoal desktop the site has always had, "dusk" the
+   * deep violet one and "light" the desk by day. The stored key is still
+   * "dusk" so a visitor who already chose it keeps it. */
+  var THEMES = ['default', 'dusk', 'light'];
   var THEME_KEY = 'portfolio-theme';
 
   /* The name each theme is called in the interface. The internal key is
    * "dusk" but the theme is called "deep" on screen, because that is
    * what it looks like. */
-  var THEME_NAMES = { 'default': 'charcoal', 'dusk': 'deep' };
+  var THEME_NAMES = { 'default': 'charcoal', 'dusk': 'deep', 'light': 'light' };
 
   function currentTheme() {
-    return document.documentElement.getAttribute('data-theme') === 'dusk'
-      ? 'dusk'
-      : 'default';
+    var theme = document.documentElement.getAttribute('data-theme');
+    return THEMES.indexOf(theme) === -1 ? 'default' : theme;
   }
 
   /**
@@ -1808,10 +1980,10 @@
   function applyTheme(theme) {
     var next = THEMES.indexOf(theme) === -1 ? 'default' : theme;
 
-    if (next === 'dusk') {
-      document.documentElement.setAttribute('data-theme', 'dusk');
-    } else {
+    if (next === 'default') {
       document.documentElement.removeAttribute('data-theme');
+    } else {
+      document.documentElement.setAttribute('data-theme', next);
     }
 
     /* Remember the choice. A blocked storage quota is not a reason to
@@ -1823,15 +1995,25 @@
     updateThemeToggle(next);
   }
 
+  function nextTheme(theme) {
+    return THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  }
+
   function updateThemeToggle(theme) {
+    /* A phone paints its own browser bar in this colour. */
+    var bar = $('themeColor');
+    if (bar) {
+      bar.setAttribute('content',
+        global.getComputedStyle(document.documentElement).getPropertyValue('--desk').trim());
+    }
+
     var button = $('themeToggle');
     if (!button) return;
 
     var label = $('themeToggleLabel');
-    var other = theme === 'dusk' ? 'default' : 'dusk';
+    var other = nextTheme(theme);
     var otherName = THEME_NAMES[other] || other;
 
-    button.setAttribute('aria-pressed', theme === 'dusk' ? 'true' : 'false');
     button.setAttribute('aria-label',
       'Switch to the ' + otherName + ' theme');
     if (label) label.textContent = otherName;
@@ -1839,8 +2021,7 @@
     /* the swatch shows the theme that is active right now */
     var swatches = button.querySelectorAll('.theme-toggle__swatch');
     for (var i = 0; i < swatches.length; i++) {
-      var isDefault = swatches[i].classList.contains('theme-toggle__swatch--default');
-      var on = (isDefault && theme === 'default') || (!isDefault && theme === 'dusk');
+      var on = swatches[i].getAttribute('data-swatch') === theme;
       swatches[i].setAttribute('data-active', on ? 'true' : 'false');
     }
   }
@@ -1854,7 +2035,17 @@
     updateThemeToggle(currentTheme());
 
     button.addEventListener('click', function () {
-      applyTheme(currentTheme() === 'dusk' ? 'default' : 'dusk');
+      var next = nextTheme(currentTheme());
+      if (!document.startViewTransition || prefersReducedMotion()) {
+        applyTheme(next);
+        return;
+      }
+      /* The new theme opens as a circle from the button that asked for it. */
+      var r = button.getBoundingClientRect();
+      var root = document.documentElement.style;
+      root.setProperty('--from-x', (r.left + r.width / 2) + 'px');
+      root.setProperty('--from-y', (r.top + r.height / 2) + 'px');
+      document.startViewTransition(function () { applyTheme(next); });
     });
 
     /* The terminal's `theme` command drives the same switch, so a visitor
@@ -1905,6 +2096,7 @@
     setActiveApp('');
 
     if (global.Jarvis) global.Jarvis.init();
+    if (global.Scenes) global.Scenes.init();
 
     /* Global keyboard: "/" focuses the terminal, "?" opens the assistant. */
     document.addEventListener('keydown', function (e) {
@@ -1954,6 +2146,7 @@
     boot: boot,
     Robot: Robot,
     openApp: openApp,
+    goTo: scrollToWorld,
     setActiveApp: setActiveApp,
     APPS: APPS
   };
