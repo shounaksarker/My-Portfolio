@@ -1,0 +1,320 @@
+/* =============================================================================
+   sections.css — Skills, Education and readme.txt. sections.js moves them;
+   everything here is the finished, still state.
+
+   One accent in all three, the site's own for each theme. The other themes
+   give these tokens their own values in theme-dusk.css and theme-light.css.
+   ========================================================================== */
+:root {
+  --accent:     var(--amber-lit);
+  --accent-ink: #1c1408;
+  --moon:       linear-gradient(160deg, #1f1c18, #191613);
+  --hair:       #453e34;
+  --chip:       linear-gradient(155deg, #2c2822, #1a1714);
+  --chip-ink:   #e9e3d6;
+  --chip-soft:  #b9b09f;
+  --chip-off:   #4d473d;
+  --chip-lit:   var(--accent);
+  --pin:        #6d6557;
+  --trace:      #3b352c;
+
+  /* the letter and the cat keep their colours in every theme */
+  --letter: #f6f1e6;  --letter-ink: #221f1b;  --paw: #a56a12;
+  --fur: #26221e;     --fur-lit: #34302a;     --fur-mid: #2d2924;  --fur-line: #3f3a33;
+  --cat-pink: #e2a08a;  --cat-eye: #f0bd5e;   --cat-slit: #14110d;
+  --cat-collar: #8fa8d8;  --cat-whisker: #8b8377;
+}
+
+/* ---- 1. the orbit ---- */
+.orbit {
+  position: relative;
+  height: clamp(600px, calc(100svh - 150px), 780px);
+  overflow: clip;
+  border-radius: 0 0 11px 11px;
+  background: radial-gradient(ellipse 46% 40% at 50% 47%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 100%);
+}
+.orbit__rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orbit__rings ellipse { fill: none; stroke: var(--hair); stroke-width: 1.5; }
+.orbit__core {
+  position: absolute;
+  left: 50%; top: 47%;
+  width: min(400px, 40%);
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.orbit__name {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  color: var(--accent);
+}
+/* Room for the longest note, so the name above never moves. */
+.orbit__note { margin: 8px 0 0; min-height: 2.8em; font-size: 1.06rem; line-height: 1.4; text-wrap: balance; }
+@media (max-width: 1100px) { .orbit__note { min-height: 4.2em; } }
+
+.moon {
+  position: absolute;
+  left: 0; top: 0;
+  width: 120px;
+  margin: -32px 0 0 -60px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform-origin: 50% 32px;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.is-turning .moon { will-change: transform; }
+.moon__face {
+  display: grid;
+  place-items: center;
+  width: 60px; height: 60px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  background: var(--moon);
+  box-shadow: 0 0 0 1.5px var(--hair), 0 10px 22px rgba(0, 0, 0, .22);
+  transition: box-shadow 300ms, color 300ms;
+}
+.moon svg {
+  width: 30px; height: 30px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.moon.is-on .moon__face {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 1.5px var(--accent), 0 0 38px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+/* The keyboard ring follows the round face, not the box around the label. */
+.moon:focus-visible { outline: none; }
+.moon:focus-visible .moon__face { outline: 3px solid var(--bone); outline-offset: 4px; }
+
+@media (max-width: 820px) {
+  .orbit {
+    height: 830px;
+    background: radial-gradient(circle 190px at 50% 500px, color-mix(in srgb, var(--accent) 24%, transparent), transparent 100%);
+  }
+  .orbit__core { top: 22px; width: 88%; transform: translateX(-50%); }
+  .orbit__note { min-height: 2.8em; }
+  /* Twenty-five labels do not fit; the name above says which one is lit,
+   * and a screen reader still gets each. */
+  .moon { width: 52px; margin: -22px 0 0 -26px; }
+  .moon__face { width: 44px; height: 44px; margin-bottom: 0; }
+  .moon svg { width: 23px; height: 23px; }
+  .moon__name { display: none; }
+}
+
+/* ---- 2. the circuit board ---- */
+.board {
+  position: relative;
+  padding: clamp(60px, 8vw, 110px) clamp(18px, 4vw, 64px);
+  border-radius: 0 0 11px 11px;
+  background: radial-gradient(circle, var(--trace) 1px, transparent 1.4px) 0 0 / 26px 26px;
+}
+.board__traces { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board__trace { fill: none; stroke: var(--trace); stroke-width: 3; stroke-linejoin: round; }
+.board__hole { fill: var(--section-tint); stroke: var(--trace); stroke-width: 3; }
+.board__pin { fill: var(--pin); }
+.board__pulse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.board__pulse--halo { stroke-width: 12; }
+
+.board__chips {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3fr 3fr 4.4fr;
+  gap: clamp(60px, 9vw, 136px);
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  position: relative;
+  min-width: 0;
+  padding: clamp(22px, 2.2vw, 34px);
+  border-radius: 14px;
+  background: var(--chip);
+  color: var(--chip-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .06),
+              0 26px 44px -14px rgba(0, 0, 0, .55);
+}
+/* One low and one high, so the traces have somewhere to go. Moved with top,
+ * because sections.js measures offsets and those ignore transforms. */
+.chip:nth-child(1) { top: 46px; }
+.chip:nth-child(2) { top: -46px; }
+.chip::before {
+  content: "";
+  position: absolute;
+  right: 18px; top: 18px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--chip-off);
+  transition: background 300ms, box-shadow 300ms;
+}
+.chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--chip-lit), 0 0 46px color-mix(in srgb, var(--chip-lit) 34%, transparent);
+  opacity: 0;
+  transition: opacity 500ms;
+  pointer-events: none;
+}
+.chip.is-lit::before { background: var(--chip-lit); box-shadow: 0 0 18px 4px color-mix(in srgb, var(--chip-lit) 65%, transparent); }
+.chip.is-lit::after { opacity: .75; }
+.chip__years { margin: 0; font-size: 1rem; color: var(--chip-soft); }
+.chip__name {
+  margin: 6px 0 14px;
+  font-size: clamp(2.5rem, 4.4vw, 4.1rem);
+  line-height: 1;
+  letter-spacing: -.05em;
+  transition: color 500ms;
+}
+.chip.is-lit .chip__name { color: var(--chip-lit); }
+.chip__what { margin: 0; font-size: clamp(1.06rem, 1.4vw, 1.25rem); font-weight: 650; line-height: 1.3; }
+.chip__where { margin: 6px 0 0; font-size: 1rem; line-height: 1.4; color: var(--chip-soft); }
+.chip__note { margin: 14px 0 0; font-size: .94rem; line-height: 1.5; color: var(--chip-soft); }
+
+@media (max-width: 900px) {
+  .board__chips { grid-template-columns: minmax(0, 1fr); gap: 84px; max-width: 440px; margin: 0 auto; }
+  .chip:nth-child(n) { top: 0; }
+}
+
+/* ---- 3. the cat on the letter ---- */
+.den {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: clamp(28px, 5vw, 72px) clamp(14px, 4vw, 60px) clamp(28px, 5vw, 64px);
+  border-radius: 0 0 11px 11px;
+  background: radial-gradient(ellipse 60% 62% at 50% 68%,
+    color-mix(in srgb, var(--accent) 62%, var(--section-tint)),
+    color-mix(in srgb, var(--accent) 20%, var(--section-tint)) 62%, var(--section-tint));
+}
+.letter {
+  position: relative;
+  min-width: 0;
+  width: min(100%, 820px);
+  padding: clamp(24px, 4.4vw, 60px);
+  background: var(--letter);
+  color: var(--letter-ink);
+  font-size: clamp(1.06rem, 1.4vw, 1.19rem);
+  line-height: 1.55;
+  transform: rotate(-1.4deg);
+  box-shadow: 0 30px 60px -16px rgba(0, 0, 0, .6);
+}
+.letter__hi { margin: 0 0 18px; font: 700 clamp(2.4rem, 5.6vw, 4.25rem)/1 var(--font-scribe); }
+.letter__lead { margin: 0; max-width: 33em; font-size: clamp(1.19rem, 1.9vw, 1.56rem); line-height: 1.4; }
+.letter__lists { display: grid; grid-template-columns: 1fr 1fr; gap: 22px clamp(20px, 4vw, 52px); margin: 30px 0 24px; }
+.letter__head { margin: 0 0 8px; font-size: 1.125rem; }
+.letter__list { margin: 0; padding: 0; list-style: none; }
+.letter__list li { position: relative; padding: 5px 0 5px 30px; }
+/* a paw print: one pad and four toes */
+.letter__list li::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 9px;
+  width: 20px; height: 19px;
+  background:
+    radial-gradient(ellipse 6px 5px at 10px 13px, var(--paw) 96%, transparent),
+    radial-gradient(circle 2.5px at 3px 8px, var(--paw) 96%, transparent),
+    radial-gradient(circle 2.5px at 8px 4px, var(--paw) 96%, transparent),
+    radial-gradient(circle 2.5px at 13px 4px, var(--paw) 96%, transparent),
+    radial-gradient(circle 2.5px at 17px 8px, var(--paw) 96%, transparent);
+}
+.letter__text { margin: 0; }
+.letter__sign { margin: 20px 0 0; font: 700 2.25rem/1 var(--font-scribe); }
+.den__hint { margin: 22px 0 0; font-size: 1.06rem; font-weight: 650; }
+
+.cat { position: relative; z-index: 2; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cat:focus-visible { outline: 3px solid var(--letter-ink); outline-offset: 0; border-radius: 40px; }
+.is-awake .cat:focus-visible { outline-color: var(--bone); }
+.cat svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* Asleep, the cat lies on the rest of the letter. */
+.den:not(.is-awake) .letter__rest { height: clamp(150px, 22vw, 240px); overflow: hidden; visibility: hidden; }
+.den:not(.is-awake) .cat { width: min(104%, 720px); margin-top: clamp(-250px, -24vw, -130px); }
+.den:not(.is-awake) .cat__sit, .is-awake .cat__sleep { display: none; }
+
+.cat__fur { fill: var(--fur); }
+.cat__head, .cat__ear { fill: var(--fur-lit); }
+.cat__haunch, .cat__paw { fill: var(--fur-mid); }
+.cat__ear-in { fill: var(--cat-pink); }
+.cat__bib { fill: var(--letter); }
+.cat__stripe { fill: none; stroke: var(--fur-line); stroke-width: 12; stroke-linecap: round; }
+.cat__tail { fill: none; stroke: var(--fur-lit); stroke-width: 38; stroke-linecap: round; }
+.cat__tail--up { stroke: var(--fur); stroke-width: 30; }
+.cat__face { fill: none; stroke: var(--letter); stroke-width: 5; stroke-linecap: round; }
+.cat__nose { fill: var(--cat-pink); stroke: var(--cat-pink); stroke-width: 4; stroke-linejoin: round; }
+.cat__whisk { fill: none; stroke: var(--cat-whisker); stroke-width: 3; stroke-linecap: round; }
+.cat__eye ellipse, .cat__peek ellipse { fill: var(--cat-eye); }
+.cat .cat__slit { fill: var(--cat-slit); }
+.cat__glint { fill: #fff; }
+.cat__collar { fill: none; stroke: var(--cat-collar); stroke-width: 15; stroke-linecap: round; }
+.cat__tag { fill: var(--cat-eye); }
+.cat__zz text { font: 700 34px var(--font-scribe); fill: var(--letter-ink); }
+/* One eye opens when somebody comes near. */
+.cat__peek { opacity: 0; }
+.cat:hover .cat__peek, .cat:focus-visible .cat__peek { opacity: 1; }
+
+@media (min-width: 1000px) {
+  .den.is-awake {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 330px);
+    gap: 0 clamp(20px, 4vw, 60px);
+    align-items: end;
+    justify-items: end;
+    background: radial-gradient(ellipse 42% 72% at 84% 66%,
+      color-mix(in srgb, var(--accent) 62%, var(--section-tint)),
+      color-mix(in srgb, var(--accent) 18%, var(--section-tint)) 64%, var(--section-tint));
+  }
+  .is-awake .cat { width: 100%; margin-bottom: -6px; }
+  .is-awake .den__hint { grid-column: 1 / -1; justify-self: center; }
+}
+@media (max-width: 999px) {
+  .is-awake .cat { width: min(58%, 250px); margin-top: 14px; }
+}
+@media (max-width: 600px) {
+  .letter__lists { grid-template-columns: 1fr; }
+  .den:not(.is-awake) .cat { width: 108%; margin-top: -120px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cat__breath { animation: cat-breathe 3.6s ease-in-out infinite; transform-origin: 300px 246px; }
+  .cat__nap { animation: cat-nod 3.6s ease-in-out infinite; }
+  .cat__ear--l { animation: cat-ear 6s infinite; transform-origin: 85px 130px; }
+  .cat__tail { animation: cat-tail 4.2s ease-in-out infinite; transform-origin: 490px 236px; }
+  .cat__tail--up { animation-duration: 2.6s; transform-origin: 262px 424px; }
+  .cat__eye { animation: cat-blink 5s infinite; transform-origin: 180px 152px; }
+  .cat__zz text { animation: cat-snore 3.6s infinite; opacity: 0; }
+  .cat__zz text:nth-child(2) { animation-delay: 600ms; }
+  .cat__zz text:nth-child(3) { animation-delay: 1200ms; }
+}
+@keyframes cat-breathe { 50% { transform: scale(1.012, 1.05); } }
+@keyframes cat-nod { 50% { transform: translateY(-3px); } }
+@keyframes cat-ear { 0%, 90%, 100% { transform: none; } 93% { transform: rotate(-9deg); } 96% { transform: rotate(5deg); } }
+@keyframes cat-tail { 50% { transform: rotate(-5deg); } }
+@keyframes cat-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.06); } }
+@keyframes cat-snore {
+  0% { opacity: 0; transform: translate(16px, 18px); }
+  30%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-8px, -16px); }
+}

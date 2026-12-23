@@ -87,20 +87,18 @@
   background: #16131f;
 }
 
-/* the readme window is a darker inset panel */
-[data-theme="dusk"] .world--cat .world__body {
-  background: var(--desk-deep);
-}
-
-/* ---------------------------------------------------------------------
- * The Education world keeps its wood desk — the paper is the subject
- * there, so the desk is left alone. Only the frame around it changes.
- * ------------------------------------------------------------------ */
-[data-theme="dusk"] .world--notebook {
-  background-color: #2a1f16;
-}
-[data-theme="dusk"] .world--notebook .notebook__page {
-  background-color: var(--paper);
+/* the orbit, the chips and the cat's lamp */
+[data-theme="dusk"] {
+  --accent:     var(--amber);
+  --accent-ink: #221a2c;
+  --moon:       linear-gradient(160deg, #272232, #1f1b29);
+  --hair:       #443c53;
+  --chip:       linear-gradient(155deg, #352e45, #201b2b);
+  --chip-ink:   #f5ecdf;
+  --chip-soft:  #c3b8d0;
+  --chip-off:   #574e69;
+  --pin:        #7d7191;
+  --trace:      #443b55;
 }
 
 /* ---------------------------------------------------------------------
@@ -148,9 +146,7 @@
  * Cards, chips and other small surfaces that sat on charcoal
  * ------------------------------------------------------------------ */
 [data-theme="dusk"] .role__tags li,
-[data-theme="dusk"] .proj__status,
-[data-theme="dusk"] .skill__chip,
-[data-theme="dusk"] .chip {
+[data-theme="dusk"] .proj__status {
   background: rgba(46, 41, 60, .6);
   border-color: rgba(215, 185, 239, .18);
 }

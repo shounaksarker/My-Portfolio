@@ -36,20 +36,21 @@ placeholder images, no generic card grid.
 |---|---|
 | Hero | Cycled headline — the `<h1>` always reads **“I write code that…”** — with an expressive inline-SVG robot labelled **Ask Shounak** |
 | Dock | Eight apps; the icons swell under the pointer |
-| **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero; `readme.txt` cat panel alongside |
+| **Workstation** | Terminal and `todo.txt` side by side, immediately below the hero |
 | Experience | A drive along the road from 2023 to today, then Pathao and Devfirm roles as a dot-and-line timeline — the short job list stays pinned while the records scroll |
 | Projects | Real screenshots of the live apps on cards that stack as you scroll |
-| Skills | A 3D keyboard: press a key to read where the skill was used |
-| Education | A dark wood desk with a torn paper sheet on top — the degree and the two earlier records as pastel index cards (cream, mint, pink) held down with plain yellow tape, over a blue dashed timeline from SSC to Software with a round *engineering notebook* stamp |
+| Skills | Every tool on three slow orbits; the middle says where one of them was used, and pressing another asks about that one |
+| Education | A circuit board with three chips, SSC, HSC and B.Sc. ECE, and a current that runs between them and lights each one |
 | Workshop | Three working tools: **Base64 converter**, **JSON formatter**, **Regex tester** |
 | Museum | The real certificates, framed as exhibits on a gallery wall that **scrolls past on its own**, each with its own plaque |
+| readme.txt | A cat asleep on a letter. Press it and it gets up, and the letter opens |
 | Last Call | A departure board and a tearing boarding pass, with a visible, plain contact block: **résumé (PDF), email, GitHub, LinkedIn** |
 
 The page scrolls like a normal document. Every section is reachable and usable
 on desktop and on a phone.
 
-Every world's title bar is written in the **same hand** — the Education
-section's script face, Caveat, at one fixed size of 1.5rem — so the bars read
+Every world's title bar is written in the **same hand** — the script face
+Caveat, at one fixed size of 1.5rem — so the bars read
 as a set rather than as unrelated captions. The face loads from the
 Google Fonts CDN without blocking the first paint, and has a script fallback
 behind it.
@@ -125,8 +126,7 @@ Every world reads its own `--world-N` token, and the deep theme spreads
 them from a violet-leaning ground to a blue-leaning one, so scrolling from
 one section to the next reads as a change of colour. The drift is
 deliberately small — the largest gap between neighbouring sections is 13
-units of RGB, which is felt rather than seen. The Education section keeps
-its wood desk in every theme (pale birch in the light one), because the paper is the subject there.
+units of RGB, which is felt rather than seen.
 
 The deep skin lives in its own file, `public/theme-dusk.css`, so the
 charcoal theme's stylesheet is untouched when the deep theme is not in use.
@@ -186,15 +186,26 @@ live in `public-content.js`.
 - **The road.** Scrolling through Experience drives a car from June 2023 to
   January 2026, one road sign for each role (`road`).
 - **Projects.** The cards stack over one another as the page scrolls.
-- **The keyboard.** Each skill is a key. Pressing one says where it was used
-  (`keyboard`).
 - **Last Call.** A departure board flips to its message and the boarding pass
   tears at the gate (`lastCall.board`).
+
+`public/sections.js` and `public/sections.css` hold three more sections, which
+use only the theme's own accent colour:
+
+- **Skills.** Three orbits: the server side inside, shipping and mobile in the
+  middle, the frontend outside (`orbit`). They stop under the pointer, under
+  keyboard focus, for seven seconds after a tap, and whenever they are off
+  screen.
+- **Education.** The current goes from the oldest chip to the newest, then
+  starts again.
+- **readme.txt.** The letter is the text the terminal prints for
+  `cat readme.txt`, so the two cannot drift apart.
 
 Sections open like windows from their dock icons. `public/motion.css` holds
 the smaller movement: headline words, terminal lines, the dock and the theme
 change. With reduced motion, or if the libraries do not load, there is no
-opening, the road stands still at its last sign, and everything is visible.
+opening, the road stands still at its last sign, the orbits stand still, the
+chips are all lit, and everything is visible.
 
 Three libraries are kept in `public/vendor/` and served from this site, never
 from a CDN: GSAP and ScrollTrigger 3.15.1 (GSAP's free standard licence) and
@@ -215,14 +226,14 @@ placeholder rather than inventing copy when a value is missing.
 | `identity` | Name, role, tagline, headline rotator, summary, `whoami` |
 | `contact` | Email, GitHub, LinkedIn, location, availability |
 | `experience` | Roles, employers, dates, bullets |
-| `road`, `keyboard` | The road signs, and the note behind each key |
+| `road`, `orbit` | The road signs, and the note behind each tool |
 | `projects` | Prizebond Checker, E-sheba, FinTracker — with honest `status` values and a picture each |
 | `skills` | Skill groups |
-| `education` | Degree (`B.Sc.`), field (the full subject), institution, `displayYear`, `sourceNote`, plus `priorRecords` (HSC, SSC) and `timeline` |
+| `education` | Degree (`B.Sc.`), field (the full subject), institution, `displayYear`, `sourceNote`, `awardedNote`, plus `priorRecords` (HSC, SSC) |
 | `exhibits` | Museum records — the real certificates, framed with their issuer and date |
 | `workshop` | The three tool configs |
 | `todo` | The `todo.txt` lines and their labels |
-| `readme` | The cat panel body |
+| `readme` | The letter, for the page and the terminal, and what the cat says about itself |
 | `lastCall` | The closing contact block |
 | `terminal` | Terminal metadata and per-command output bodies |
 | `jarvis` | `suggested`, `quickIntents`, answers, and `ai` (instructions and notices) |
@@ -235,9 +246,10 @@ same strings.
 |---|---|
 | `public/index.html` | Markup and low-level interface labels |
 | `public/styles.css` | All styling, including the reduced-motion rules |
-| `public/app.js` | Rendering, dock, todo, readme, workshop wiring |
+| `public/app.js` | Rendering, dock, todo, workshop wiring |
 | `public/terminal.js` | The read-only command terminal |
-| `public/scenes.js`, `public/scenes.css` | The opening, the road, the project cards, the keyboard, Last Call |
+| `public/scenes.js`, `public/scenes.css` | The opening, the road, the project cards, Last Call |
+| `public/sections.js`, `public/sections.css` | Skills, Education and readme.txt |
 | `public/vendor/` | GSAP, ScrollTrigger and Lenis |
 | `public/motion.css` | Page-wide motion |
 | `public/jarvis.js` | Jarvis: AI answers, hand-written answers, speech |
@@ -334,21 +346,37 @@ A **local curated Q&A**, not a live language model. It answers from
 **AI answers**
 
 A typed question goes to `/api/ask`. That is `api/ask.js`, a small function
-Vercel runs next to the static page. It sends the question to a model on
-TokenHarbor together with the facts in `public-content.js`, and streams the
-answer back. The suggested questions keep their hand-written answers.
+Vercel runs next to the static page. It asks a model on TokenHarbor, together
+with the facts in `public-content.js`. The suggested questions keep their
+hand-written answers.
 
 - **The key never reaches the browser.** It is the environment variable
   `TOKENHARBOR_API_KEY`. `JARVIS_MODEL` can name another model on the pass;
   the default is `deepseek-v4-flash`.
 - **Jarvis always answers.** With no key, no allowance left or no server, the
   hand-written answers take over.
-- **Limits:** 500 characters a question, 20 questions an hour per visitor and
-  400 a day. The counts live in memory, once per running copy of the
-  function, so set a spend cap on the key as the real limit.
+- **The same question costs once.** An answer is kept for 7 days and given to
+  anyone who asks the same thing. Editing the facts or the instructions
+  makes the kept answers count for nothing.
+- **Other topics cost nothing or once.** What is plainly not about Shounak is
+  turned away before the model. What only the model can tell is remembered.
+  After 3 such questions a visitor gets hand-written answers for an hour.
+- **Limits:** 10 AI answers an hour and 20 a day for one visitor, 150 a day for
+  everyone, 500 characters a question. The numbers are at the top of
+  `api/ask.js`. A spend cap on the key is still the final limit.
+- **Answers are checked.** A date, number, link, or well-known company or
+  technology that is not in the facts holds the answer back, and the
+  hand-written one is shown. This catches invented details. It cannot
+  catch every wrong sentence.
+- **The shared store** is a free Upstash Redis database. On Vercel, set
+  `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`, or connect Upstash
+  from Vercel's Storage tab. Without it each running copy of the function
+  counts for itself, so the limits are looser. It holds counts, answers and
+  a scrambled visitor code, never an address or a question.
 - **What Jarvis may say** is in `jarvis.ai.instructions`.
 - **Visitors are told** under the input that an outside AI service answers,
-  and each AI answer says it was written by one.
+  that answers are kept for a week, and each AI answer says it was written
+  by one.
 
 On this machine `serve.js` runs the same function with the key from `.env`.
 To put it live, add `TOKENHARBOR_API_KEY` to the project's environment variables on
@@ -403,7 +431,7 @@ goes to that section and minimizes Jarvis.
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**473 checks passed. 0 failed.**
+**476 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -430,16 +458,19 @@ local server.
 | Jarvis — Pathao answer carries no dates | ✅ |
 | Jarvis — FinTracker answer links the live app, no staging wording | ✅ |
 | Jarvis — museum answer lists all five real certificates with their dates | ✅ English, Bangla, Banglish |
-| Jarvis — AI answer streams in as plain text, labelled as AI | ✅ |
+| Jarvis — AI answer shown as plain text, labelled as AI | ✅ |
 | Jarvis — falls back to the hand-written answer with no AI or over the limit | ✅ |
-| Jarvis server — key, other sites, size and hourly limit | ✅ |
+| Jarvis server — key, other sites, message size, private log and store | ✅ |
+| Jarvis server — repeated questions, off-topic questions, all limits, with and without the store | ✅ |
+| Jarvis server — invented dates, numbers, links and names are held back | ✅ |
 | Jarvis — museum intent is not shadowed by the E-sheba intent | ✅ routed in all three languages |
 | Last Call — email shown as the bare address, click still opens the mail client | ✅ |
 | Public copy carries no analytics / cookies / tracking / "static page" wording | ✅ |
 | At Pathao since Dec 2023; Software Engineer II since Jan 2026 | ✅ |
 | Opening — plays, then cleans up after itself | ✅ |
 | Road — runs Jun 2023 to Jan 2026, and backwards | ✅ |
-| Keyboard — every skill has a key, and pressing one shows its note | ✅ |
+| Skills — every skill is in the orbit, with an icon and its note | ✅ 25 of 25 |
+| Skills — the orbit turns and moves on by itself, rests when a tool is pressed, and stops off screen | ✅ |
 | Last Call — the board settles on its words and the pass is stamped | ✅ |
 | Deep theme — project cards stay readable | ✅ |
 | Experience — every role is a collapsible disclosure with a chevron | ✅ 5 roles |
@@ -456,7 +487,7 @@ local server.
 | Experience — mobile section does not widen past the viewport | ✅ scrollW 388 vs 390 |
 | Experience — mobile role rail scrolls inside itself | ✅ rail 353px client / 1679px scroll |
 | Section headers are larger than the body text | ✅ 15.2px |
-| Display webfonts load, and each world has its own face | ✅ 7 worlds |
+| Display webfonts load | ✅ |
 | Every section's title bar is sticky | ✅ 8 bars |
 | A title bar pins just below the menu bar while its section is read | ✅ at 30px |
 | Never two title bars are pinned at once — the next one takes over | ✅ 0 overlaps |
@@ -470,21 +501,10 @@ local server.
 | A released bar never crosses the bar that replaced it | ✅ no crossing |
 | A jump to a section lands its bar under the menu bar | ✅ at 31px |
 | A jump to a section leaves its content below the bar | ✅ |
-| Education degree set in Permanent Marker at display size | ✅ 89.6px |
-| Education subject set in Caveat, full text visible | ✅ |
-| Education — the degree and two earlier records render as taped index cards | ✅ 3 cards, 3 tapes |
-| Education — the three cards use three different pastel tints | ✅ cream / mint / pink |
-| Education — every education card has a black border and a black shadow | ✅ |
-| Education — the paper sits on a dark wood desk behind a torn top edge | ✅ |
-| Education — school and college names are written in red handwriting | ✅ |
-| Education — the tape is plain yellow, no stripes | ✅ |
-| Education — the two earlier records name their institution and years | ✅ HSC 2016–2017, SSC 2011–2015 |
-| Education — timeline runs SSC → HSC → B.Sc. ECE → Software | ✅ 4 stops |
-| Education — the timeline is a blue dashed rule with hollow stops and a red active stop | ✅ |
-| Education — the round engineering notebook stamp sits beside the timeline | ✅ 162×162, 50% radius |
-| Education — the year discrepancy is stated on the page | ✅ |
-| Education — the discrepancy note sits inside the B.Sc. card as its own slip | ✅ |
-| Education — the fixed dock never covers the timeline while scrolling | ✅ overlap 0px |
+| Education — the chips run SSC, HSC, B.Sc. ECE, each with its school and years | ✅ |
+| Education — the current lights all three, and every trace joins two chips | ✅ 10 traces |
+| Education — the degree chip explains 2021 and 2023 | ✅ |
+| Education — the dock leaves the board clear | ✅ |
 | The theme switch is a labelled button in the menu bar | ✅ |
 | The switch steps through charcoal, deep and light | ✅ |
 | A light device opens the light theme; a saved choice wins | ✅ |
@@ -505,7 +525,7 @@ local server.
 | The theme switch stays a 44px touch target on a phone | ✅ 44×44 |
 | The clock is not squeezed out of the menu bar | ✅ not clipped |
 
-| Mobile — the education timeline stacks into one vertical column | ✅ |
+| Mobile — the chips stack and stay joined, and the whole orbit fits | ✅ |
 | The display fonts widen no section past the viewport | ✅ desktop + mobile |
 | Every project card carries an illustration, on the right | ✅ 3 of 3 |
 | Every project illustration loads and has alt text | ✅ |
@@ -526,7 +546,7 @@ local server.
 | Voice disclosure — starts collapsed, opens and closes on click | ✅ |
 | Workshop — three tabs, Base64 / JSON / regex | ✅ |
 | `todo.txt` present under Workstation in `#todoFile` | ✅ |
-| Native `readme.txt` cat panel | ✅ |
+| readme.txt — the cat wakes, the letter opens, and it says all the terminal prints | ✅ |
 | Workstation placed above Experience | ✅ terminal @1169px, Experience @1840px |
 | Terminal and `todo.txt` within the first two screenfuls | ✅ |
 | Last Call — email, GitHub, LinkedIn visible | ✅ |
@@ -549,23 +569,25 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 30,443 | 7,357 | 24% |
-| `styles.css` | 97,244 | 22,412 | 23% |
-| `theme-light.css` | 7,734 | 2,490 | 32% |
-| `theme-dusk.css` | 6,798 | 2,014 | 30% |
+| `index.html` | 31,455 | 7,818 | 25% |
+| `styles.css` | 82,789 | 19,117 | 23% |
+| `theme-light.css` | 7,355 | 2,391 | 33% |
+| `theme-dusk.css` | 6,550 | 2,024 | 31% |
 | `motion.css` | 3,653 | 1,471 | 40% |
-| `scenes.css` | 18,431 | 5,272 | 29% |
-| `public-content.js` | 90,010 | 24,863 | 28% |
-| `app.js` | 80,575 | 21,455 | 27% |
+| `scenes.css` | 14,612 | 4,218 | 29% |
+| `sections.css` | 12,799 | 3,840 | 30% |
+| `public-content.js` | 91,718 | 25,468 | 28% |
+| `app.js` | 76,203 | 20,307 | 27% |
 | `terminal.js` | 28,335 | 7,001 | 25% |
-| `jarvis.js` | 44,224 | 13,595 | 31% |
-| `scenes.js` | 26,026 | 8,212 | 32% |
+| `jarvis.js` | 43,886 | 13,529 | 31% |
+| `scenes.js` | 24,740 | 7,948 | 32% |
+| `sections.js` | 20,529 | 6,955 | 34% |
 | `vendor/*.js` (3 files) | 142,639 | 53,342 | 37% |
 | `assets/cert-*.jpg` (5 files) | 229,141 | 178,984 | 78% |
 | `assets/shot-*.jpg` (2 files) | 140,623 | 113,246 | 81% |
 | `assets/project-eseba.svg` | 2,575 | 768 | 30% |
 | `assets/CV.pdf` | 72,535 | 72,535 | 100% |
-| **Total** | **1,020,986 (997.1 KB)** | **535,017 (522.5 KB)** | **52%** |
+| **Total** | **1,032,137 (1007.9 KB)** | **540,962 (528.3 KB)** | **52%** |
 
 Two projects show screenshots of the live apps and the third a hand-written
 SVG. The five certificates are the
@@ -573,18 +595,14 @@ real documents, resized to 900px wide and re-encoded as JPEG, which is where
 most of the weight sits — JPEG does not compress like text does, so they make
 up the bulk of the page.
 
-Type comes from seven Google Fonts — Bebas Neue, Archivo Black, Share Tech
-Mono, Caveat, Chakra Petch, Playfair Display and Permanent Marker — loaded
+Type comes from two Google Fonts — Bebas Neue for the boards and Caveat for the
+title bars and the letter — loaded
 from the standard fonts CDN with `preconnect` and a non-blocking
 `preload`/`onload` swap, so the first paint never waits on them. Every face
 has a plain system fallback in the `font-family` stack, so the page still
 reads correctly if the CDN is unreachable. The fonts themselves are not in
 the transfer table above because they are fetched from the CDN rather than
 from this server.
-
-All seven are still used, by the section *content* — headings, badges and
-labels keep their own faces. Only the world **title bars** were
-unified, onto Caveat at 1.5rem.
 
 ---
 
@@ -595,6 +613,8 @@ Terminal_portfolio/
 ├── README.md                 ← this file (not served)
 ├── LOCAL_CONTENT_REVIEW.md   ← private review notes (not served)
 ├── api/ask.js                ← the server function behind Jarvis's AI
+├── api/_facts.js             ← what Jarvis may say, and the checks on it
+├── api/_store.js             ← limits and kept answers, at Upstash
 ├── vercel.json
 ├── .env                      ← the key for this machine (not in git)
 ├── serve.js                  ← runs everything on this machine
@@ -606,12 +626,14 @@ Terminal_portfolio/
     ├── theme-dusk.css
     ├── theme-light.css
     ├── scenes.css
+    ├── sections.css
     ├── motion.css
     ├── public-content.js
     ├── app.js
     ├── terminal.js
     ├── jarvis.js
     ├── scenes.js
+    ├── sections.js
     ├── vendor/                ← gsap, ScrollTrigger, lenis
     └── assets/                ← images
         ├── shot-fintracker.jpg      ← screenshot of the live app

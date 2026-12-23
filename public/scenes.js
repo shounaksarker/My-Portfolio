@@ -6,8 +6,7 @@
      3. windows     each section opens out of its own dock icon
      4. the road    the career as a drive, moved by the scroll
      5. projects    cards stack, and each screenshot turns to face you
-     6. keyboard    a wave runs over the keys
-     7. last call   the board flips, the pass tears, the stamp lands
+     6. last call   the board flips, the pass tears, the stamp lands
 
    Runs on GSAP, ScrollTrigger and Lenis, all served from vendor/. If they are
    missing, or the visitor asked for less motion, every section is shown in
@@ -480,40 +479,8 @@
   }
 
   /* ================================================================== */
-  /* 6. KEYBOARD                                                         */
+  /* 6. LAST CALL                                                        */
   /* ================================================================== */
-
-  function initKeyboard() {
-    if (!moving) return;
-    var keys = all('.key');
-    if (!keys.length) return;
-    ScrollTrigger.create({
-      trigger: '.keys__board', start: 'top 62%', once: true,
-      onEnter: function () {
-        keys.forEach(function (key, i) {
-          var row = Number(key.getAttribute('data-row'));
-          var delay = (key.offsetLeft / 6) + row * 70;
-          global.setTimeout(function () { key.classList.add('is-wave'); }, delay);
-          global.setTimeout(function () { key.classList.remove('is-wave'); }, delay + 240);
-        });
-      }
-    });
-  }
-
-  /* ================================================================== */
-  /* 7. NOTEBOOK AND LAST CALL                                           */
-  /* ================================================================== */
-
-  function initNotebook() {
-    if (!moving) return;
-    all('.notebook .card').forEach(function (card, i) {
-      gsap.from(card, {
-        y: -160, rotation: i % 2 ? 16 : -14, opacity: 0, duration: 0.8, ease: 'back.out(1.5)', delay: (i % 3) * 0.12,
-        clearProps: 'all',
-        scrollTrigger: { trigger: card.parentNode, start: 'top 70%', once: true }
-      });
-    });
-  }
 
   function flip(cell, delay) {
     var letters = 'ABCDEFGHIJKLMNOPRSTUVWY';
@@ -564,8 +531,6 @@
     /* Top to bottom: each trigger is measured after the ones above it. */
     initRoad();
     initProjects();
-    initKeyboard();
-    initNotebook();
     initLastCall();
     initWindows();
     document.addEventListener('scene:opened', function (e) {

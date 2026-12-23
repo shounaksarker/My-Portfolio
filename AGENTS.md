@@ -31,7 +31,8 @@ After `public/index.html`, read these files it loads, in this order:
 public/terminal.js        → the shell: command parsing, history, tab completion, rendering
 public/public-content.js  → the content every command answers with (one object, keyed by command)
 public/app.js             → the page itself: sections, carousel, todo, tools, robot
-public/scenes.js          → the large scenes: opening, road, project cards, keyboard, Last Call (styled by scenes.css)
+public/scenes.js          → the large scenes: opening, road, project cards, Last Call (styled by scenes.css)
+public/sections.js        → Skills, Education and readme.txt (styled by sections.css)
 public/styles.css         → all styling for the above
 ```
 

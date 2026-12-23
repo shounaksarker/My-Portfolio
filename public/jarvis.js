@@ -4,7 +4,7 @@
    Two ways to answer:
      1. A typed question goes to /api/ask, a small function on this site's own
         server. It passes the question to an AI model together with the facts
-        in public-content.js, and the answer appears as it is written.
+        in public-content.js, checks the answer against them, and sends it.
      2. The suggested questions, and any question the AI cannot take, are
         answered from window.PUBLIC_CONTENT.jarvis.answers. Keyword sets for
         English, Bangla and Banglish pick an answer that was written by hand.
@@ -570,7 +570,7 @@
     this.lastFocused = null;
     this.greeted = false;
     this.busy = false;
-    this.history = [];
+    this.earlier = [];
   }
 
   Jarvis.prototype.init = function () {
@@ -924,15 +924,15 @@
     box.appendChild(title);
     var list = document.createElement('dl');
     var rows = reply.ai ? [
-      ['Written by', 'an AI model, just now'],
+      ['Written by', reply.kept ? 'an AI model, when this was asked before' : 'an AI model, just now'],
       ['It was given', 'the facts on this page and your question'],
       ['Language', names[reply.lang]],
       ['Check it', 'AI can be wrong. The page itself is the record.']
     ] : [
       ['Language', names[reply.lang]],
-      ['Words I matched', reply.known ? reply.words.join(', ') : 'none I was sure about'],
+      ['Words I matched', reply.offTopic ? 'none about him' : reply.known ? reply.words.join(', ') : 'none I was sure about'],
       ['Topic', reply.intent || 'unknown'],
-      ['Source', reply.known
+      ['Source', reply.offTopic ? 'a fixed reply' : reply.known
         ? 'an answer written by hand, with no AI model involved'
         : 'I say so when I do not know']
     ];
@@ -968,9 +968,11 @@
     pending.classList.add('msg--pending');
     if (this.robot) this.robot.classList.add('is-thinking');
 
-    /* The suggested questions already have a careful answer, so they are
-     * answered at once and cost nothing. */
-    if (!AI.on || JC.suggested.indexOf(q) !== -1) {
+    /* The suggested questions already have a careful answer, and a hello or a
+     * thank you needs no AI, so these are answered at once and cost nothing. */
+    var topic = matchIntent(q);
+    var small = topic && (topic.id === 'greeting' || topic.id === 'thanks');
+    if (!AI.on || small || JC.suggested.indexOf(q) !== -1) {
       var self = this;
       global.setTimeout(function () { self.answerByHand(q, pending); }, 260);
       return;
@@ -985,9 +987,9 @@
     this.heard.textContent = '';
   };
 
-  Jarvis.prototype.remember = function (question, answer) {
-    this.history.push({ role: 'user', content: question }, { role: 'assistant', content: answer });
-    this.history = this.history.slice(-6);
+  /* "And why?" needs the question before it. */
+  Jarvis.prototype.remember = function (question) {
+    this.earlier = this.earlier.concat(question.slice(0, 300)).slice(-3);
   };
 
   Jarvis.prototype.answerByHand = function (q, pending, note) {
@@ -996,77 +998,53 @@
     if (note) this.addMessage('jarvis', note, null, [], false);
     var message = this.addMessage('jarvis', reply.text, reply.lang, reply.links, Voice.enabled);
     this.addTrace(message, reply);
-    this.remember(q, reply.text);
+    this.remember(q);
   };
 
-  /* The answer arrives in pieces, and each piece is shown as it lands. If
-   * nothing has arrived, the answer written by hand takes over. */
+  /* The whole answer arrives at once, because the server checks it against
+   * the facts before it lets it go. When there is none, the answer written by
+   * hand takes over. */
   Jarvis.prototype.answerWithAI = function (q, pending) {
     var self = this;
-    var message = null;
-    var body = null;
-    var text = '';
+    var lang = detectLanguage(q);
+    var status = 0;
 
-    function show(piece) {
-      if (!piece) return;
-      text += piece;
-      if (!message) {
-        if (!text.trim()) return;
+    global.fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q.slice(0, 500), earlier: self.earlier })
+    }).then(function (response) {
+      status = response.status;
+      return response.json();
+    }).then(function (reply) {
+      if (reply.offTopic) {
         self.settle(pending);
-        self.busy = true;
-        message = self.addMessage('jarvis', '', null, [], false);
-        body = message.querySelector('.msg__body');
-        piece = text.replace(/^\s+/, '');
+        var note = self.addMessage('jarvis', JC.ai.offTopic[lang], lang, [], Voice.enabled);
+        self.addTrace(note, { lang: lang, intent: 'not about Shounak', words: [], offTopic: true });
+        return;
       }
-      var span = document.createElement('span');
-      span.className = 'msg__word';
-      span.textContent = piece;
-      body.appendChild(span);
-      self.log.scrollTop = self.log.scrollHeight;
-    }
-
-    function finish() {
-      self.busy = false;
-      text = text.trim();
+      if (status !== 200 || !reply.answer) {
+        /* 422 is one answer held back; 429 is this visitor's limit. Anything
+         * else means there is no AI here, or its allowance is spent. Asking
+         * again with every question would only make the visitor wait, so it
+         * rests a minute. */
+        if (status !== 422 && status !== 429 && status !== 400) AI.rest();
+        self.answerByHand(q, pending, status !== 429 ? '' :
+          (reply.error === 'paused' ? JC.ai.paused : JC.ai.limit)[lang]);
+        return;
+      }
       /* The same keywords that pick a written answer also know which section
        * the question is about, so the reader still gets a way there. */
       var topic = matchIntent(q);
       var entry = topic && JC.answers[topic.id];
-      if (entry && entry.links && entry.links.length) {
-        message.appendChild(self.linkBox(entry.links));
-      }
-      self.addTrace(message, { ai: true, lang: detectLanguage(q), intent: topic && topic.id });
-      self.remember(q, text);
-      if (Voice.enabled) Voice.speak(text);
-    }
-
-    var status = 0;
-    global.fetch('/api/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q.slice(0, 500), history: self.history })
-    }).then(function (response) {
-      status = response.status;
-      if (!response.ok || !response.body) throw new Error('no AI answer');
-      var reader = response.body.getReader();
-      var decoder = new global.TextDecoder();
-      return (function next() {
-        return reader.read().then(function (part) {
-          if (part.done) return;
-          show(decoder.decode(part.value, { stream: true }));
-          return next();
-        });
-      })();
-    }).then(function () {
-      if (!message) throw new Error('empty answer');
-      finish();
+      self.settle(pending);
+      var message = self.addMessage('jarvis', reply.answer, lang, (entry && entry.links) || [], Voice.enabled);
+      self.addTrace(message, { ai: true, kept: reply.kept, lang: lang });
+      self.remember(q);
     }).catch(function () {
-      /* Half an answer is kept: it was already being read. */
-      if (message) { finish(); return; }
-      /* No AI here, or its allowance is spent. Asking again with every
-       * question would only make the visitor wait, so it rests a minute. */
-      if (status !== 429 && status !== 400) AI.rest();
-      self.answerByHand(q, pending, status === 429 ? JC.ai.limit : '');
+      if (!self.busy) return;
+      AI.rest();
+      self.answerByHand(q, pending, '');
     });
   };
 

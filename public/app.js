@@ -95,7 +95,7 @@
    */
   var APPS = [
     { id: 'terminal',   label: 'Terminal',   section: '#terminal',   menubar: 'Terminal' },
-    { id: 'notebook',   label: 'Notebook',   section: '#education', menubar: 'Notebook' },
+    { id: 'education',  label: 'Education',  section: '#education',  menubar: 'Education' },
     { id: 'experience', label: 'Experience', section: '#experience', menubar: 'Experience' },
     { id: 'projects',   label: 'Projects',   section: '#projects',   menubar: 'Projects' },
     { id: 'workshop',   label: 'Workshop',   section: '#workshop',   menubar: 'Workshop' },
@@ -563,113 +563,6 @@
       }
 
       list.appendChild(card);
-    }
-  }
-
-  /* ================================================================== */
-  /* SKILLS — the bench                                                  */
-  /* ================================================================== */
-
-  /* The skills as a keyboard. Pressing a key says what it was used for. */
-  function renderSkills() {
-    var list = $('skillsList');
-    clear(list);
-
-    var say = el('div', 'keys__say');
-    say.setAttribute('aria-live', 'polite');
-    var name = el('p', 'keys__name', C.keyboard.title);
-    var note = el('p', 'keys__note', C.keyboard.lede);
-    say.appendChild(name);
-    say.appendChild(note);
-    list.appendChild(say);
-
-    var lit = null;
-    function press(button, key) {
-      if (lit) {
-        lit.classList.remove('is-lit');
-        lit.setAttribute('aria-pressed', 'false');
-      }
-      lit = button;
-      button.classList.add('is-lit');
-      button.setAttribute('aria-pressed', 'true');
-      name.textContent = key.name;
-      note.textContent = key.note;
-    }
-
-    var board = el('div', 'keys__board');
-    C.keyboard.rows.forEach(function (row, r) {
-      var line = el('div', 'keys__row');
-      row.forEach(function (key) {
-        var button = el('button', 'key key--' + key.kind);
-        button.type = 'button';
-        button.setAttribute('aria-pressed', 'false');
-        button.setAttribute('data-row', r);
-        button.style.setProperty('--w', key.width || 1);
-        button.appendChild(el('span', null, key.name));
-        button.addEventListener('click', function () { press(button, key); });
-        line.appendChild(button);
-      });
-      board.appendChild(line);
-    });
-    list.appendChild(board);
-
-    /* The tilted board is drawn at one size and scaled to the window. */
-    function fit() {
-      board.style.setProperty('--fit', Math.min(1.12, list.clientWidth / 1410).toFixed(3));
-    }
-    fit();
-    global.addEventListener('resize', fit);
-  }
-
-  /* ================================================================== */
-  /* EDUCATION — the notebook                                             */
-  /* ================================================================== */
-
-  function renderEducation() {
-    var e = C.education;
-    setText('eduField', e.fieldHand || e.field);
-    setText('eduCardAbbr', e.degreeShort);
-    setText('eduCardTitle', e.degreeFull);
-    setText('eduCardNote', e.detail);
-    setText('eduInst', e.institutionFull);
-    setText('eduYears', e.yearPerOldPortfolio);
-    setText('eduNote', e.sourceNote);
-    setText('eduStampYear', e.displayYear);
-
-    /* The two earlier records become small taped index cards. */
-    var side = $('eduPriorCards');
-    if (side) {
-      clear(side);
-      (e.priorRecords || []).forEach(function (r) {
-        /* Each record gets its own tint, keyed off the record's key. */
-        var card = el('article', 'card card--small card--' + r.key);
-        card.setAttribute('aria-label', r.title + ', ' + r.years);
-
-        var tape = el('span', 'card__tape');
-        tape.setAttribute('aria-hidden', 'true');
-        card.appendChild(tape);
-
-        card.appendChild(el('p', 'card__abbr', r.abbr));
-        card.appendChild(el('h3', 'card__title', r.title));
-        card.appendChild(el('p', 'card__note', r.note));
-        card.appendChild(el('p', 'card__inst', r.institution));
-        card.appendChild(el('p', 'card__years', r.years));
-
-        side.appendChild(card);
-      });
-    }
-
-    /* The dashed timeline under the cards. */
-    var tl = $('eduTimeline');
-    if (tl) {
-      clear(tl);
-      (e.timeline || []).forEach(function (stop) {
-        var li = el('li', 'edu-timeline__stop' + (stop.state === 'now' ? ' is-now' : ''));
-        li.appendChild(el('span', 'edu-timeline__dot'));
-        li.appendChild(el('span', 'edu-timeline__label', stop.label));
-        li.appendChild(el('span', 'edu-timeline__years', stop.years));
-        tl.appendChild(li);
-      });
     }
   }
 
@@ -1407,18 +1300,6 @@
   }
 
   /* ================================================================== */
-  /* CAT readme                                                          */
-  /* ================================================================== */
-
-  function renderReadme() {
-    var r = C.readme;
-    setText('readmeKicker', r.catIntro);
-    setText('readmeFoot', r.catFoot || 'The same file the terminal prints with "cat readme.txt".');
-    var box = $('readmeFile');
-    if (box) box.textContent = r.body.join('\n');
-  }
-
-  /* ================================================================== */
   /* LAST CALL — the boarding pass                                       */
   /* ================================================================== */
 
@@ -1728,10 +1609,10 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
       '<rect x="2.5" y="4" width="19" height="16" rx="2.6"/><path d="M2.5 8.2h19"/>' +
       '<path d="M7 12.4l2.6 2.4-2.6 2.4"/><path d="M12.4 17.4h4.6"/></svg>',
-    notebook:
+    education:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M4.5 4.6h13a2 2 0 0 1 2 2v12.8a1 1 0 0 1-1 1h-14z"/>' +
-      '<path d="M4.5 4.6v15.8"/><path d="M7.8 8.6h8.4M7.8 12h8.4M7.8 15.4h5.6"/></svg>',
+      '<rect x="6.4" y="6.4" width="11.2" height="11.2" rx="2"/><circle cx="12" cy="12" r="1.7"/>' +
+      '<path d="M9.4 6.4V3.2M14.6 6.4V3.2M9.4 20.8v-3.2M14.6 20.8v-3.2M6.4 9.4H3.2M6.4 14.6H3.2M20.8 9.4h-3.2M20.8 14.6h-3.2"/></svg>',
     experience:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
       '<circle cx="12" cy="12" r="8.4"/><path d="M12 6.9V12l3.6 2.2"/></svg>',
@@ -2074,10 +1955,8 @@
     renderHero();
     renderExperience();
     renderProjects();
-    renderSkills();
-    renderEducation();
     renderMuseum();
-    renderReadme();
+    if (global.Sections) global.Sections.init();
     renderLastCall();
     renderFooter();
 

@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="scenes.css">
+<link rel="stylesheet" href="sections.css">
 <script>
   /* Set before the first paint, so the page is never seen for a moment
    * before the opening scene covers it. scenes.js takes it off. */
@@ -21,8 +22,8 @@
 <link rel="stylesheet" href="theme-light.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;700&family=Archivo+Black&family=Playfair+Display:ital,wght@0,500;0,800;1,500&family=Permanent+Marker&family=Share+Tech+Mono&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&family=Chakra+Petch:wght@500;700&family=Archivo+Black&family=Playfair+Display:ital,wght@0,500;0,800;1,500&family=Permanent+Marker&family=Share+Tech+Mono&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Caveat:wght@500;700&display=swap"></noscript>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231b1917'/><rect x='6' y='9' width='20' height='14' rx='3' fill='%23e9e3d6'/><circle cx='12' cy='16' r='2' fill='%23c8892f'/><circle cx='20' cy='16' r='2' fill='%23c8892f'/></svg>">
 <script>
 /* Apply the saved theme before first paint, so switching themes never
@@ -363,16 +364,20 @@
         <span class="light light--min is-static"></span>
         <span class="light light--max is-static"></span>
       </div>
-      <h2 class="world__title" id="skillsHeading">Skills — the keyboard</h2>
+      <h2 class="world__title" id="skillsHeading">Skills — in orbit</h2>
       <span class="world__path">~/shounak_os/skills</span>
     </div>
-    <div class="world__body">
-      <div class="keys" id="skillsList"></div>
+    <div class="orbit" id="orbit">
+      <svg class="orbit__rings" id="orbitRings" aria-hidden="true"></svg>
+      <div class="orbit__core">
+        <p class="orbit__name" id="orbitName"></p>
+        <p class="orbit__note" id="orbitNote"></p>
+      </div>
     </div>
   </section>
 
   <!-- ============================ EDUCATION ============================ -->
-  <section class="world world--notebook" id="education" data-app="notebook"
+  <section class="world world--education" id="education" data-app="education"
            aria-labelledby="educationHeading">
     <div class="world__bar">
       <div class="lights lights--static" aria-hidden="true">
@@ -380,42 +385,12 @@
         <span class="light light--min is-static"></span>
         <span class="light light--max is-static"></span>
       </div>
-      <h2 class="world__title" id="educationHeading">Education — notebook</h2>
-      <span class="world__path">~/shounak_os/notebook</span>
+      <h2 class="world__title" id="educationHeading">Education — circuit</h2>
+      <span class="world__path">~/shounak_os/education</span>
     </div>
-    <div class="notebook">
-      <div class="notebook__tab" aria-hidden="true">Education</div>
-      <div class="notebook__page">
-        <div class="cards">
-          <article class="card card--main" aria-labelledby="eduCardTitle">
-            <span class="card__tape" aria-hidden="true"></span>
-            <p class="card__abbr" id="eduCardAbbr"></p>
-            <p class="card__field" id="eduField"></p>
-            <h3 class="card__title" id="eduCardTitle"></h3>
-            <p class="card__note" id="eduCardNote"></p>
-            <p class="card__meta">
-              <span class="card__inst" id="eduInst"></span>
-              <span class="card__years" id="eduYears"></span>
-            </p>
-            <p class="card__aside" id="eduNote"></p>
-          </article>
-
-          <div class="cards__side" id="eduPriorCards"></div>
-        </div>
-
-        <div class="edu-foot">
-          <ol class="edu-timeline" id="eduTimeline" aria-label="Education timeline"></ol>
-
-          <div class="notebook__stamp" aria-hidden="true">
-            <svg width="42" height="42" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.5">
-              <rect x="11" y="11" width="20" height="20" rx="3"/>
-              <path d="M16 5v6m10-6v6M16 31v6m10-6v6M5 16h6m-6 10h6m20-10h6m-6 10h6M17 22l3 3 6-8"/>
-            </svg>
-            <span>ENGINEERING<br>NOTEBOOK</span>
-            <small id="eduStampYear"></small>
-          </div>
-        </div>
-      </div>
+    <div class="board" id="board">
+      <svg class="board__traces" id="boardTraces" aria-hidden="true"></svg>
+      <ol class="board__chips" id="eduChips"></ol>
     </div>
   </section>
 
@@ -470,27 +445,48 @@
       <h2 class="world__title" id="readmeHeading">readme.txt — do not disturb</h2>
       <span class="world__path">~/shounak_os/readme.txt</span>
     </div>
-    <div class="world__body">
-      <div class="catpanel">
-        <div class="catpanel__cat" aria-hidden="true">
-          <svg viewBox="0 0 160 120" class="catpanel__art">
-            <path class="cat__line" d="M18 96 q-8 -34 22 -44 q-6 -18 8 -26 q10 6 12 20 q22 -8 40 4 q20 12 18 46 Z"/>
-            <path class="cat__line" d="M40 52 q-4 -16 6 -24 q10 8 10 24"/>
-            <path class="cat__line" d="M70 50 q2 -16 14 -20 q6 10 2 22"/>
-            <circle class="cat__eye" cx="60" cy="72" r="2.4"/>
-            <circle class="cat__eye" cx="78" cy="72" r="2.4"/>
-            <path class="cat__line" d="M66 80 q4 4 8 0"/>
-            <path class="cat__line" d="M104 62 q26 4 22 26 q-3 14 -18 12"/>
-            <path class="cat__line" d="M120 100 q8 -10 2 -18"/>
-            <path class="cat__line" d="M22 96 h96"/>
-          </svg>
-        </div>
-        <div class="catpanel__body">
-          <p class="catpanel__kicker" id="readmeKicker"></p>
-          <pre class="catpanel__file" id="readmeFile" aria-label="readme.txt contents"></pre>
-          <p class="catpanel__foot" id="readmeFoot"></p>
-        </div>
-      </div>
+    <div class="den" id="den">
+      <article class="letter" id="readmeFile" aria-label="readme.txt"></article>
+      <button class="cat" id="cat" type="button" aria-controls="letterRest">
+        <svg class="cat__sleep" viewBox="0 0 560 270" aria-hidden="true">
+          <g class="cat__zz"><text x="92" y="60">z</text><text x="70" y="42">z</text><text x="44" y="24">Z</text></g>
+          <g class="cat__breath">
+            <path class="cat__fur" d="M96 246C70 150 170 66 300 66c130 0 216 70 216 138 0 26-10 42-26 42Z"/>
+            <path class="cat__stripe" d="M300 68c-6 18-6 34 0 50M344 72c-4 18-2 34 6 48M388 86c-2 16 2 30 12 42"/>
+            <path class="cat__haunch" d="M364 246c-16-62 34-104 84-96 44 8 66 46 58 96"/>
+          </g>
+          <path class="cat__tail" d="M492 236c-60 30-170 22-246 8"/>
+          <g class="cat__nap">
+            <path class="cat__ear cat__ear--l" d="M58 150 62 84l50 36Z"/><path class="cat__ear cat__ear--r" d="M150 120l52-32 2 66Z"/>
+            <path class="cat__ear-in" d="M68 134l3-32 26 19ZM168 121l26-16 1 34Z"/>
+            <path class="cat__head" d="M46 188c0-48 38-78 86-78s86 30 86 78c0 40-38 62-86 62s-86-22-86-62Z"/>
+            <path class="cat__face" d="M76 186c8 10 24 10 32 0M156 186c8 10 24 10 32 0M132 212c-3 9-15 9-18 2M132 212c3 9 15 9 18 2"/>
+            <path class="cat__nose" d="M124 202h16l-8 9Z"/>
+            <path class="cat__whisk" d="M66 206 22 200M66 214 24 218M198 206l44-6M198 214l42 4"/>
+            <g class="cat__peek"><ellipse cx="172" cy="186" rx="17" ry="13"/><ellipse class="cat__slit" cx="172" cy="186" rx="4" ry="11"/></g>
+          </g>
+          <path class="cat__paw" d="M206 246c-2-22 14-30 36-30h30c18 0 22 30 0 30Z"/>
+        </svg>
+        <svg class="cat__sit" viewBox="0 0 360 460" aria-hidden="true">
+          <path class="cat__tail cat__tail--up" d="M262 424c70 6 92-44 70-86-14-28-46-20-42 6"/>
+          <path class="cat__fur" d="M84 440c-14-120 26-220 96-220s118 90 108 220Z"/>
+          <path class="cat__haunch" d="M206 440c-8-70 24-104 56-96 32 10 38 58 26 96Z"/>
+          <path class="cat__bib" d="M140 246c10 54 26 84 40 84s30-30 40-84Z"/>
+          <path class="cat__paw" d="M108 440c-6-24 8-34 28-34s34 10 28 34ZM170 440c-6-24 8-34 28-34s34 10 28 34Z"/>
+          <g class="cat__lookup" id="catHead">
+            <path class="cat__ear cat__ear--l" d="M84 130 82 34l74 50Z"/><path class="cat__ear cat__ear--r" d="M204 84l74-50-2 96Z"/>
+            <path class="cat__ear-in" d="M97 106 96 58l37 25ZM227 83l37-25-1 48Z"/>
+            <path class="cat__head" d="M70 158c0-58 46-92 110-92s110 34 110 92c0 56-48 86-110 86S70 214 70 158Z"/>
+            <g class="cat__eye"><ellipse cx="130" cy="152" rx="27" ry="25"/><ellipse class="cat__slit" cx="130" cy="152" rx="9" ry="19"/><circle class="cat__glint" cx="136" cy="143" r="5"/></g>
+            <g class="cat__eye"><ellipse cx="230" cy="152" rx="27" ry="25"/><ellipse class="cat__slit" cx="230" cy="152" rx="9" ry="19"/><circle class="cat__glint" cx="236" cy="143" r="5"/></g>
+            <path class="cat__nose" d="M168 184h24l-12 13Z"/>
+            <path class="cat__face" d="M180 198c-4 13-22 13-27 3M180 198c4 13 22 13 27 3"/>
+            <path class="cat__whisk" d="M96 188 36 178M96 200 38 208M264 188l60-10M264 200l58 8"/>
+          </g>
+          <path class="cat__collar" d="M118 236c36 22 88 22 124 0"/><circle class="cat__tag" cx="180" cy="262" r="13"/>
+        </svg>
+      </button>
+      <p class="den__hint" id="denHint"></p>
     </div>
   </section>
 
@@ -619,6 +615,7 @@
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
 <script src="scenes.js"></script>
+<script src="sections.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

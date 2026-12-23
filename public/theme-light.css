@@ -126,30 +126,28 @@
 [data-theme="light"] .road__lamp.is-cool { fill: #5d7075; }
 [data-theme="light"] .car__shadow { opacity: .28; }
 
-/* ---- projects and skills ---- */
+/* ---- projects ---- */
 [data-theme="light"] .proj { box-shadow: 0 -10px 34px rgba(38, 54, 44, .16); }
 [data-theme="light"] .proj__figure { box-shadow: 0 24px 48px rgba(16, 26, 20, .24); }
-[data-theme="light"] .key:focus-visible { outline-color: var(--bone); }
-[data-theme="light"] .key--ship { --cream: #ffffff; --cream-deep: #a9b2aa; }
-[data-theme="light"] .key.is-lit { filter: saturate(1.25) drop-shadow(0 0 16px var(--honey)); }
-@media (min-width: 901px) {
-  [data-theme="light"] .keys__board::before {
-    background: #c3cbc4;
-    box-shadow: -8px 16px #9aa59d, -15px 32px #9aa59d, -23px 48px #9aa59d, -50px 110px 60px rgba(38, 54, 44, .28);
-  }
+
+/* ---- the orbit, the chips and the cat's lamp ---- */
+/* The chips stay dark, as parts on a pale board, so their light is a
+ * brighter green than the ink-on-paper accent. */
+[data-theme="light"] {
+  --accent:     var(--amber);
+  --accent-ink: #ffffff;
+  --moon:       linear-gradient(160deg, #ffffff, #f3f6f0);
+  --hair:       #cfd7ca;
+  --chip:       linear-gradient(155deg, #26332c, #18211c);
+  --chip-ink:   #f8f9f4;
+  --chip-soft:  #bccabf;
+  --chip-off:   #4b5a51;
+  --chip-lit:   #5fc48f;
+  --pin:        #8a968d;
+  --trace:      #c3cdc0;
 }
 
-/* ---- the notebook lies on pale birch instead of walnut ---- */
-[data-theme="light"] .world--notebook {
-  background-color: #cdb48f;
-  background-image:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .06) 0 2px, rgba(96, 66, 32, .04) 2px 5px, transparent 5px 11px),
-    linear-gradient(160deg, #d9c3a0 0%, #cdb48f 48%, #bfa47c 100%);
-  border-color: #b59a72;
-  box-shadow: var(--lift-shadow);
-}
-
-/* ---- workshop, readme and museum ---- */
+/* ---- workshop and museum ---- */
 [data-theme="light"] .ws { background: #ffffff; }
 [data-theme="light"] .ws__tabs { background: #eaeee6; }
 [data-theme="light"] .ws__tab[aria-selected="true"] { background: #ffffff; }
@@ -157,7 +155,6 @@
 [data-theme="light"] .field select,
 [data-theme="light"] .field textarea,
 [data-theme="light"] .tool__out,
-[data-theme="light"] .catpanel__file,
 [data-theme="light"] .ask__input { background: #f4f6f0; }
 [data-theme="light"] .tool__out--err,
 [data-theme="light"] .tool__status--err { color: #a3301d; }

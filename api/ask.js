@@ -2,71 +2,81 @@
    api/ask.js — the small server behind Jarvis
    -----------------------------------------------------------------------------
    Vercel runs this file when the page posts a question to /api/ask. It exists
-   for one reason: the API key must never reach the browser.
+   so that the API key never reaches the browser, and so that nobody can spend
+   the allowance behind it on anything but questions about Shounak.
 
-   In:   POST { question, history: [{ role: 'user' | 'assistant', content }] }
-   Out:  the answer as plain text, streamed as it is written.
-         Any other status means "no AI answer", and the page then uses the
-         answers written by hand in public-content.js.
+   In:   POST { question, earlier: ['the questions asked before it'] }
+   Out:  { answer, kept }    kept: true when it cost nothing
+         { offTopic: true }  not about Shounak
+         { error }           no AI answer. The page then uses the answers
+                             written by hand in public-content.js.
+
+   A question goes through these steps, the cheapest first:
+     1. from this site, and well formed
+     2. plainly about something else?      no model
+     3. answered before?                   no model
+     4. within the visitor's and the day's limits
+     5. the model
+     6. every date, number, link and name checked against the facts
 
    Settings (environment variables):
      TOKENHARBOR_API_KEY   required. Without it this always answers 503.
      JARVIS_MODEL          optional, a model id covered by the pass.
+     UPSTASH_REDIS_REST_*  the shared store, see _store.js.
    ========================================================================== */
 'use strict';
 
+var crypto = require('crypto');
+var facts = require('./_facts.js');
+var store = require('./_store.js');
+
 var BASE = process.env.JARVIS_API_BASE || 'https://tokenharbor.ai/v1';
-var MODEL = process.env.JARVIS_MODEL || 'deepseek-v4-flash';
+var DEFAULT_MODEL = 'deepseek-v4-flash';
 
 var MAX_QUESTION = 500;     /* characters */
-var MAX_HISTORY = 6;        /* earlier messages sent along, for follow-ups */
-var MAX_TOKENS = 900;
-var WAIT_MS = 20000;        /* silence longer than this counts as no answer */
+var MAX_BODY = 8000;
+var MAX_TOKENS = 700;
+var WAIT_MS = 20000;
 
-/* One visitor may ask this many questions in an hour, and everyone together
- * this many in a day. The counts live in memory, so each copy of the function
- * Vercel starts keeps its own. They stop a visitor who holds the button
- * down; the hard limit on money is the spend cap set on the key itself. */
-var PER_VISITOR = 20;
-var VISITOR_WINDOW = 60 * 60 * 1000;
-var PER_DAY = 400;
-var DAY = 24 * 60 * 60 * 1000;
-var visitors = new Map();
-var day = { start: 0, count: 0 };
+var HOUR = 60 * 60;         /* seconds, as the store counts */
+var DAY = 24 * HOUR;
+var PER_HOUR = 10;          /* AI answers for one visitor */
+var PER_DAY = 20;
+var EVERYONE = 150;         /* AI answers for all visitors in a day */
+var STRIKES = 3;            /* off-topic questions before an hour without AI */
+var KEEP = 7 * DAY;         /* how long an answer is kept */
+var PER_MINUTE = 30;        /* requests of any kind, to spare the store */
 
-function allowed(ip, now) {
-  if (now - day.start > DAY) day = { start: now, count: 0 };
-  visitors.forEach(function (times, key) {
-    if (now - times[times.length - 1] > VISITOR_WINDOW) visitors.delete(key);
-  });
-  var recent = (visitors.get(ip) || []).filter(function (t) { return now - t < VISITOR_WINDOW; });
-  if (recent.length >= PER_VISITOR || day.count >= PER_DAY) return false;
-  recent.push(now);
-  visitors.set(ip, recent);
-  day.count += 1;
-  return true;
+/* A script that fires without pause is stopped here, before the store is
+ * asked anything. Memory is enough: such a burst lands on one copy. */
+var recent = new Map();
+function tooFast(who, now) {
+  var minute = Math.floor(now / 60000);
+  var seen = recent.get(who);
+  if (!seen || seen.minute !== minute) {
+    if (recent.size > 5000) recent.clear();
+    recent.set(who, seen = { minute: minute, count: 0 });
+  }
+  seen.count += 1;
+  return seen.count > PER_MINUTE;
 }
 
-/* The facts are the page's own content, so an edit there reaches Jarvis too.
- * The file is written for the browser and hangs its object on `window`. */
-var prompt = null;
-function systemPrompt() {
-  if (prompt) return prompt;
-  var had = global.window;
-  global.window = {};
-  require('../public/public-content.js');
-  var C = global.window.PUBLIC_CONTENT;
-  if (had === undefined) delete global.window; else global.window = had;
-
-  var written = {};
-  Object.keys(C.jarvis.answers).forEach(function (id) { written[id] = C.jarvis.answers[id].en; });
-  var facts = {
-    identity: C.identity, links: C.links, experience: C.experience,
-    projects: C.projects, skills: C.skills, skillNotes: C.keyboard,
-    education: C.education, certificates: C.museum, answersWrittenByHand: written
-  };
-  prompt = C.jarvis.ai.instructions.join('\n') + '\n\nFACTS (JSON):\n' + JSON.stringify(facts);
-  return prompt;
+/* The address itself is never stored. What is stored cannot be turned back
+ * into it without the key. A home or phone gets a whole block of IPv6
+ * addresses, so the block counts as one visitor. */
+function visitor(req) {
+  var ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] ||
+    (req.socket && req.socket.remoteAddress) || 'unknown').split(',')[0].trim().toLowerCase();
+  if (ip.indexOf(':') !== -1 && ip.indexOf('.') === -1) {
+    var sides = ip.split('::');
+    var head = sides[0] ? sides[0].split(':') : [];
+    var tail = sides[1] ? sides[1].split(':') : [];
+    while (sides.length > 1 && head.length + tail.length < 8) head.push('0');
+    ip = head.concat(tail).slice(0, 4).map(function (part) { return part.replace(/^0+(?=.)/, ''); }).join(':');
+  } else {
+    ip = ip.replace(/^::ffff:/, '');
+  }
+  return crypto.createHmac('sha256', process.env.TOKENHARBOR_API_KEY).update(ip).digest('hex').slice(0, 20);
 }
 
 function readBody(req) {
@@ -78,113 +88,140 @@ function readBody(req) {
     var text = '';
     req.setEncoding('utf8');
     req.on('data', function (part) {
-      text += part;
-      if (text.length > 20000) { reject(new Error('too large')); req.destroy(); }
+      if (text.length <= MAX_BODY) text += part;
     });
-    req.on('end', function () { try { resolve(JSON.parse(text)); } catch (e) { reject(e); } });
+    req.on('end', function () {
+      try {
+        if (text.length > MAX_BODY) throw new Error('too large');
+        resolve(JSON.parse(text));
+      } catch (e) { reject(e); }
+    });
     req.on('error', reject);
   });
 }
 
-function refuse(res, status, reason) {
+function send(res, status, body) {
+  if (res.writableEnded || res.destroyed) return;
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
-  res.end(JSON.stringify({ error: reason }));
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.end(JSON.stringify(body));
 }
 
-/* Only this site's own pages may ask. A script can fake the header, so this
- * keeps other websites out and leaves the rest to the limits above. */
+/* Only this site's own pages may ask. A script can fake these headers, so
+ * this keeps other websites out and leaves the rest to the limits. */
 function sameSite(req) {
-  var origin = req.headers.origin;
-  if (!origin) return false;
+  var from = req.headers['sec-fetch-site'];
+  if (from && from !== 'same-origin') return false;
+  if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return false;
   try {
-    return new URL(origin).host === (req.headers['x-forwarded-host'] || req.headers.host);
+    return new URL(req.headers.origin).host === (req.headers['x-forwarded-host'] || req.headers.host);
   } catch (e) { return false; }
 }
 
+/* Asks the model, and returns its text or throws. */
+async function askModel(model, question, before) {
+  var asked = before.length
+    ? 'Earlier questions from the same visitor, only to understand this one:\n' +
+      before.map(function (q) { return '- ' + q; }).join('\n') + '\n\nThe question now:\n' + question
+    : question;
+  /* Said right beside the question, because Banglish otherwise tends to be
+   * answered in Bangla letters, whatever the rules above it say. */
+  if (!/[\u0980-\u09FF]/.test(question)) asked += '\n\n(Answer in Latin letters only.)';
+  var response = await fetch(BASE + '/chat/completions', {
+    method: 'POST',
+    signal: AbortSignal.timeout(WAIT_MS),
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + process.env.TOKENHARBOR_API_KEY
+    },
+    body: JSON.stringify({
+      model: model, max_tokens: MAX_TOKENS, temperature: 0,
+      messages: [{ role: 'system', content: facts.build().prompt }, { role: 'user', content: asked }]
+    })
+  });
+  /* The status is enough to tell a spent allowance from a wrong key. */
+  if (!response.ok) throw new Error('the model service answered ' + response.status);
+  var reply = await response.json();
+  var choice = reply.choices && reply.choices[0];
+  /* Only `content` is used. Some models also send their private reasoning in
+   * a field of its own, and that stays here. */
+  var text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
+  if (!text) throw new Error('the model sent an empty answer');
+  if (choice.finish_reason === 'length') throw new Error('the model was cut off');
+  return text;
+}
+
+/* One more question about something else. Enough of them, and this visitor
+ * gets the hand-written answers only, for an hour. */
+async function strike(who) {
+  if (await store.count('jarvis:strikes:' + who, HOUR) >= STRIKES) {
+    await store.run([['SET', 'jarvis:paused:' + who, 1, 'EX', HOUR]]);
+  }
+}
+
 module.exports = async function ask(req, res) {
-  if (req.method !== 'POST') return refuse(res, 405, 'post only');
-  if (!process.env.TOKENHARBOR_API_KEY) return refuse(res, 503, 'not set up');
-  if (!sameSite(req)) return refuse(res, 403, 'other site');
+  if (req.method !== 'POST') return send(res, 405, { error: 'post only' });
+  if (!process.env.TOKENHARBOR_API_KEY) return send(res, 503, { error: 'not set up' });
+  if (!sameSite(req)) return send(res, 403, { error: 'other site' });
+
+  var who = visitor(req);
+  if (tooFast(who, Date.now())) return send(res, 429, { error: 'limit' });
 
   var body;
-  try { body = await readBody(req); } catch (e) { return refuse(res, 400, 'bad request'); }
+  try { body = await readBody(req); } catch (e) { return send(res, 400, { error: 'bad request' }); }
   var question = body && typeof body.question === 'string' ? body.question.trim() : '';
-  if (!question || question.length > MAX_QUESTION) return refuse(res, 400, 'bad question');
+  if (!question || question.length > MAX_QUESTION) return send(res, 400, { error: 'bad question' });
 
-  var history = (Array.isArray(body.history) ? body.history : []).filter(function (m) {
-    return m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string';
-  }).slice(-MAX_HISTORY).map(function (m) {
-    return { role: m.role, content: m.content.slice(0, 1200) };
-  });
-
-  var ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] ||
-    (req.socket && req.socket.remoteAddress) || 'unknown').split(',')[0].trim();
-  if (!allowed(ip, Date.now())) return refuse(res, 429, 'too many questions');
-
-  var stop = new AbortController();
-  var timer = setTimeout(function () { stop.abort(); }, WAIT_MS);
-  res.on('close', function () { stop.abort(); });
-
-  var started = false;
   try {
-    var upstream = await fetch(BASE + '/chat/completions', {
-      method: 'POST',
-      signal: stop.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + process.env.TOKENHARBOR_API_KEY
-      },
-      body: JSON.stringify({
-        model: MODEL, stream: true, max_tokens: MAX_TOKENS, temperature: 0.3,
-        messages: [{ role: 'system', content: systemPrompt() }]
-          .concat(history, [{ role: 'user', content: question }])
-      })
-    });
-    if (!upstream.ok) {
-      /* The status is enough to tell a spent allowance from a wrong key. The
-       * question itself is never logged. */
-      console.error('jarvis: the model service answered ' + upstream.status);
-      return refuse(res, 503, 'no answer');
+    if (facts.offTopic(question)) {
+      await strike(who);
+      return send(res, 200, { offTopic: true });
     }
 
-    var decoder = new TextDecoder();
-    var pending = '';
-    for await (var chunk of upstream.body) {
-      clearTimeout(timer);
-      timer = setTimeout(function () { stop.abort(); }, WAIT_MS);
-      pending += decoder.decode(chunk, { stream: true });
-      var lines = pending.split('\n');
-      pending = lines.pop();
-      for (var i = 0; i < lines.length; i++) {
-        var line = lines[i].trim();
-        if (line.indexOf('data:') !== 0 || line === 'data: [DONE]') continue;
-        var part;
-        try { part = JSON.parse(line.slice(5)); } catch (e) { continue; }
-        /* Only `content` is passed on. Some models also send their private
-         * reasoning in a field of its own, and that stays here. */
-        var text = part.choices && part.choices[0] && part.choices[0].delta &&
-          part.choices[0].delta.content;
-        if (!text) continue;
-        if (!started) {
-          started = true;
-          res.statusCode = 200;
-          res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-          res.setHeader('Cache-Control', 'no-store');
-          res.setHeader('X-Content-Type-Options', 'nosniff');
-        }
-        res.write(text);
-      }
+    /* Only the visitor's own earlier questions are used. The answers the page
+     * remembers are not, because anyone could send an answer Jarvis never
+     * gave and have him carry on from it. */
+    var same = facts.normalise(question);
+    var before = !facts.followsOn(question) || !Array.isArray(body.earlier) ? [] : body.earlier
+      .filter(function (q) { return typeof q === 'string' && q.trim() && facts.normalise(q) !== same && !facts.offTopic(q); })
+      .slice(-2).map(function (q) { return q.trim().slice(0, 300); });
+
+    var model = process.env.JARVIS_MODEL || DEFAULT_MODEL;
+    var key = 'jarvis:answer:' + crypto.createHash('sha256')
+      .update(JSON.stringify([facts.build().version, model, same, before.map(facts.normalise)])).digest('hex').slice(0, 40);
+    var found = await store.run([['GET', key], ['GET', 'jarvis:paused:' + who]]);
+    if (found[0] === '[OFFTOPIC]') { await strike(who); return send(res, 200, { offTopic: true }); }
+    if (found[0]) return send(res, 200, { answer: found[0], kept: true });
+    if (found[1]) return send(res, 429, { error: 'paused' });
+
+    /* The visitor's own limits come first, so that one person who keeps
+     * asking cannot use up the day for everyone else. */
+    if (await store.count('jarvis:hour:' + who, HOUR) > PER_HOUR ||
+        await store.count('jarvis:day:' + who, DAY) > PER_DAY ||
+        await store.count('jarvis:everyone', DAY) > EVERYONE) return send(res, 429, { error: 'limit' });
+
+    var answer = await askModel(model, question, before);
+    if (answer.indexOf('[OFFTOPIC]') !== -1) {
+      await store.run([['SET', key, '[OFFTOPIC]', 'EX', KEEP]]);
+      await strike(who);
+      return send(res, 200, { offTopic: true });
     }
-    if (!started) return refuse(res, 503, 'empty answer');
-    res.end();
+    var wrong = facts.problem(answer, question);
+    if (wrong) {
+      /* The detail is what the model made up, never what the visitor wrote. */
+      console.error('jarvis: an answer was held back (' + wrong + ')');
+      return send(res, 422, { error: 'unsure' });
+    }
+    await store.run([['SET', key, answer, 'EX', KEEP]]);
+    return send(res, 200, { answer: answer, kept: false });
   } catch (e) {
-    if (started) return res.end();
-    if (!res.writableEnded && !res.destroyed) refuse(res, 503, 'no answer');
-  } finally {
-    clearTimeout(timer);
+    console.error('jarvis: ' + e.message);
+    return send(res, 503, { error: 'no answer' });
   }
 };
 
-module.exports.systemPrompt = systemPrompt;
+/* For verify.js. */
+module.exports.facts = facts;
+module.exports.store = store;
