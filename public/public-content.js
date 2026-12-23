@@ -535,7 +535,7 @@ window.PUBLIC_CONTENT = {
     degreeFull: 'Bachelor of Science',
     degreeShort: 'B.Sc. ECE',
     field: 'Electronics & Communication Engineering',
-    fieldHand: 'electronics & communication',
+    fieldHand: 'Electronics & Communication Engineering',
     institution: 'Institute of Science and Technology',
     institutionFull: 'Institute of Science & Technology (National University)',
     yearPerCv: '2023',

@@ -4280,7 +4280,7 @@ function check(name, pass, detail) {
 
   /* ---------------- 12. private files are not served ---------------- */
   const privatePaths = [
-    '/LOCAL_CONTENT_REVIEW.md', '/README.md', '/serve.py', '/verify.js', '/api/ask.js', '/api/ask', '/start-jarvis.sh',
+    '/LOCAL_CONTENT_REVIEW.md', '/README.md', '/serve.js', '/verify.js', '/api/ask.js', '/api/ask', '/.env', '/%2eenv', '/.gitignore',
     '/public-content.js/../LOCAL_CONTENT_REVIEW.md',
     '/../LOCAL_CONTENT_REVIEW.md'
   ];
@@ -4291,6 +4291,8 @@ function check(name, pass, detail) {
     );
     if (code !== 404) served.push(p + ' -> ' + code);
   }
+  const ignored = require('child_process').spawnSync('git', ['check-ignore', '-q', '.env'], { cwd: __dirname }).status === 0;
+  check('git ignores .env, so the key cannot be committed by accident', ignored);
   check('private files are not served by the local server',
     served.length === 0, served.join(', ') || 'all 404');
 

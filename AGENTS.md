@@ -47,7 +47,8 @@ A recruiter-facing "mini-OS" portfolio for **Rajanya Sarker Shounak**.
 - **Vanilla HTML, CSS, JavaScript.** No framework, no TypeScript, no build step,
   no package manager. GSAP, ScrollTrigger and Lenis are kept in
   `public/vendor/` for animation.
-- **Served by a single Python file.** `python3 serve.py --host 127.0.0.1 --port 5500`
+- **Run by a single file.** `node serve.js` serves the page and Jarvis's API,
+  with the key from `.env` (ignored by git, never to be printed or committed)
   → open <http://localhost:5500/>.
 - **Everything is local.** All content is hand-written in
   `public/public-content.js`. The one runtime call is Jarvis's

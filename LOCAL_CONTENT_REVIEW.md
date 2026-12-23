@@ -3,7 +3,7 @@
 > **This file is private and is NOT served.**
 >
 > It lives in the repository root, outside `public/`. The local server
-> (`serve.py`) serves only the files allowlisted in `public/`, so this file
+> (`serve.js`) serves only the files allowlisted in `public/`, so this file
 > is unreachable over HTTP — `GET /LOCAL_CONTENT_REVIEW.md` returns **404**,
 > and so do path-traversal attempts. Verified by `verify.js`
 > ("private files are not served by the local server").
@@ -355,7 +355,7 @@ public portfolio and are not in dispute.
   role starts open; every other role starts closed. **No copy was
   changed**, only how it is presented.
 - **Updated** when the owner asked for the local server to run on port
-  5500 instead of 3030. The default in `serve.py` and the target in
+  5500 instead of 3030. The default in `serve.js` and the target in
   `verify.js` were both changed.
 - **Updated** when the owner asked for the Experience records to read as a
   timeline. Each record and each rail item now carries a dot on a continuous

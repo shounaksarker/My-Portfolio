@@ -6,10 +6,20 @@ install. Jarvis can answer with AI through one small server function. Animation 
 this repository.
 
 ```sh
-python3 serve.py --host 127.0.0.1 --port 5500
+node serve.js
 ```
 
 Then open **http://localhost:5500/**. Stop it with `Ctrl+C` in the same terminal.
+It needs Node 18 or newer and nothing else.
+
+For Jarvis's AI answers, paste the TokenHarbor key into `.env`:
+
+```sh
+TOKENHARBOR_API_KEY=
+```
+
+Git ignores `.env`, so on a fresh clone create it with that one line. Without
+a key the site still works, and Jarvis uses its hand-written answers.
 
 ---
 
@@ -232,8 +242,8 @@ same strings.
 | `public/motion.css` | Page-wide motion |
 | `public/jarvis.js` | Jarvis: AI answers, hand-written answers, speech |
 | `api/ask.js`, `vercel.json` | The server function behind the AI answers |
-| `start-jarvis.sh`, `jarvis-local.js` | Run that function on this machine |
-| `serve.py` | Allowlist static server |
+| `serve.js` | Runs the site and that function on this machine |
+| `.env` | The key for this machine, never committed |
 
 Reload the browser after saving. No build, no install.
 
@@ -340,9 +350,8 @@ answer back. The suggested questions keep their hand-written answers.
 - **Visitors are told** under the input that an outside AI service answers,
   and each AI answer says it was written by one.
 
-To try it here, keep `serve.py` running and, in a second terminal, run
-`bash start-jarvis.sh`. It asks for the key and never saves it. To put it
-live, add `TOKENHARBOR_API_KEY` to the project's environment variables on
+On this machine `serve.js` runs the same function with the key from `.env`.
+To put it live, add `TOKENHARBOR_API_KEY` to the project's environment variables on
 Vercel and deploy with the repository root, not `public/`, as the root
 directory.
 
@@ -394,7 +403,7 @@ goes to that section and minimizes Jarvis.
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**472 checks passed. 0 failed.**
+**473 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -586,10 +595,9 @@ Terminal_portfolio/
 ├── README.md                 ← this file (not served)
 ├── LOCAL_CONTENT_REVIEW.md   ← private review notes (not served)
 ├── api/ask.js                ← the server function behind Jarvis's AI
-├── jarvis-local.js           ← runs that function on this machine
-├── start-jarvis.sh           ← starts it, asking for the key
 ├── vercel.json
-├── serve.py                  ← allowlist static server
+├── .env                      ← the key for this machine (not in git)
+├── serve.js                  ← runs everything on this machine
 ├── verify.js                 ← browser verification harness
 ├── .verify-shots/            ← screenshots from the last verification run (gitignored)
 └── public/                   ← everything the browser can reach
