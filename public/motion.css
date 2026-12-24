@@ -58,6 +58,7 @@
   line-height: 1.48;
   color: var(--bone-ghost);
 }
+@media (pointer: coarse) { .term__ghost { font-size: 16px; } }
 
 /* ---- 4. roles open to their real height ---- */
 /* The fallback in styles.css animates max-height, which stalls before a
@@ -100,3 +101,6 @@
 
 /* ---- 7. Jarvis writes his answer ---- */
 .msg__word { animation: token-in 240ms var(--ease) backwards; }
+
+/* ---- 8. what is out of sight rests ---- */
+.is-away * { animation-play-state: paused !important; }

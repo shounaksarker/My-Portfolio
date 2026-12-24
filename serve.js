@@ -30,6 +30,7 @@ var ALLOWED_FILES = [
   '/theme-light.css',
   '/scenes.css',
   '/sections.css',
+  '/places.css',
   '/motion.css',
   '/public-content.js',
   '/app.js',
@@ -46,6 +47,8 @@ var ALLOWED_FILES = [
   '/assets/project-fintracker.svg',
   '/assets/project-prizebond.svg',
   '/assets/project-eseba.svg',
+  /* The picture shown with a shared link. */
+  '/assets/share.jpg',
   /* The certificates in the Museum. */
   '/assets/cert-javascript.jpg',
   '/assets/cert-react.jpg',

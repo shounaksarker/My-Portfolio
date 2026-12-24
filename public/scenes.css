@@ -1,6 +1,6 @@
 /* =============================================================================
-   scenes.css — the opening, the road, the project stack and the departure
-   board. scenes.js moves them; everything here is the finished,
+   scenes.css — the opening, the road, the project stack and the
+   boarding pass. scenes.js moves them; everything here is the finished,
    still state.
    ========================================================================== */
 :root {
@@ -29,20 +29,21 @@
  * opens. A phone would zoom out to fit that, so nothing may widen the page. */
 .desktop { overflow-x: clip; }
 
-html.lenis { scroll-behavior: auto; }
 html.lenis, html.lenis body { height: auto; }
 
 /* ---- 1. the opening ---- */
 /* The cover goes by itself after a while, so a script that never runs cannot
  * leave a black page. */
+/* Over everything until the scene has been set up, then behind the page. */
 .is-opening body::before {
   content: "";
-  position: fixed; inset: 0; z-index: 94;
+  position: fixed; inset: 0; z-index: 120;
   background: var(--desk);
   animation: cover-off 1ms 6s forwards;
   pointer-events: none;
 }
 @keyframes cover-off { to { visibility: hidden; } }
+.is-opening.is-set body::before { z-index: 94; }
 .is-opening .desktop { z-index: 95; }
 .is-opening .dock-wrap { z-index: 97; }
 .is-opening .menubar { z-index: 98; }
@@ -155,10 +156,15 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 700px) {
   .road { --tall: min(100svh, 1300px); height: calc(var(--tall) * 4.8); }
   /* The dock covers the foot of a phone, so the road runs above it. */
-  .road__scene { bottom: 64px; }
+  .road:not(.is-parked) :is(.road__scene, .road__sky) { bottom: 64px; }
   .road__car { left: 3%; width: 270px; }
   .road__beam { left: calc(3% + 250px); }
   .road__stone { left: auto; right: 10px; bottom: -10px; }
+}
+/* A phone held sideways has room for the signs or for the title, not both. */
+@media (max-height: 500px) {
+  .road__words { display: none; }
+  .road:not(.is-parked) :is(.road__scene, .road__sky) { bottom: 40px; }
 }
 
 /* ---- 3. projects: a stack of solid cards ---- */
@@ -208,27 +214,17 @@ html.lenis, html.lenis body { height: auto; }
   .proj { position: sticky; top: calc(var(--menubar-h) + 64px); min-height: min(72vh, 660px); }
   .proj:nth-child(2) { top: calc(var(--menubar-h) + 80px); }
   .proj:nth-child(3) { top: calc(var(--menubar-h) + 96px); }
+  /* The next card would lie over a link reached with the keyboard. */
+  .casebook:has(a:focus-visible) .proj { position: relative; top: 0; }
 }
 @media (max-width: 900px) {
   .proj, [data-theme="dusk"] .proj { grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
   .proj__figure { order: -1; max-width: none; }
 }
 
-/* ---- 4. last call ---- */
-.flap { max-width: 1120px; margin: 0 auto clamp(1.8rem, 5vw, 3.6rem); padding: clamp(.7rem, 2vw, 1.6rem); border-radius: 18px; background: #0c0b0a; border: 1px solid var(--desk-line); }
-.flap__row { display: flex; gap: clamp(2px, .5vw, 6px); }
-.flap__row + .flap__row { margin-top: clamp(4px, .8vw, 10px); }
-.flap__cell {
-  position: relative; flex: 1 1 0; min-width: 0; aspect-ratio: 63 / 86;
-  display: grid; place-items: center; overflow: hidden;
-  border-radius: clamp(2px, .5vw, 7px);
-  background: #24211d; color: var(--paper);
-  font: 400 clamp(1rem, 5.2vw, 4.4rem)/1 var(--font-condensed);
-}
-.flap__cell::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: #0c0b0a; }
-.flap__cell span { display: block; transform: translateY(.03em); }
-.flap__row:nth-of-type(2) .flap__cell { color: var(--honey); }
+.proj :focus-visible { outline-color: var(--card-ink); }
 
+/* ---- 4. last call ---- */
 .pass, [data-theme="dusk"] .pass {
   position: relative;
   grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
@@ -276,6 +272,11 @@ html.lenis, html.lenis body { height: auto; }
   transform: rotate(-16deg);
   opacity: .88;
   pointer-events: none;
+}
+/* Less room beside the pass: the torn half stays closer. */
+@media (max-width: 1160px) {
+  .pass__stub--right, [data-theme="dusk"] .pass__stub--right { transform: translate(8px, 12px) rotate(3deg); }
+  .pass__stamp { right: 27%; bottom: -58px; width: 118px; height: 118px; font-size: 1.6rem; }
 }
 @media (max-width: 800px) {
   .pass, [data-theme="dusk"] .pass { grid-template-columns: 1fr; }

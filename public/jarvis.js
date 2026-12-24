@@ -201,6 +201,13 @@
       ]
     },
     {
+      id: 'cv',
+      groups: [
+        ['cv', 'resume', 'résumé', 'সিভি', 'রেজুমে'],
+        ['download', 'pdf']
+      ]
+    },
+    {
       id: 'availability',
       groups: [
         ['available', 'availability', 'hiring', 'open to work', 'looking for', 'new role', 'fresher', 'প্রাপ্যতা'],
@@ -245,7 +252,9 @@
     'thik', 'vai', 'shesh', 'prothom', 'porer', 'tader', 'roj', 'niyom',
     'dorkar', 'shasto', 'purono', 'notun', 'ekta', 'eta', 'shei', 'sotti',
     'bhalo', 'khub', 'parbe', 'parbo', 'kivabe', 'porasona', 'poreche',
-    'porechilo', 'korechilo', 'parbo', 'bachche', 'thakte'
+    'porechilo', 'korechilo', 'parbo', 'bachche', 'thakte',
+    'tini', 'tar', 'onar', 'koren', 'korben', 'kothay', 'koto', 'theke', 'ache', 'achen',
+    'pare', 'paren', 'jane', 'janen', 'kobe', 'keno', 'kon', 'niye', 'jonno', 'den', 'dao', 'bolun'
   ];
 
   /* Markers that only count as Banglish on their own, in a short question.
@@ -347,8 +356,10 @@
     var q = normalise(question);
     if (!q) return null;
     var quick = JC.quickIntents || {};
+    /* "Hello Jarvis" is a hello, not a question about the cat. */
+    var toHim = q.replace(/\bjarvis\b|জার্ভিস/g, '').trim();
     for (var phrase of Object.keys(quick)) {
-      if (normalise(phrase) === q) return { id: quick[phrase], score: 3, words: [q] };
+      if (normalise(phrase) === q || normalise(phrase) === toHim) return { id: quick[phrase], score: 3, words: [q] };
     }
     var best = null;
     var bestScore = 0;
@@ -463,12 +474,13 @@
   };
 
   /** Speak only ever happens from a user gesture. */
-  Voice.speak = function (text) {
+  Voice.speak = function (text, lang) {
     if (!Voice.enabled || !Voice.supported) return;
     try {
       global.speechSynthesis.cancel();
       var utter = new global.SpeechSynthesisUtterance(text);
-      utter.lang = 'en-US';
+      /* An English voice cannot read Bangla letters. */
+      utter.lang = lang === 'bn' ? 'bn-BD' : 'en-US';
       utter.rate = 1.02;
       utter.pitch = 1;
       global.speechSynthesis.speak(utter);
@@ -490,7 +502,7 @@
 
     var Ctor = global.SpeechRecognition || global.webkitSpeechRecognition;
     var rec = new Ctor();
-    rec.lang = 'en-US';
+    rec.lang = /^bn/i.test(global.navigator.language || '') ? 'bn-BD' : 'en-US';
     rec.interimResults = true;
     rec.continuous = false;
 
@@ -533,6 +545,9 @@
   /* ==================================================================== */
   /* AI                                                                   */
   /* ================================================================== */
+
+  /* The same number as MAX_QUESTION in api/ask.js. */
+  var LONGEST = 1500;
 
   /* Off for a minute after a failure, then tried again. A page opened
    * straight from disk has no server to ask. */
@@ -583,6 +598,8 @@
         btn.type = 'button';
         btn.textContent = text;
         btn.addEventListener('click', function () {
+          /* While an answer is on its way, the box may hold the next one. */
+          if (self.busy) return;
           self.input.value = text;
           self.submit();
         });
@@ -615,7 +632,6 @@
         }
         if (!Voice.recognitionSupported) {
           self.micBtn.disabled = true;
-          self.micLabel.textContent = 'Microphone not supported here';
           self.micBtn.title =
             'This browser does not expose the Web Speech recognition API. ' +
             'Type your question instead — the answer is identical.';
@@ -698,7 +714,9 @@
 
     /* Escape closes */
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !self.root.hidden && !self.isMinimized()) {
+      /* While a Bangla or Japanese keyboard is composing a word, Escape
+       * belongs to the keyboard. */
+      if (e.key === 'Escape' && !e.isComposing && !self.root.hidden && !self.isMinimized()) {
         self.close();
       }
     });
@@ -750,7 +768,8 @@
   Jarvis.prototype.setMicState = function (state) {
     var isListening = state === 'listening';
     this.micBtn.setAttribute('aria-pressed', isListening ? 'true' : 'false');
-    this.micLabel.textContent = isListening ? 'Listening…' : 'Start microphone';
+    this.micLabel.textContent = isListening ? 'Listening…'
+      : Voice.recognitionSupported ? 'Start microphone' : 'Microphone not supported here';
     if (this.robot) this.robot.classList.toggle('is-listening', isListening);
   };
 
@@ -769,6 +788,7 @@
     body.style.paddingRight = on && bar > 0 ? bar + 'px' : '';
     body.classList.toggle('is-held', on);
     if (global.Scenes) global.Scenes.hold(on);
+    document.dispatchEvent(new CustomEvent('jarvis:front', { detail: on }));
   };
 
   /** 'normal', 'min' (a bar in the corner) or 'max' (the whole screen). */
@@ -784,7 +804,7 @@
     this.holdPage();
     if (!min) {
       this.log.scrollTop = this.log.scrollHeight;
-      if (!this.root.hidden) this.input.focus();
+      if (!this.root.hidden) this.takeFocus();
     }
 
     /* The window travels from the place and width it had. */
@@ -799,10 +819,20 @@
     ], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
   };
 
+  /* On a touch screen the box would bring up the keyboard, over half of the
+   * conversation, before the visitor has decided to type. */
+  Jarvis.prototype.takeFocus = function () {
+    var box = global.matchMedia('(hover: hover)').matches ? this.input : this.panel;
+    box.focus({ preventScroll: true });
+  };
+
   Jarvis.prototype.open = function () {
     if (!this.root.hidden) {
-      if (this.isMinimized()) this.setSize('normal');
-      this.input.focus();
+      if (this.isMinimized()) {
+        this.lastFocused = document.activeElement;
+        this.setSize('normal');
+      }
+      this.takeFocus();
       return;
     }
     this.lastFocused = document.activeElement;
@@ -814,7 +844,7 @@
       this.greeted = true;
       this.addMessage('jarvis', JC.greeting, 'en', [], false);
     }
-    this.input.focus();
+    this.takeFocus();
 
     var self = this;
     if (!this._keyHandler) {
@@ -830,7 +860,7 @@
     Voice.stopRecognition();
     Voice.stopSpeaking();
     this.setMicState('idle');
-    if (this.lastFocused && this.lastFocused.focus) this.lastFocused.focus();
+    if (this.lastFocused && this.lastFocused.focus) this.lastFocused.focus({ preventScroll: true });
   };
 
   Jarvis.prototype.askBtnExpanded = function (state) {
@@ -854,8 +884,9 @@
       } else {
         a.addEventListener('click', function (e) {
           e.preventDefault();
+          e.stopPropagation();
           self.setSize('min');
-          global.App.goTo(link.target);
+          global.App.visit(link.target);
         });
       }
       box.appendChild(a);
@@ -875,6 +906,8 @@
 
     var body = document.createElement('p');
     body.className = 'msg__body';
+    /* A screen reader would spell Bangla out letter by letter in English. */
+    if (/[\u0980-\u09FF]/.test(text)) body.lang = 'bn';
     if (who === 'jarvis') {
       /* Written out word by word. The whole answer is in the document at
        * once and only its paint is delayed, by a second at the most. */
@@ -908,7 +941,8 @@
     this.log.appendChild(wrap);
     this.log.scrollTop = this.log.scrollHeight;
 
-    if (speak) Voice.speak(text);
+    /* An answer can arrive after the window was closed. */
+    if (speak && !this.root.hidden) Voice.speak(text, lang);
     return wrap;
   };
 
@@ -958,6 +992,12 @@
   Jarvis.prototype.submit = function () {
     var q = this.input.value.trim();
     if (!q || this.busy) return;
+    /* Cutting a long text short would lose the question at its end, so the
+     * visitor keeps the text and is told. */
+    if (q.length > LONGEST) {
+      this.addMessage('jarvis', JC.ai.tooLong[detectLanguage(q)], null, [], false);
+      return;
+    }
     this.input.value = '';
     this.busy = true;
 
@@ -1012,7 +1052,7 @@
     global.fetch('/api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: q.slice(0, 500), earlier: self.earlier })
+      body: JSON.stringify({ question: q, earlier: self.earlier })
     }).then(function (response) {
       status = response.status;
       return response.json();

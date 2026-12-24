@@ -14,7 +14,7 @@
    A question goes through these steps, the cheapest first:
      1. from this site, and well formed
      2. plainly about something else?      no model
-     3. answered before?                   no model
+     3. answered before, or refused?       no model
      4. within the visitor's and the day's limits
      5. the model
      6. every date, number, link and name checked against the facts
@@ -33,7 +33,7 @@ var store = require('./_store.js');
 var BASE = process.env.JARVIS_API_BASE || 'https://tokenharbor.ai/v1';
 var DEFAULT_MODEL = 'deepseek-v4-flash';
 
-var MAX_QUESTION = 500;     /* characters */
+var MAX_QUESTION = 1500;    /* characters: room for a pasted job description */
 var MAX_BODY = 8000;
 var MAX_TOKENS = 700;
 var WAIT_MS = 20000;
@@ -43,7 +43,7 @@ var DAY = 24 * HOUR;
 var PER_HOUR = 10;          /* AI answers for one visitor */
 var PER_DAY = 20;
 var EVERYONE = 150;         /* AI answers for all visitors in a day */
-var STRIKES = 3;            /* off-topic questions before an hour without AI */
+var STRIKES = 3;            /* off-topic questions the model had to read, before an hour without AI */
 var KEEP = 7 * DAY;         /* how long an answer is kept */
 var PER_MINUTE = 30;        /* requests of any kind, to spare the store */
 
@@ -120,7 +120,8 @@ function sameSite(req) {
   } catch (e) { return false; }
 }
 
-/* Asks the model, and returns its text or throws. */
+/* Asks the model. Returns its text, '' when there is nothing whole to show,
+ * or throws. */
 async function askModel(model, question, before) {
   var asked = before.length
     ? 'Earlier questions from the same visitor, only to understand this one:\n' +
@@ -148,13 +149,14 @@ async function askModel(model, question, before) {
   /* Only `content` is used. Some models also send their private reasoning in
    * a field of its own, and that stays here. */
   var text = choice && choice.message && typeof choice.message.content === 'string' ? choice.message.content.trim() : '';
-  if (!text) throw new Error('the model sent an empty answer');
-  if (choice.finish_reason === 'length') throw new Error('the model was cut off');
-  return text;
+  /* The caller treats both as an answer that cannot be shown. */
+  return choice && choice.finish_reason === 'length' ? '' : text;
 }
 
-/* One more question about something else. Enough of them, and this visitor
- * gets the hand-written answers only, for an hour. */
+/* One more question about something else that had to be paid for. Enough of
+ * them, and this visitor gets the hand-written answers only, for an hour.
+ * What step 2 turns away costs nothing, and it can be mistaken, so it does
+ * not count. */
 async function strike(who) {
   if (await store.count('jarvis:strikes:' + who, HOUR) >= STRIKES) {
     await store.run([['SET', 'jarvis:paused:' + who, 1, 'EX', HOUR]]);
@@ -175,24 +177,25 @@ module.exports = async function ask(req, res) {
   if (!question || question.length > MAX_QUESTION) return send(res, 400, { error: 'bad question' });
 
   try {
-    if (facts.offTopic(question)) {
-      await strike(who);
-      return send(res, 200, { offTopic: true });
-    }
+    var past = Array.isArray(body.earlier) ? body.earlier.slice(-6) : [];
+    if (facts.offTopic(question, past.length > 0)) return send(res, 200, { offTopic: true });
 
     /* Only the visitor's own earlier questions are used. The answers the page
      * remembers are not, because anyone could send an answer Jarvis never
      * gave and have him carry on from it. */
     var same = facts.normalise(question);
-    var before = !facts.followsOn(question) || !Array.isArray(body.earlier) ? [] : body.earlier
-      .filter(function (q) { return typeof q === 'string' && q.trim() && facts.normalise(q) !== same && !facts.offTopic(q); })
-      .slice(-2).map(function (q) { return q.trim().slice(0, 300); });
+    var before = !facts.followsOn(question) ? [] : past
+      .filter(function (q) { return typeof q === 'string' && q.trim(); })
+      .map(function (q) { return q.trim().slice(0, 300); })
+      .filter(function (q) { return facts.normalise(q) !== same && !facts.offTopic(q); })
+      .slice(-2);
 
     var model = process.env.JARVIS_MODEL || DEFAULT_MODEL;
     var key = 'jarvis:answer:' + crypto.createHash('sha256')
       .update(JSON.stringify([facts.build().version, model, same, before.map(facts.normalise)])).digest('hex').slice(0, 40);
     var found = await store.run([['GET', key], ['GET', 'jarvis:paused:' + who]]);
-    if (found[0] === '[OFFTOPIC]') { await strike(who); return send(res, 200, { offTopic: true }); }
+    if (found[0] === '[OFFTOPIC]') return send(res, 200, { offTopic: true });
+    if (found[0] === '[UNSURE]') return send(res, 422, { error: 'unsure' });
     if (found[0]) return send(res, 200, { answer: found[0], kept: true });
     if (found[1]) return send(res, 429, { error: 'paused' });
 
@@ -208,10 +211,13 @@ module.exports = async function ask(req, res) {
       await strike(who);
       return send(res, 200, { offTopic: true });
     }
-    var wrong = facts.problem(answer, question);
+    var wrong = answer ? facts.problem(answer, question) : 'unfinished';
     if (wrong) {
-      /* The detail is what the model made up, never what the visitor wrote. */
-      console.error('jarvis: an answer was held back (' + wrong + ')');
+      /* Only the kind is logged: the detail can be a visitor's own words,
+       * said back by the model. The question is remembered as one the model
+       * cannot answer, or everybody who asks it again would be paid for. */
+      console.error('jarvis: an answer was held back (' + wrong.split(' ')[0] + ')');
+      await store.run([['SET', key, '[UNSURE]', 'EX', answer ? DAY : HOUR]]);
       return send(res, 422, { error: 'unsure' });
     }
     await store.run([['SET', key, answer, 'EX', KEEP]]);

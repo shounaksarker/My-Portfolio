@@ -189,8 +189,8 @@
          * outer ring, so on a narrow window all three draw in. */
         rx: phone ? [0.17, 0.30, 0.43].map(of(width))
           : [0.58, 0.81, 1].map(of(Math.min(0.455 * width, width / 2 - 56))),
-        ry: phone ? [115, 195, 275] : [0.18, 0.295, 0.41].map(of(height)),
-        cy: phone ? 500 : height * 0.47
+        ry: phone ? [82, 147, 212] : [0.18, 0.295, 0.41].map(of(height)),
+        cy: phone ? 385 : height * 0.47
       };
       Array.prototype.forEach.call(rings.children, function (ellipse, r) {
         ellipse.setAttribute('cy', shape.cy);
@@ -416,6 +416,12 @@
     var words = C.readme.cat;
     var jumping = false;
 
+    /* The letter folds away above a reader who has come down to the cat, and
+     * would leave them in the next section. */
+    function follow() {
+      if (den.getBoundingClientRect().top < 0) global.App.goTo('#readme');
+    }
+
     function set(awake) {
       var say = awake ? words.awake : words.asleep;
       den.classList.toggle('is-awake', awake);
@@ -438,7 +444,7 @@
           set(awake);
           gsap.fromTo(letter, { height: before },
             { height: letter.offsetHeight, duration: 0.75, ease: 'power3.inOut', clearProps: 'height' });
-          if (!awake) return;
+          if (!awake) { follow(); return; }
           gsap.from(rest.querySelectorAll('h3, li, p'), {
             opacity: 0, y: 16, duration: 0.4, stagger: 0.07, delay: 0.4, ease: 'power2.out', clearProps: 'all'
           });
@@ -450,7 +456,7 @@
 
     cat.addEventListener('click', function () {
       var awake = !den.classList.contains('is-awake');
-      if (!moving) set(awake);
+      if (!moving) { set(awake); if (!awake) follow(); }
       else if (!jumping) jump(awake);
     });
 

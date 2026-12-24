@@ -428,7 +428,7 @@ window.PUBLIC_CONTENT = {
         'applications and certificates.',
       detail:
         'Built and shown in front of the Mayor of Dhaka South City Corporation, ' +
-        'an MP and a Councilor. The Next.js and MySQL application handles the ' +
+        'an MP and a Councillor. The Next.js and MySQL application handles the ' +
         'public application flow and the councillor dashboard.',
       stack: ['Next.js', 'MySQL', 'Laravel', 'Tailwind CSS'],
       image: 'assets/project-eseba.svg',
@@ -642,7 +642,7 @@ window.PUBLIC_CONTENT = {
         title: "Showing the project 'E-sheba'",
         detail:
           'Presented in front of the Mayor of Dhaka South City Corporation, an MP ' +
-          'and a Councilor.',
+          'and a Councillor.',
         note: 'Recorded on the public profile. No photograph of the event is bundled here.',
       },
     ],
@@ -680,7 +680,9 @@ window.PUBLIC_CONTENT = {
    * ===================================================================== */
   workshop: {
     intro:
-      'Small tools, each one built from something real. Open a tab and use it.',
+      'Small tools, each one built from something real. Pick one and it opens on the bench.',
+    pick: 'Press to open',
+    picked: 'On the bench',
     tabs: [
       {
         id: 'base64',
@@ -708,8 +710,8 @@ window.PUBLIC_CONTENT = {
         title: 'Regex tester',
         kicker: 'Match against real text',
         description:
-          'Type a pattern, paste some text, see every match highlighted with ' +
-          'its capture groups.',
+          'Type a pattern, paste some text, see every match with its position ' +
+          'and capture groups.',
         controls: [],
       },
     ],
@@ -720,7 +722,7 @@ window.PUBLIC_CONTENT = {
    * ===================================================================== */
   lastCall: {
     heading: 'Last call',
-    board: ['DHAKA TO YOUR TEAM', 'NOW BOARDING'],
+    route: { from: 'Dhaka', to: 'Your team', status: 'Now boarding' },
     stamp: 'Ready to board',
     body:
       'If you are reading this far, you already know what I build. The useful ' +
@@ -731,7 +733,7 @@ window.PUBLIC_CONTENT = {
     secondaryCta: 'See the repositories',
     secondaryCtaUrl: 'https://github.com/shounaksarker',
     footnote:
-      'Usually replies within a day. If the email does not reach me, try ' +
+      'I usually reply within a day. If the email does not reach me, try ' +
       'LinkedIn — I read those messages too.',
   },
 
@@ -759,7 +761,7 @@ window.PUBLIC_CONTENT = {
       '  - pretend to know things I do not know',
       '  - send anything anywhere without you asking',
       '',
-      'If you want to talk to me, press "Ask Shounak". If you want to read the ' +
+      'If you want to talk to me, press the robot at the top. If you want to read the ' +
         'honest version of this site, the terminal accepts "cat readme.txt".',
       '',
       '— Jarvis',
@@ -865,18 +867,17 @@ window.PUBLIC_CONTENT = {
     /* The sections of this page `open` can scroll to. The anchor is the id
      * of the section, so the scroll lands exactly on it. */
     openSections: [
-      { id: 'experience', name: 'Experience', note: 'The service record — five roles, five badges.', anchor: '#experience' },
+      { id: 'experience', name: 'Experience', note: 'The service record — five roles, from 2023 to today.', anchor: '#experience' },
       { id: 'projects', name: 'Projects', note: 'The casebook — three selected projects.', anchor: '#projects' },
       { id: 'skills', name: 'Skills', note: 'The orbit — the tools and where each was used.', anchor: '#skills' },
       { id: 'education', name: 'Education', note: 'The circuit board — SSC, HSC and B.Sc. ECE.', anchor: '#education' },
-      { id: 'workshop', name: 'Workshop', note: 'The instruments — four working notes.', anchor: '#workshop' },
+      { id: 'workshop', name: 'Workshop', note: 'The instruments — three small tools that work.', anchor: '#workshop' },
       { id: 'museum', name: 'Museum', note: 'Certificates and recognition.', anchor: '#museum' },
       { id: 'readme', name: 'readme.txt', note: 'A note from Jarvis, who is asleep.', anchor: '#readme' },
       { id: 'todo', name: 'todo.txt', note: 'The desk list — the things still to be done.', anchor: '#todo' },
       { id: 'contact', name: 'Last Call', note: 'The way to reach Shounak.', anchor: '#lastcall' },
     ],
-    /* The résumé links `cv` prints. There is no PDF on this site — the
-     * résumé is the profile, the code and the inbox. */
+    /* What `cv` opens, and what `cat cv.txt` prints. */
     cv: {
       file: 'cv.txt',
       intro: 'The résumé, and the ways to reach Shounak.',
@@ -894,22 +895,11 @@ window.PUBLIC_CONTENT = {
     ],
     /* `work` prints the experience, and `work <id>` opens one role. */
     workRoles: [
-      { id: 'pathao-se-ii', position: 'Software Engineer II', company: 'Pathao Ltd.' },
-      { id: 'pathao-se-i', position: 'Software Engineer I', company: 'Pathao Ltd.' },
-      { id: 'pathao-ase', position: 'Associate Software Engineer', company: 'Pathao Ltd.' },
-      { id: 'pathao-intern', position: 'Intern Software Engineer', company: 'Pathao Ltd.' },
-      { id: 'devfirm', position: 'Frontend Developer', company: 'Devfirm Ltd.' },
-    ],
-    /* The arguments Tab completes, on top of the command names. */
-    completionTargets: [
-      'fintracker', 'prizebond', 'eseba',
-      'experience', 'projects', 'skills', 'education', 'museum',
-      'workshop', 'readme', 'todo', 'contact',
-      'readme.txt', 'cv.txt',
-      'workload', 'support', 'architecture', 'review',
-      'mysql', 'react', 'apis',
-      '--verbose',
-      'charcoal', 'deep', 'light',
+      { id: 'pathao-se-ii', record: 'se2', position: 'Software Engineer II', company: 'Pathao Ltd.' },
+      { id: 'pathao-se-i', record: 'se1', position: 'Software Engineer I', company: 'Pathao Ltd.' },
+      { id: 'pathao-ase', record: 'ase', position: 'Associate Software Engineer', company: 'Pathao Ltd.' },
+      { id: 'pathao-intern', record: 'intern', position: 'Intern Software Engineer', company: 'Pathao Ltd.' },
+      { id: 'devfirm', record: 'devfirm', position: 'Frontend Developer', company: 'Devfirm Ltd.' },
     ],
     commands: [
       {
@@ -979,8 +969,8 @@ window.PUBLIC_CONTENT = {
       },
       {
         name: 'cat',
-        args: 'readme.txt',
-        description: 'Read readme.txt, which is currently being slept on.',
+        args: '<file>',
+        description: 'Read readme.txt, todo.txt or cv.txt.',
       },
       {
         name: 'theme',
@@ -1003,7 +993,7 @@ window.PUBLIC_CONTENT = {
       'type "help" to see it. nothing is executed — this terminal never runs ' +
       'shell code.',
     catUnknown:
-      'cat: {input}: no such file\n\nthe only file here is readme.txt.',
+      'cat: {input}: no such file\n\nthe files here are readme.txt, todo.txt and cv.txt.',
   },
 
   /* =======================================================================
@@ -1064,6 +1054,12 @@ window.PUBLIC_CONTENT = {
       'fintracker ki?': 'fintracker',
       'prizebond checker kivabe kaj kore?': 'prizebond',
       'shounak ke?': 'who',
+
+      /* --- Hello, thanks and help, with or without his name --- */
+      'hello': 'greeting', 'hi': 'greeting', 'hey': 'greeting', 'hi there': 'greeting',
+      'salam': 'greeting', 'assalamu alaikum': 'greeting', 'হ্যালো': 'greeting', 'সালাম': 'greeting',
+      'help': 'greeting', 'সাহায্য': 'greeting',
+      'thanks': 'thanks', 'thank you': 'thanks', 'ধন্যবাদ': 'thanks', 'dhonnobad': 'thanks',
     },
     answers: {
       who: {
@@ -1166,12 +1162,12 @@ window.PUBLIC_CONTENT = {
         bn:
           'এটা Vue কোডবেস React ও Next.js-এ সরানোর কাজ, মাইগ্রেশনের ফ্রন্টএন্ড অংশ। ' +
           'ট্রানজিশন চলাকালীন দুটো কোডবেসই লাইভ ছিল, তাই একসাথে ঝুঁকিপূর্ণ কাট না করে একটা ' +
-          'একটা করে সার্ফেস সরানো যায়েছে। সাথে ফ্রন্টএন্ড স্ট্যান্ডার্ড লেখা হয়েছে — কম্পোনেন্ট ' +
+          'একটা করে সার্ফেস সরানো গেছে। সাথে ফ্রন্টএন্ড স্ট্যান্ডার্ড লেখা হয়েছে — কম্পোনেন্ট ' +
           'কন্ট্রাক্ট, ডেটা ফেচিং প্যাটার্ন আর রিভিউ চেকলিস্ট।',
         bl:
           'Vue codebase React ar Next.js-e move hocche, migration-er frontend ' +
           'pash. Duto codebase transition-e live chilo, tai ekta ekta kore surface ' +
-          'move kora gelo. Sathe frontend standards likhechi — component contract, ' +
+          'move kora gelo. Sathe tini frontend standards likhechen — component contract, ' +
           'data fetching pattern ar review checklist.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
@@ -1189,7 +1185,7 @@ window.PUBLIC_CONTENT = {
         bl:
           'SSR/BFF-te server empty shell pathay na — data resolve kore pura page ' +
           'pathay, hydration-er por fetch kora lage na. BFF web layer ar services-er ' +
-          'madhye thake, tai browser-e na server-e response ekta jode hoy.',
+          'majhe thake, tai alada response gulo browser-e na, server-ei ek kora hoy.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       standards: {
@@ -1203,9 +1199,9 @@ window.PUBLIC_CONTENT = {
           'কন্ট্রাক্ট, ডেটা-ফেচিং প্যাটার্ন আর রিভিউ চেকলিস্ট। মাইগ্রেশনের সময় কোডবেস ' +
           'অন্যরকম হয়ে যাওয়া উচিত নয় — তাই নিয়মগুলোকে স্থায়ী করা হয়েছে।',
         bl:
-          'Frontend standards likhechi — component contract, data fetching pattern ' +
-          'ar review checklist. Point: migrating codebase jeno chupchaphe onno ' +
-          'codebase na hoy, tai rule gulo survive korte hobe.',
+          'Team-er frontend standards tini likhechen — component contract, data ' +
+          'fetching pattern ar review checklist. Karon, migration-er somoy codebase ' +
+          'jeno ojantei onno rokom na hoye jay.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       workload: {
@@ -1222,9 +1218,9 @@ window.PUBLIC_CONTENT = {
           'হওয়ার আগেই লোড কোথায় তা দেখা যায়।',
         bl:
           'Workload kaj-ta mainly saved view niye. Team-er jonno save kora jay ' +
-          'emong workload view, ar member der jonno alada kore khola jay — tai ' +
-          'load niye jigges korte na hoy, number ta dekha jay. Unsexy kaj, ' +
-          'kintu problem hobe agei load kothay seta dekha jay.',
+          'emon workload view tini baniyechen, ar member-ra nijer ta alada kore ' +
+          'khulte pare — tai load niye jigges korte hoy na, number tai dekha jay. ' +
+          'Problem howar agei bojha jay load kothay.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       handoff: {
@@ -1241,9 +1237,9 @@ window.PUBLIC_CONTENT = {
           'সাধারণ কাজ, কিন্তু সাপোর্ট কিউ সামলানোর জন্য এটাই দরকার।',
         bl:
           'Support kaj-ta history ar permission niye. Ticket-er notes-er history ' +
-          'thake, tai porer somoy-o ager context paoa jay; ar conversation ' +
-          'dekhar access jeta role, seta onujayi bodlay — sobai sob thread dekhay ' +
-          'na. Unsexy kaj, kintu support queue somlanar jonno eta-i dorkar.',
+          'thake, tai pore-o ager context paoa jay; ar conversation dekhar ' +
+          'access role onujayi bodlay — sobai sob thread dekhte pay na. Support ' +
+          'queue samlanor jonno etai dorkar.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       se1: {
@@ -1263,12 +1259,12 @@ window.PUBLIC_CONTENT = {
           'প্রশিক্ষণের কনটেন্ট এভাবেই পৌঁছে যায়। GPS কাজটা ছড়িয়ে-ছিটিয়ে আসা ' +
           'কো-অর্ডিনেট ডেটাকে মসৃণ রাস্তায় বদলেছে।',
         bl:
-          'Jul 2024 theke Dec 2025 porjonto SE I chilo driver onboarding, Android ' +
-          'app ar WebView-er JS bridge, GPS interpolation ar BNPL/Pathao ' +
-          'Points-e kaj korchi. Bridge-e web change notun APK-r jonno wait ' +
-          'chara-i jay, ar eki bridge video playback nioye — app-ei driver ' +
-          'training content eivabei pouchay. GPS kaj-ta chara command noise-er ' +
-          'data ke smooth route-e poriskar kore.',
+          'Jul 2024 theke Dec 2025 porjonto SE I hisebe tini driver onboarding, ' +
+          'Android app ar WebView-er JS bridge, GPS interpolation ar BNPL/Pathao ' +
+          'Points niye kaj korechen. Bridge-er karone web change notun APK-r jonno ' +
+          'wait chara-i jay, ar eki bridge diye video cholay — app-ei driver ' +
+          'training content eivabei pouchay. GPS-er kaj-ta elomelo coordinate ' +
+          'theke ekta smooth route banay.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       ase: {
@@ -1282,9 +1278,9 @@ window.PUBLIC_CONTENT = {
           'ওয়েব রাইড-শেয়ারিং ফিচার বানান, বিদ্যমান প্রজেক্টে নতুন ফিচার যোগ করেন, আর ' +
           'পারফরম্যান্স ও মেইনটেইনেবিলিটির জন্য ফাংশন রিফ্যাক্টর করেন।',
         bl:
-          'Apr theke Jun 2024 ASE chilo bike ar car-r web ride-sharing feature ' +
-          'banai, existing project-e notun feature add kori, ar performance ' +
-          'maintainability-r jonno function refactor kori.',
+          'Apr theke Jun 2024 Associate Software Engineer hisebe tini bike ar car-er ' +
+          'web ride-hailing feature banan, existing project-e notun feature add ' +
+          'koren, ar performance o maintainability-r jonno function refactor koren.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       intern: {
@@ -1297,9 +1293,9 @@ window.PUBLIC_CONTENT = {
           'প্রজেক্টে প্রয়োগ করেন, বিভিন্ন প্রজেক্টে ইস্যু সমাধানে সহায়তা করেন, আর ' +
           'ড্যাশবোর্ডের বাগ ঠিক করেন।',
         bl:
-          'Intern (Dec 2023 – Mar 2024) chilo Vue.js ar Vuex shekhe production ' +
-          'project-e lagai, different project-e issue solve-e help kori, ar ' +
-          'dashboard-er bug thik kori.',
+          'Intern hisebe (Dec 2023 – Mar 2024) tini Vue.js ar Vuex shikhe production ' +
+          'project-e lagan, bibhinno project-e issue solve korte help koren, ar ' +
+          'dashboard-er bug thik koren.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       devfirm: {
@@ -1315,9 +1311,9 @@ window.PUBLIC_CONTENT = {
           'রেসপন্সিভ কোম্পানি ওয়েবসাইট বানান, ইনগেজমেন্ট প্রায় ৩০% বেড়েছে; আর Firebase ' +
           'ইন্টিগ্রেট করেন।',
         bl:
-          'Devfirm-e (Jun – Nov 2023) Frontend Developer hisebe e-commerce cart ar ' +
-          'admin dashboard banai — purchase process prai 40% fast. Responsive ' +
-          'company website banai, engagement 30% bodlay. Firebase-o integrate kori.',
+          'Devfirm-e (Jun – Nov 2023) Frontend Developer hisebe tini e-commerce cart ' +
+          'ar admin dashboard banan — purchase process pray 40% fast hoy. Responsive ' +
+          'company website banan, engagement pray 30% bere jay. Firebase-o integrate koren.',
         links: [{ label: 'Experience', target: '#experience' }],
       },
       fintracker: {
@@ -1371,7 +1367,7 @@ window.PUBLIC_CONTENT = {
           'E-sheba is a certificate system where people of a ward apply for and ' +
           "receive councillor's certificates, with a dashboard for councillors " +
           'to manage applications and certificates. It was shown in front of ' +
-          'the Mayor of Dhaka South City Corporation, an MP and a Councilor.',
+          'the Mayor of Dhaka South City Corporation, an MP and a Councillor.',
         bn:
           'E-sheba একটি সার্টিফিকেট সিস্টেম যেখানে ওয়ার্ডের মানুষ কাউন্সিলরের সার্টিফিকেট ' +
           'আবেদন করে পান, আর কাউন্সিলরদের জন্য আবেদন ও সার্টিফিকেট ব্যবস্থাপনার ড্যাশবোর্ড আছে। ' +
@@ -1380,7 +1376,7 @@ window.PUBLIC_CONTENT = {
         bl:
           'E-sheba ekta certificate system — ward er manush councillor-er certificate ' +
           'apply kore, ar councillor-ra dashboard-e manage kore. Dhaka South City ' +
-          'Corporation-er mayor, MP ar councilor-er shamne present kora hoyechilo.',
+          'Corporation-er mayor, MP ar councillor-er shamne present kora hoyechilo.',
         links: [
           { label: 'Projects', target: '#projects' },
           { label: 'Museum', target: '#museum' },
@@ -1403,9 +1399,9 @@ window.PUBLIC_CONTENT = {
           'Motijheel Govt. Boys\' High School থেকে SSC (২০১১ — ২০১৫)।',
         bl:
           'Institute of Science & Technology (National University)-te Electronics ' +
-          '& Communication Engineering porchen. Course sheshechilo 2021-e, kintu ' +
-          'corona-r karone final exam onek porer hoye, tai degree hote pey 2023-e.\n' +
-          'Tar ageo Government Science College-e HSC (2016 — 2017) ar Motijheel ' +
+          '& Communication Engineering porechen. Course shesh hoyechilo 2021-e, kintu ' +
+          'corona-r karone final exam onek pore hoy, tai degree hate pan 2023-e.\n' +
+          'Tar age Govt. Science College-e HSC (2016 — 2017) ar Motijheel ' +
           'Govt. Boys\' High School-e SSC (2011 — 2015) korechen.',
         links: [{ label: 'Education', target: '#education' }],
       },
@@ -1413,7 +1409,7 @@ window.PUBLIC_CONTENT = {
         en:
           '• Frontend — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML and CSS\n' +
           '• Backend — Node.js, Express, REST APIs and a BFF layer\n' +
-          '• Data — MySQL, schema design and reporting queries\n' +
+          '• Data — MySQL\n' +
           '• Platform — Docker, CI/CD, Git, GitHub Actions and Vercel\n' +
           '• Mobile web — Android JavaScript bridge, WebView, native video ' +
           'playback and GPS interpolation\n' +
@@ -1423,22 +1419,22 @@ window.PUBLIC_CONTENT = {
         bn:
           '• ফ্রন্টএন্ড — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ও CSS\n' +
           '• ব্যাকএন্ড — Node.js, Express, REST API ও BFF লেয়ার\n' +
-          '• ডেটা — MySQL, স্কিমা ডিজাইন ও রিপোর্টিং কোয়েরি\n' +
+          '• ডেটা — MySQL\n' +
           '• প্ল্যাটফর্ম — Docker, CI/CD, Git, GitHub Actions ও Vercel\n' +
           '• মোবাইল ওয়েব — Android জাভাস্ক্রিপ্ট ব্রিজ, WebView, নেটিভ ভিডিও ' +
           'প্লেব্যাক ও GPS ইন্টারপোলেশন\n' +
-          '• AI — এখন শিখছি: মডেল কীভাবে বানে, প্রম্পট কীভাবে দেয়, আর তা ' +
+          '• AI — এখন শিখছেন: মডেল কীভাবে বানায়, প্রম্পট কীভাবে দেয়, আর তা ' +
           'আসল প্রোডাক্টের পেছনে কীভাবে বসায়\n' +
           '• চর্চা — ফ্রন্টএন্ড স্ট্যান্ডার্ড, কোড রিভিউ ও মেন্টরিং',
         bl:
           '• Frontend — React, Next.js, Vue.js, Vuex, JavaScript, TypeScript, HTML ar CSS\n' +
           '• Backend — Node.js, Express, REST API ar BFF layer\n' +
-          '• Data — MySQL, schema design ar reporting query\n' +
+          '• Data — MySQL\n' +
           '• Platform — Docker, CI/CD, Git, GitHub Actions ar Vercel\n' +
           '• Mobile web — Android JavaScript bridge, WebView, native video ' +
           'playback ar GPS interpolation\n' +
-          '• AI — ekhon shikchi: model kivabe banay, prompt kivabe dey, ar real ' +
-          'product-er niche kivabe boshay\n' +
+          '• AI — ekhon shikhchen: model kivabe banay, prompt kivabe dey, ar real ' +
+          'product-er pechone kivabe boshay\n' +
           '• Practice — frontend standard, code review ar mentoring',
         links: [{ label: 'Skills', target: '#skills' }],
       },
@@ -1472,7 +1468,7 @@ window.PUBLIC_CONTENT = {
           'corporation officials.',
         bn:
           'তিনটি প্রজেক্ট। FinTracker — Next.js, Express ও MySQL দিয়ে তৈরি ' +
-          'ফিন্যান্স ট্র্যাকার, চার্ট ও Docker/CI/CD পাইপলাইন সহ — স্টেজিং বিল্ড ' +
+          'ফিন্যান্স ট্র্যাকার, চার্ট ও Docker/CI/CD পাইপলাইন সহ — লাইভ অ্যাপ ' +
           'fintrackerio-stage.vercel.app ঠিকানায় আছে। Prizebond Checker — ' +
           'বাংলাদেশের প্রাইজ বন্ড ফলাফল দেখার লাইভ Next.js ও MySQL অ্যাপ, সার্ভার-সাইড ' +
           'ইনডেক্সড ম্যাচিং সহ। E-sheba — একটি ওয়ার্ড সার্টিফিকেট সিস্টেম, এর রিপোজিটরি ' +
@@ -1482,7 +1478,7 @@ window.PUBLIC_CONTENT = {
           'Docker/CI/CD — live app fintrackerio-stage.vercel.app e ' +
           'ache. Prizebond Checker — live Next.js + MySQL app, server-side ' +
           'indexed matching. E-sheba — ward certificate system, er repo public, ' +
-          'ar city corporation er karmathor shamne present hoyechilo.',
+          'ar city corporation-er kormokortader shamne present kora hoyechilo.',
         links: [{ label: 'Projects', target: '#projects' }],
       },
       terminal: {
@@ -1497,9 +1493,9 @@ window.PUBLIC_CONTENT = {
           'cat readme.txt, ask ও clear। এটি কখনো শেল কোড চালায় না, eval নেই, আর ' +
           'অজানা কমান্ড প্রত্যাখ্যান করা হয়।',
         bl:
-          'Terminal ekta fixed read-only command list. Niyobe: help, whoami, ' +
+          'Terminal ekta fixed read-only command list. Eta ney: help, whoami, ' +
           'experience, projects, open fintracker, skills, contact, cat readme.txt, ' +
-          'ask, clear. Shell code chay na, eval nai, unknown command refuse hoy.',
+          'ask, clear. Shell code cholay na, eval nai, unknown command refuse hoy.',
         links: [{ label: 'Terminal', target: '#terminal' }],
       },
       readme: {
@@ -1524,7 +1520,7 @@ window.PUBLIC_CONTENT = {
           'Development (Oct 2022), Master Git and Github (Jun 2023) and ' +
           'Programming for Everybody — Getting Started with Python (Jun 2020) — ' +
           'plus the recognition for showing E-sheba in front of the Mayor of ' +
-          'Dhaka South City Corporation, an MP and a Councilor.',
+          'Dhaka South City Corporation, an MP and a Councillor.',
         bn:
           'মিউজিয়ামে পাঁচটি সার্টিফিকেট আছে — Programming with JavaScript ' +
           '(অক্টো ২০২২), React Basics (নভেম্বর ২০২২), Introduction to Front-End ' +
@@ -1533,11 +1529,11 @@ window.PUBLIC_CONTENT = {
           'সাথে ঢাকা দক্ষিণ সিটি কর্পোরেশনের মেয়র, এমপি ও কাউন্সিলরের সামনে ' +
           'E-sheba উপস্থাপনের স্বীকৃতি।',
         bl:
-          'Museum-e pich certificate — Programming with JavaScript (Oct 2022), ' +
+          'Museum-e pachti certificate — Programming with JavaScript (Oct 2022), ' +
           'React Basics (Nov 2022), Introduction to Front-End Development ' +
           '(Oct 2022), Master Git and Github (Jun 2023) ar Programming for ' +
           'Everybody — Getting Started with Python (Jun 2020). Sathe Dhaka ' +
-          'South City Corporation-er mayor, MP ar councilor-er shamne E-sheba ' +
+          'South City Corporation-er mayor, MP ar councillor-er shamne E-sheba ' +
           'present-er recognition.',
         links: [{ label: 'Museum', target: '#museum' }],
       },
@@ -1552,12 +1548,18 @@ window.PUBLIC_CONTENT = {
         bl:
           'Public record-e new role-er availability nai, tai sure kore bolte parchi ' +
           'na. Reliable upay email: shounaksarker@gmail.com.',
-        links: [{ label: 'Contact', target: '#contact' }],
+        links: [{ label: 'Last Call', target: '#lastcall' }],
+      },
+      cv: {
+        en: 'His résumé is on this site as a PDF. Press the button below to open it, or type "cv" in the terminal.',
+        bn: 'তাঁর সিভি এই সাইটেই PDF হিসেবে আছে। নিচের বোতাম চাপলে খুলবে, অথবা টার্মিনালে "cv" লিখুন।',
+        bl: 'Tar CV ei site-ei PDF hisebe ache. Nicher button chaple khulbe, othoba terminal-e "cv" likhun.',
+        links: [{ label: 'Open the résumé', target: 'assets/CV.pdf' }],
       },
       thanks: {
         en: 'Any time. Ask me something harder.',
         bn: 'সবসময়। আরও কঠিন কিছু জিজ্ঞেস করুন।',
-        bl: 'Kono somoy. Ektu kothin kichu jigges korun.',
+        bl: 'Jekono somoy. Aro kothin kichu jigges korun.',
       },
       greeting: {
         en: 'Hello. Ask me about Shounak, his work, his projects or how to contact him.',
@@ -1592,6 +1594,11 @@ window.PUBLIC_CONTENT = {
         'and answers are kept for a week, so please leave out private details. ' +
         'It can be wrong.',
       /* Said by the page, in the language of the question. */
+      tooLong: {
+        en: 'That is longer than I can read at once. Please keep it under 1,500 characters. Your text is still in the box.',
+        bn: 'লেখাটা একবারে পড়ার জন্য বেশি বড়। ১,৫০০ অক্ষরের মধ্যে রাখুন। আপনার লেখা বাক্সেই আছে।',
+        bl: 'Lekhata ekbare porar jonno beshi boro. 1,500 character-er moddhe rakhun. Apnar lekha box-ei ache.',
+      },
       limit: {
         en: 'That is a lot of questions for now, so here is an answer written by hand.',
         bn: 'আপাতত অনেকগুলো প্রশ্ন হয়ে গেছে, তাই এবার আগে থেকে লেখা উত্তর দিচ্ছি।',

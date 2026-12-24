@@ -65,6 +65,9 @@
     this.draft = '';
   }
 
+  /* A plain .replace() would read "$&" in what was typed as a code of its own. */
+  function fill(message, typed) { return message.split('{input}').join(typed); }
+
   Terminal.prototype.write = function (text, cls) {
     var line = el('span', 'term__line' + (cls ? ' term__line--' + cls : ''));
     line.appendChild(document.createTextNode(text));
@@ -79,23 +82,14 @@
       var text = segments[i][0];
       var klass = segments[i][1];
       if (klass === 'link') {
+        /* A real address, so that hovering, copying and a middle click all
+         * work. A link into the page is picked up by app.js, like any other. */
         var a = el('a', 't-link', text);
-        a.href = '#';
-        a.addEventListener('click', (function (href) {
-          return function (e) {
-            e.preventDefault();
-            if (href.charAt(0) === '#') {
-              var target = document.querySelector(href);
-              if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                target.setAttribute('tabindex', '-1');
-                target.focus({ preventScroll: true });
-              }
-            } else {
-              global.open(href, '_blank', 'noopener');
-            }
-          };
-        })(segments[i][2] || '#'));
+        a.href = segments[i][2];
+        if (/^https?:/.test(segments[i][2])) {
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+        }
         line.appendChild(a);
       } else if (klass) {
         line.appendChild(el('span', klass, text));
@@ -286,19 +280,15 @@
     this.blank();
     this.writeRich([
       ['scrolling to the project → ', 't-dim'],
-      ['go', 'link', '#projects']
+      ['go', 'link', '#project-' + match.id]
     ]);
-    this.scrollTo('#projects');
+    this.scrollTo('#project-' + match.id);
   };
 
-  /* Scrolls to an anchor and moves focus there, the way a real `open` would
-   * land the reader on the thing they asked for. */
+  /* Lands the reader on the thing they asked for, the way a real `open`
+   * would. */
   Terminal.prototype.scrollTo = function (anchor) {
-    var node = document.querySelector(anchor);
-    if (!node) return;
-    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    node.setAttribute('tabindex', '-1');
-    node.focus({ preventScroll: true });
+    if (global.App) global.App.visit(anchor);
   };
 
   /* ------------------------------------------------------------------ */
@@ -395,9 +385,9 @@
     this.blank();
     this.writeRich([
       ['scrolling to the record → ', 't-dim'],
-      ['go', 'link', '#experience']
+      ['go', 'link', '#role-' + match.record]
     ]);
-    this.scrollTo('#experience');
+    this.scrollTo('#role-' + match.record);
   };
 
   /* ------------------------------------------------------------------ */
@@ -447,7 +437,7 @@
     }
     if (!match) {
       this.write('theme: no theme called "' + wanted + '".', 'err');
-      this.write('available: ' + themes.map(function (x) { return x.id; }).join(', ') + '.', 'err');
+      this.write('available: ' + themes.map(function (x) { return x.name; }).join(', ') + '.', 'err');
       return;
     }
 
@@ -487,8 +477,26 @@
 
   Terminal.prototype.cmdCat = function (arg) {
     var file = String(arg || '').trim().toLowerCase();
+    if (!file) {
+      this.write('cat: needs a file. one of: ' + this.argumentTargets('cat').join(', '), 'err');
+      return;
+    }
+    if (file === 'todo.txt') {
+      this.content.todo.initialTasks.forEach(function (task) { this.write(task, 'out'); }, this);
+      this.blank();
+      this.writeRich([['the note itself → ', 't-dim'], ['go', 'link', '#todo']]);
+      return;
+    }
+    if (file === 'cv.txt') {
+      var cv = this.content.terminal.cv;
+      this.write(cv.intro, 'out');
+      this.blank();
+      this.writeRich([['résumé   ', 't-dim'], [cv.pdfLabel, 'link', cv.pdf]]);
+      this.cmdContact();
+      return;
+    }
     if (file !== 'readme.txt') {
-      this.write(this.content.terminal.catUnknown.replace('{input}', String(arg || '')), 'err');
+      this.write(fill(this.content.terminal.catUnknown, String(arg || '')), 'err');
       return;
     }
     var lines = this.content.readme.body;
@@ -580,7 +588,7 @@
         return this.cmdAsk(parsed.args);
       default:
         this.write(
-          this.content.terminal.unknownCommand.replace('{input}', parsed.raw),
+          fill(this.content.terminal.unknownCommand, parsed.raw),
           'err'
         );
     }
@@ -691,8 +699,10 @@
     var raw = String(value == null ? '' : value);
     var parts = raw.split(/\s+/);
     var typed = (parts[0] || '').toLowerCase();
+    /* After a finished word and a space there is nothing to complete yet. */
+    if (/\S\s+$/.test(raw)) return null;
     /* Second word: complete the arguments of the command already typed. */
-    if (parts.length > 1 && raw.charAt(raw.length - 1) !== ' ') {
+    if (parts.length > 1) {
       var command = parts[0].toLowerCase();
       var argTyped = parts[parts.length - 1].toLowerCase();
       var args = this.argumentTargets(command);
@@ -735,30 +745,19 @@
 
   /**
    * The arguments a command accepts, used by Tab completion. The project
-   * and section ids come from the openTargets list; the rest are the shared
-   * vocabulary in the content file.
+   * and section ids come from the openTargets list.
    */
   Terminal.prototype.argumentTargets = function (command) {
     var T = this.content.terminal;
-    var shared = T.completionTargets || [];
 
     if (command === 'open') return (T.openTargets || []).slice();
-    /* A theme can be named by its friendly name ("deep") or by its internal
-     * id ("dusk"), so both are offered to Tab. */
-    if (command === 'theme') {
-      var themeTargets = [];
-      var themes = T.themes || [];
-      for (var t = 0; t < themes.length; t++) {
-        themeTargets.push(themes[t].name);
-        if (themes[t].id !== themes[t].name) themeTargets.push(themes[t].id);
-      }
-      return themeTargets;
-    }
+    /* Only the names a visitor sees. The older ids ("dusk") still work when
+     * they are typed in full. */
+    if (command === 'theme') return (T.themes || []).map(function (theme) { return theme.name; });
     if (command === 'work') return (T.workRoles || []).map(function (r) { return r.id; });
-    if (command === 'ask') return [];
-    if (command === 'cat') return ['readme.txt'];
+    if (command === 'cat') return ['readme.txt', 'todo.txt', 'cv.txt'];
     if (command === 'whoami') return ['--verbose'];
-    return shared.slice();
+    return [];
   };
 
   /* ------------------------------------------------------------------ */

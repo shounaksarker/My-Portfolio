@@ -52,13 +52,61 @@
       global.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
+  function glideTo(top) {
+    top = Math.max(0, top);
+    if (global.Scenes && global.Scenes.scrollTo(top)) return;
+    global.scrollTo({ top: top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }
+
   function scrollToSection(selector) {
     var target = document.querySelector(selector);
     if (!target) return;
-    var clear = target.getBoundingClientRect().top + global.scrollY - menubarHeight() - 18;
-    if (global.Scenes && global.Scenes.scrollTo(Math.max(0, clear))) return;
-    var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
-    target.scrollIntoView({ behavior: behavior, block: 'start' });
+    /* Inside a world, the world's own bar is pinned above it as well. */
+    var world = target.closest('.world');
+    var bar = world && world.querySelector('.world__bar');
+    glideTo(target.getBoundingClientRect().top + global.scrollY - menubarHeight() - 18 - (bar ? bar.offsetHeight : 0));
+  }
+
+  /* The cards are sticky, so where one is on screen says nothing about where
+   * it belongs. Its place is the height of the cards before it. */
+  function scrollToProject(card) {
+    var top = $('projectsList').getBoundingClientRect().top + global.scrollY;
+    for (var c = $('projectsList').firstElementChild; c; c = c.nextElementSibling) {
+      var style = global.getComputedStyle(c);
+      if (c.previousElementSibling) top += parseFloat(style.marginTop) || 0;
+      if (c === card) {
+        glideTo(top - (style.position === 'sticky' ? parseFloat(style.top) : menubarHeight() + 60));
+        return;
+      }
+      top += c.offsetHeight;
+    }
+  }
+
+  /* Every way of going somewhere on this page ends here: links, the dock, the
+   * terminal and Jarvis. The reader's place moves along with the view, so
+   * the next Tab starts from what was just opened. */
+  function visit(selector) {
+    if (selector === '#terminal') { openApp('terminal'); return; }
+    var target = document.querySelector(selector);
+    if (!target) return;
+    restoreTerminal();
+    if (target.classList.contains('proj')) scrollToProject(target);
+    else if (target.classList.contains('role')) {
+      var head = target.querySelector('.role__head');
+      if (head.getAttribute('aria-expanded') !== 'true') head.click();
+      scrollToSection(selector);
+    } else scrollToWorld(selector);
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.focus({ preventScroll: true });
+  }
+
+  /* A terminal over the whole screen would hide whatever was just opened. */
+  function restoreTerminal() {
+    var win = $('terminal');
+    if (!win || !win.classList.contains('is-max')) return false;
+    win.classList.remove('is-max');
+    $('termMax').setAttribute('aria-label', 'Maximize Terminal');
+    return true;
   }
 
   /* Jump to a world so that its own title bar lands exactly where it
@@ -74,10 +122,7 @@
       scrollToSection(selector);
       return;
     }
-    var top = target.getBoundingClientRect().top + global.scrollY - menubarHeight();
-    if (global.Scenes && global.Scenes.scrollTo(Math.max(0, top))) return;
-    var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
-    global.scrollTo({ top: Math.max(0, top), behavior: behavior });
+    glideTo(target.getBoundingClientRect().top + global.scrollY - menubarHeight());
   }
 
   function menubarHeight() {
@@ -95,21 +140,26 @@
    */
   var APPS = [
     { id: 'terminal',   label: 'Terminal',   section: '#terminal',   menubar: 'Terminal' },
-    { id: 'education',  label: 'Education',  section: '#education',  menubar: 'Education' },
-    { id: 'experience', label: 'Experience', section: '#experience', menubar: 'Experience' },
+    { id: 'education',  label: 'Education',  brief: 'Study', section: '#education',  menubar: 'Education' },
+    { id: 'experience', label: 'Experience', brief: 'Work', section: '#experience', menubar: 'Experience' },
     { id: 'projects',   label: 'Projects',   section: '#projects',   menubar: 'Projects' },
-    { id: 'workshop',   label: 'Workshop',   section: '#workshop',   menubar: 'Workshop' },
+    { id: 'workshop',   label: 'Workshop',   brief: 'Tools', section: '#workshop',   menubar: 'Workshop' },
     { id: 'museum',     label: 'Museum',     section: '#museum',     menubar: 'Museum' },
     { id: 'jarvis',     label: 'Jarvis',     section: '#robot',     menubar: 'Jarvis' },
     { id: 'lastcall',   label: 'Last Call',  section: '#lastcall',   menubar: 'Last Call' }
   ];
 
+  /* Sections that have no icon in the dock. */
+  var OTHER_NAMES = { skills: 'Skills', readme: 'readme.txt' };
+
+  var activeApp = '';
   function setActiveApp(appId) {
+    activeApp = appId;
     var app = null;
     for (var i = 0; i < APPS.length; i++) {
       if (APPS[i].id === appId) { app = APPS[i]; break; }
     }
-    setText('menubarApp', app ? app.menubar : 'Finder');
+    setText('menubarApp', app ? app.menubar : OTHER_NAMES[appId] || 'Finder');
 
     var dockItems = document.querySelectorAll('.dock__item');
     for (var d = 0; d < dockItems.length; d++) {
@@ -117,6 +167,56 @@
       if (dockItems[d].getAttribute('data-dock') === appId) dockItems[d].setAttribute('aria-current', 'true');
       else dockItems[d].removeAttribute('aria-current');
     }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* THE VISITOR'S PLACE                                                 */
+  /* ------------------------------------------------------------------ */
+
+  /* The road is measured in window heights, so a change of height moves
+   * everything below it, and the visitor would find themselves in another
+   * section. Where each part begins is kept, and the view moves along with
+   * the part it was showing. */
+  function initKeepPlace() {
+    var parts = Array.prototype.slice.call(document.querySelectorAll('#hero, #road, #timeline, section.world:not(#experience)'));
+    var line = menubarHeight() + 60;
+    var tops = [];
+    var scrolled = global.scrollY;
+
+    /* Offsets, not rects: a window that is still opening is drawn smaller. */
+    function measure() {
+      return parts.map(function (node) {
+        var top = 0;
+        for (; node; node = node.offsetParent) top += node.offsetTop;
+        return top;
+      });
+    }
+
+    global.addEventListener('scroll', function () { scrolled = global.scrollY; }, { passive: true });
+    global.addEventListener('pagehide', function () {
+      try { global.sessionStorage.setItem('portfolio-place', String(Math.round(global.scrollY))); } catch (e) { /* storage blocked */ }
+    });
+    /* Back to this page from another one: the place it was left at. */
+    try {
+      if (global.performance.getEntriesByType('navigation')[0].type === 'back_forward') {
+        global.scrollTo({ top: Number(global.sessionStorage.getItem('portfolio-place')) || 0, behavior: 'instant' });
+      }
+    } catch (e) { /* storage blocked */ }
+    if (!global.ResizeObserver) return;
+
+    global.addEventListener('resize', function () {
+      var old = tops;
+      tops = measure();
+      var i = parts.length - 1;
+      while (i > 0 && old[i] > scrolled + line) i--;
+      var into = scrolled + line - old[i];
+      /* Halfway along the road is halfway along it still. */
+      if (parts[i].id === 'road') into *= (tops[i + 1] - tops[i]) / (old[i + 1] - old[i]);
+      var shift = tops[i] + into - (scrolled + line);
+      if (Math.abs(shift) > 2) global.scrollTo({ top: scrolled + shift, behavior: 'instant' });
+    });
+    new ResizeObserver(function () { tops = measure(); }).observe(document.body);
+    tops = measure();
   }
 
   /* ------------------------------------------------------------------ */
@@ -395,6 +495,7 @@
     for (var i = 0; i < C.experience.length; i++) {
       var role = el('article', 'role');
       role.setAttribute('data-role', C.experience[i].id);
+      role.id = 'role-' + C.experience[i].id;
 
       /* The record is a disclosure: the header is the only thing shown
        * until the reader asks for it. The top role starts open so the
@@ -424,7 +525,9 @@
 
       if (C.experience[i].current) head.appendChild(el('span', 'role__badge', 'current'));
       head.appendChild(el('span', 'role__chevron'));
-      role.appendChild(head);
+      var heading = el('h3', 'role__heading');
+      heading.appendChild(head);
+      role.appendChild(heading);
 
       var body = el('div', 'role__body');
       body.id = panelId;
@@ -516,6 +619,7 @@
     for (var i = 0; i < C.projects.length; i++) {
       var p = C.projects[i];
       var card = el('article', 'proj');
+      card.id = 'project-' + p.id;
 
       /* The text sits on the left and the illustration on the right. */
       var main = el('div', 'proj__main');
@@ -570,6 +674,30 @@
   /* WORKSHOP                                                            */
   /* ================================================================== */
 
+  /* A key, a pair of brackets and a magnifying glass, on a 24px grid. */
+  var TOOL_ICONS = {
+    base64: 'M8 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM8 8h.01M11.500 11.500 21 21M17 17l2.500-2.500M14 14l2-2',
+    json: 'M9 3C6 3 6 5 6 8s0 4-3 4c3 0 3 1 3 4s0 5 3 5M15 3c3 0 3 2 3 5s0 4 3 4c-3 0-3 1-3 4s0 5-3 5',
+    regex: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM15 15l6 6M7 10a3 3 0 0 1 3-3'
+  };
+  function toolIcon(d) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('class', 'ws__icon');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', d);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  /* Runs a class's animation again, even if it is still on. */
+  function replay(node, name) {
+    node.classList.remove(name);
+    void node.offsetWidth;
+    node.classList.add(name);
+  }
+
   function initWorkshop() {
     var tabsBox = $('wsTabs');
     var panel = $('wsPanel');
@@ -580,40 +708,76 @@
     var tabs = C.workshop.tabs;
     var activeId = tabs[0] ? tabs[0].id : null;
 
+    /* Each tool is built once and kept, so what was typed into it is still
+     * there when the visitor comes back to its tab. */
+    var built = {};
     function renderTab(tab) {
+      if (!built[tab.id]) {
+        var tool = built[tab.id] = el('div');
+        tool.appendChild(el('p', 'ws__kicker', tab.kicker));
+        tool.appendChild(el('h3', 'ws__title', tab.title));
+        tool.appendChild(el('p', 'ws__desc', tab.description));
+        var wrap = el('div', 'tool');
+        if (tab.id === 'base64') buildBase64(wrap);
+        else if (tab.id === 'json') buildJson(wrap);
+        else if (tab.id === 'regex') buildRegex(wrap);
+        tool.appendChild(wrap);
+      }
       clear(panel);
-      panel.appendChild(el('p', 'ws__kicker', tab.kicker));
-      panel.appendChild(el('h3', 'ws__title', tab.title));
-      panel.appendChild(el('p', 'ws__desc', tab.description));
-
-      var wrap = el('div', 'tool');
-      if (tab.id === 'base64') buildBase64(wrap);
-      else if (tab.id === 'json') buildJson(wrap);
-      else if (tab.id === 'regex') buildRegex(wrap);
-      panel.appendChild(wrap);
+      panel.appendChild(built[tab.id]);
+      panel.setAttribute('aria-labelledby', 'ws-tab-' + tab.id);
     }
 
     for (var i = 0; i < tabs.length; i++) {
       (function (tab) {
-        var b = el('button', 'ws__tab', tab.label);
+        var b = el('button', 'ws__tab');
+        b.appendChild(toolIcon(TOOL_ICONS[tab.id]));
+        b.appendChild(el('span', 'ws__name', tab.label));
+        /* For the eye only: a tab already tells a screen reader if it is open. */
+        var hint = el('span', 'ws__hint', tab.id === activeId ? C.workshop.picked : C.workshop.pick);
+        hint.setAttribute('aria-hidden', 'true');
+        b.appendChild(hint);
         b.type = 'button';
         b.setAttribute('role', 'tab');
         b.id = 'ws-tab-' + tab.id;
         b.setAttribute('aria-selected', tab.id === activeId ? 'true' : 'false');
+        b.tabIndex = tab.id === activeId ? 0 : -1;
         b.setAttribute('aria-controls', 'wsPanel');
         b.addEventListener('click', function () {
           activeId = tab.id;
           var all = tabsBox.querySelectorAll('.ws__tab');
           for (var k = 0; k < all.length; k++) {
             all[k].setAttribute('aria-selected', all[k] === b ? 'true' : 'false');
+            all[k].tabIndex = all[k] === b ? 0 : -1;
+            all[k].querySelector('.ws__hint').textContent = all[k] === b ? C.workshop.picked : C.workshop.pick;
           }
           renderTab(tab);
+          replay(b, 'is-picked');
+          replay(panel, 'is-landing');
         });
         tabsBox.appendChild(b);
       })(tabs[i]);
     }
 
+    /* One stop for Tab, and the arrows move between the tools. */
+    tabsBox.addEventListener('keydown', function (e) {
+      var all = Array.prototype.slice.call(tabsBox.querySelectorAll('.ws__tab'));
+      var at = all.indexOf(document.activeElement);
+      var to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (at === -1 || to === undefined) return;
+      e.preventDefault();
+      to = all[(to + all.length) % all.length];
+      to.focus();
+      to.click();
+    });
+
     if (tabs[0]) renderTab(tabs[0]);
+  }
+
+  /* Says it to a screen reader as well as in colour. */
+  function markInvalid(field, wrong) {
+    if (wrong) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
   }
 
   /* ------------------------- base64 converter -------------------------- */
@@ -655,7 +819,9 @@
 
     wrap.appendChild(pair);
 
-    var status = el('p', 'tool__status', 'Type on the left to encode, or paste on the right to decode.');
+    var HOW = 'Type plain text to encode it, or paste Base64 to decode it.';
+    var status = el('p', 'tool__status', HOW);
+    status.setAttribute('role', 'status');
     wrap.appendChild(status);
 
     /* --- encode / decode helpers --- */
@@ -683,10 +849,11 @@
 
     function syncFromPlain() {
       var text = plain.value;
+      markInvalid(encoded, false);
       if (!text) {
         encoded.value = '';
         status.className = 'tool__status';
-        status.textContent = 'Type on the left to encode, or paste on the right to decode.';
+        status.textContent = HOW;
         return;
       }
       try {
@@ -705,11 +872,13 @@
     function syncFromEncoded() {
       var raw = normalise(encoded.value);
       if (!raw) {
+        markInvalid(encoded, false);
         plain.value = '';
         status.className = 'tool__status';
-        status.textContent = 'Type on the left to encode, or paste on the right to decode.';
+        status.textContent = HOW;
         return;
       }
+      markInvalid(encoded, true);
       if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw)) {
         status.className = 'tool__status tool__status--err';
         status.textContent =
@@ -719,6 +888,7 @@
       }
       try {
         plain.value = decodeText(raw);
+        markInvalid(encoded, false);
         status.className = 'tool__status';
         status.textContent = 'Decoded — ' + raw.length + ' Base64 characters → ' +
           plain.value.length + ' character' + (plain.value.length === 1 ? '' : 's') + '.';
@@ -734,6 +904,73 @@
   }
 
   /* ------------------------- JSON formatter ---------------------------- */
+
+  /* Only the space between the values changes. Reading the text into an object
+   * and writing it back would round long numbers, turn 1.10 into 1.1 and drop
+   * a repeated key, all without a word. `src` is known to be valid. */
+  function layOutJson(src, minify) {
+    var out = [];
+    var depth = 0;
+    function line() { if (!minify) out.push('\n' + '  '.repeat(depth)); }
+    for (var i = 0; i < src.length; i++) {
+      var ch = src.charAt(i);
+      if (/\s/.test(ch)) continue;
+      if (ch === '"') {
+        var end = i + 1;
+        while (src.charAt(end) !== '"') end += src.charAt(end) === '\\' ? 2 : 1;
+        out.push(src.slice(i, end + 1));
+        i = end;
+      } else if (ch === '{' || ch === '[') {
+        out.push(ch);
+        var next = i + 1;
+        while (/\s/.test(src.charAt(next))) next++;
+        if (/[}\]]/.test(src.charAt(next))) { out.push(src.charAt(next)); i = next; continue; }
+        depth++;
+        line();
+      } else if (ch === '}' || ch === ']') {
+        depth--;
+        line();
+        out.push(ch);
+      } else {
+        out.push(ch);
+        if (ch === ',') line();
+        else if (ch === ':' && !minify) out.push(' ');
+      }
+    }
+    return out.join('');
+  }
+
+  /* Where the text stops being JSON. Browsers word this differently, and for
+   * some mistakes they give no place at all. */
+  function findJsonFault(src) {
+    var token = /"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?(?![\w.])|(?:true|false|null)(?!\w)|[{}[\],:]/y;
+    var open = [];
+    var want = 'a value';
+    for (var at = 0; ; at = token.lastIndex) {
+      while (/\s/.test(src.charAt(at))) at++;
+      token.lastIndex = at;
+      var match = token.exec(src);
+      var got = match ? match[0] : '';
+      var value = got && !/^[}\]:,]$/.test(got);
+      var inObject = open[open.length - 1] === '{';
+      var closes = got && got === (inObject ? '}' : ']') && open.length;
+      if (!got && at >= src.length && want === 'the end') return null;
+      if (closes && /or the closing/.test(want)) { open.pop(); want = open.length ? 'a comma or the closing bracket' : 'the end'; }
+      else if (/^a value/.test(want) && value) {
+        if (got === '{') { open.push('{'); want = 'a name in double quotes or the closing brace'; }
+        else if (got === '[') { open.push('['); want = 'a value or the closing bracket'; }
+        else want = open.length ? 'a comma or the closing bracket' : 'the end';
+      }
+      else if (/^a name/.test(want) && got.charAt(0) === '"') want = 'a colon';
+      else if (want === 'a colon' && got === ':') want = 'a value';
+      else if (/^a comma/.test(want) && got === ',') want = inObject ? 'a name in double quotes' : 'a value';
+      else {
+        var found = src.slice(at).match(/^(?:[\w$.+-]+|[^])?/)[0];
+        return { at: at, found: found ? '"' + found.slice(0, 24) + '"' : 'the end of the text',
+          expected: want === 'the end' ? 'nothing more' : want };
+      }
+    }
+  }
 
   function buildJson(wrap) {
     var row = el('div', 'tool__row');
@@ -757,32 +994,29 @@
     min.type = 'button';
     row.appendChild(min);
 
-    var out = el('pre', 'tool__out', 'Paste JSON on the left, then press Format.');
+    var out = el('pre', 'tool__out', 'Paste JSON above, then press Format.');
+    out.setAttribute('role', 'status');
 
     function run(minify) {
-      var src = ta.value.trim();
-      if (!src) {
+      var src = ta.value;
+      if (!src.trim()) {
         out.className = 'tool__out tool__out--err';
         out.textContent = 'Nothing to format.';
         return;
       }
+      markInvalid(ta, true);
       try {
-        var parsed = JSON.parse(src);
-        var text = minify ? JSON.stringify(parsed) : JSON.stringify(parsed, null, 2);
+        JSON.parse(src);
+        markInvalid(ta, false);
         out.className = 'tool__out';
-        out.textContent = text;
+        out.textContent = layOutJson(src, minify);
       } catch (err) {
         out.className = 'tool__out tool__out--err';
-        var msg = String(err.message || err);
-        /* Point at the line the browser already identified. */
-        var lineMatch = /position (\d+)/.exec(msg);
-        var line = '';
-        if (lineMatch) {
-          var pos = parseInt(lineMatch[1], 10);
-          var before = src.slice(0, pos);
-          line = ' (line ' + (before.split('\n').length) + ')';
-        }
-        out.textContent = 'Invalid JSON' + line + ': ' + msg;
+        var fault = findJsonFault(src);
+        if (!fault) { out.textContent = 'Invalid JSON: ' + (err.message || err); return; }
+        var lines = src.slice(0, fault.at).split('\n');
+        out.textContent = 'Invalid JSON at line ' + lines.length + ', column ' + (lines[lines.length - 1].length + 1) +
+          ': expected ' + fault.expected + ', found ' + fault.found + '.';
       }
     }
 
@@ -794,6 +1028,41 @@
   }
 
   /* ------------------------- regex tester ------------------------------ */
+
+  /* A pattern like (a+)+$ can take years on a short text, and nothing can
+   * stop it from the inside. So it runs beside the page, in a worker that is
+   * thrown away after a second. */
+  var MOST_MATCHES = 500;
+  function findMatches(pattern, flags, text, done) {
+    function work(e) {
+      var re = new RegExp(e.data.pattern, e.data.flags);
+      var matches = [];
+      var m;
+      while (matches.length <= e.data.most && (m = re.exec(e.data.text)) !== null) {
+        var match = m.slice();
+        match.at = m.index;
+        matches.push(match);
+        if (!re.global && !re.sticky) break;
+        /* An empty match would be found again for ever. */
+        if (m[0] === '') re.lastIndex++;
+      }
+      self.postMessage(matches.map(function (one) { return { at: one.at, groups: one }; }));
+    }
+    var file = URL.createObjectURL(new Blob(['self.onmessage=' + work], { type: 'text/javascript' }));
+    var worker = new Worker(file);
+    var timer = global.setTimeout(function () { finish(null); }, 1000);
+    function finish(result) {
+      global.clearTimeout(timer);
+      worker.terminate();
+      URL.revokeObjectURL(file);
+      done(result);
+    }
+    worker.onmessage = function (e) {
+      finish(e.data.map(function (one) { one.groups.at = one.at; return one.groups; }));
+    };
+    worker.onerror = function () { finish(null); };
+    worker.postMessage({ pattern: pattern, flags: flags, text: text, most: MOST_MATCHES });
+  }
 
   function buildRegex(wrap) {
     var row = el('div', 'tool__row');
@@ -839,8 +1108,12 @@
     row.appendChild(btn);
 
     var out = el('pre', 'tool__out', 'Enter a pattern and some text, then press Test.');
+    out.setAttribute('role', 'status');
+    /* Not the button's own "disabled": that would drop the keyboard. */
+    var busy = false;
 
     btn.addEventListener('click', function () {
+      if (busy) return;
       var src = ta.value;
       var p = pat.value;
       var f = flags.value.replace(/[^gimsuy]/g, '');
@@ -849,24 +1122,27 @@
         out.textContent = 'Enter a pattern first.';
         return;
       }
-      var re;
+      markInvalid(pat, true);
       try {
-        re = new RegExp(p, f);
+        new RegExp(p, f);
+        markInvalid(pat, false);
       } catch (err) {
         out.className = 'tool__out tool__out--err';
         out.textContent = 'Invalid pattern: ' + (err.message || err);
         return;
       }
-      var matches = [];
-      var m;
-      var guard = 0;
-      re.lastIndex = 0;
-      while ((m = re.exec(src)) !== null) {
-        matches.push(m);
-        if (m.index === re.lastIndex) re.lastIndex++;
-        if (++guard > 500) break;
-      }
-      out.className = 'tool__out';
+      busy = true;
+      findMatches(p, f, src, function (matches) {
+        busy = false;
+        out.className = 'tool__out' + (matches ? '' : ' tool__out--err');
+        if (matches) show(matches);
+        else out.textContent = 'Stopped after a second. This pattern tries too many combinations on this text.';
+      });
+    });
+
+    function show(matches) {
+      var more = matches.length > MOST_MATCHES;
+      if (more) matches.pop();
       if (!matches.length) {
         out.textContent = 'No matches.';
         return;
@@ -878,12 +1154,12 @@
         for (var g = 1; g < mm.length; g++) {
           groups.push(g + ' → ' + (mm[g] === undefined ? 'undefined' : mm[g]));
         }
-        lines.push('match ' + (i + 1) + ' at ' + mm.index + '  "' + mm[0] + '"' +
+        lines.push('match ' + (i + 1) + ' at ' + mm.at + '  "' + mm[0] + '"' +
                    (groups.length ? '\n    ' + groups.join('\n    ') : ''));
       }
-      out.textContent = matches.length + ' match' + (matches.length === 1 ? '' : 'es') +
-        '\n\n' + lines.join('\n');
-    });
+      out.textContent = (more ? 'More than ' : '') + matches.length + ' match' + (matches.length === 1 ? '' : 'es') +
+        (more ? '. These are the first ' + matches.length + '.' : '') + '\n\n' + lines.join('\n');
+    }
 
     wrap.appendChild(row);
     wrap.appendChild(out);
@@ -936,12 +1212,8 @@
           cimg.alt = copy === 0 ? (c.imageAlt || '') : '';
           /* The repeat's picture is never announced and never needs to be
            * fetched separately - the browser has the first one. */
-          if (copy > 0) {
-            cimg.setAttribute('aria-hidden', 'true');
-            cimg.loading = 'eager';
-          } else {
-            cimg.loading = 'lazy';
-          }
+          if (copy > 0) cimg.setAttribute('aria-hidden', 'true');
+          cimg.loading = 'lazy';
           cimg.decoding = 'async';
           frame.appendChild(cimg);
         }
@@ -968,7 +1240,12 @@
     viewport.appendChild(track);
     body.appendChild(viewport);
 
-    var recBlock = el('div', 'museum__block');
+    /* The gallery's floor, with a rope between the visitor and the wall. */
+    var recBlock = el('div', 'gallery');
+    var ropes = el('div', 'ropes');
+    ropes.setAttribute('aria-hidden', 'true');
+    for (var p = 0; p < 8; p++) ropes.appendChild(el('span'));
+    recBlock.appendChild(ropes);
     recBlock.appendChild(el('p', 'museum__label', 'recognition'));
     for (var r = 0; r < C.museum.recognition.length; r++) {
       var rec = C.museum.recognition[r];
@@ -978,7 +1255,7 @@
       rl.appendChild(el('p', 'cert__issuer', rec.organization || rec.detail));
       rrow.appendChild(rl);
       var rr = el('div');
-      rr.appendChild(el('p', 'cert__note', rec.detail));
+      if (rec.organization) rr.appendChild(el('p', 'cert__note', rec.detail));
       if (rec.note) rr.appendChild(el('p', 'cert__note', rec.note));
       rrow.appendChild(rr);
       recBlock.appendChild(rrow);
@@ -1009,6 +1286,14 @@
 
     var exhibits = track.querySelectorAll('.exhibit');
     if (!exhibits.length) return;
+
+    /* Still, the wall would keep most certificates out of sight, so it is
+     * scrolled by hand instead. */
+    if (prefersReducedMotion()) {
+      viewport.classList.add('is-still');
+      viewport.tabIndex = 0;
+      return;
+    }
 
     /* The speed is in pixels per second. Slow enough to read a plaque. */
     var SPEED = 26;
@@ -1148,13 +1433,16 @@
       return false;
     }
 
-    viewport.addEventListener('mousemove', function (e) {
+    /* After a tap the browser also sends a made-up mousemove, which would hold
+     * the wall for ever. Pointer events say what they come from. */
+    viewport.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       pointer.inside = true;
     });
-    viewport.addEventListener('mouseleave', function () {
-      pointer.inside = false;
+    viewport.addEventListener('pointerleave', function (e) {
+      if (e.pointerType !== 'touch') pointer.inside = false;
     });
 
     /* Touching a certificate holds it still for as long as the touch
@@ -1190,6 +1478,8 @@
     }
     global.addEventListener('resize', measureAll);
     global.addEventListener('load', measureAll);
+    /* A picture has no width of its own until it has arrived. */
+    for (var p = 0; p < pictures.length; p++) pictures[p].addEventListener('load', measureAll);
     document.addEventListener('scene:window', measureAll);
     measureAll();
 
@@ -1267,6 +1557,8 @@
             var t = tasks[index];
             tasks[index] = (t.indexOf('x ') === 0) ? t.slice(2) : 'x ' + t;
             renderFile();
+            /* The list was drawn anew, so the line that had the keyboard is gone. */
+            fileBox.children[index].focus({ preventScroll: true });
           }
           line.addEventListener('click', toggle);
           line.addEventListener('keydown', function (e) {
@@ -1344,23 +1636,9 @@
     b.rel = 'noopener noreferrer';
     actions.appendChild(b);
 
-    /* The departure board. The cells are for the eye; the words are read
-     * out from one hidden line. */
-    var board = $('flap');
-    clear(board);
-    var longest = Math.max.apply(null, lc.board.map(function (line) { return line.length; }));
-    lc.board.forEach(function (line) {
-      var row = el('div', 'flap__row');
-      row.setAttribute('aria-hidden', 'true');
-      for (var c = 0; c < longest; c++) {
-        var cell = el('div', 'flap__cell');
-        cell.setAttribute('data-letter', line.charAt(c).trim());
-        cell.appendChild(el('span', null, line.charAt(c).trim()));
-        row.appendChild(cell);
-      }
-      board.appendChild(row);
-    });
-    board.appendChild(el('p', 'visually-hidden', lc.board.join('. ')));
+    setText('routeFrom', lc.route.from);
+    setText('routeStatus', lc.route.status);
+    setText('routeTo', lc.route.to);
     setText('passStamp', lc.stamp);
 
     /* the gate stub */
@@ -1444,6 +1722,7 @@
   /* ================================================================== */
 
   function initTerminal() {
+    if (!global.Terminal) return;
     var screen = $('termScreen');
     var form = $('termForm');
     var input = $('termInput');
@@ -1489,10 +1768,13 @@
         e.preventDefault();
         var d = term.recall('down');
         if (d !== null) input.value = d;
-      } else if (e.key === 'Tab') {
-        e.preventDefault();
+      } else if (e.key === 'Tab' && !e.shiftKey) {
+        /* With nothing to complete, Tab goes on to the next control. Always
+         * holding it here would lock keyboard visitors in. */
         var completed = term.complete(input.value);
-        if (completed) input.value = completed;
+        if (!completed || completed === input.value) return;
+        e.preventDefault();
+        input.value = completed;
       }
     });
 
@@ -1549,7 +1831,9 @@
         b.addEventListener('click', function () {
           term.pushHistory(cmd);
           term.run(cmd);
-          input.focus();
+          /* On a touch screen this would bring up the keyboard. Where there is
+           * one already, the answer must stay where run() scrolled it. */
+          if (global.matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
         });
         suggest.appendChild(b);
       })(quick[i]);
@@ -1583,6 +1867,8 @@
         win.classList.toggle('is-minimized');
         if (isMinimized()) {
           setActiveApp('');
+          var dockItem = document.querySelector('.dock__item[data-dock="terminal"]');
+          if (dockItem) dockItem.focus();
         } else {
           setActiveApp('terminal');
         }
@@ -1596,6 +1882,10 @@
         setActiveApp('terminal');
       });
     }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !document.body.classList.contains('is-held')) restoreTerminal();
+    });
 
     term.greet();
   }
@@ -1652,7 +1942,10 @@
         icon.setAttribute('aria-hidden', 'true');
         item.appendChild(icon);
 
-        item.appendChild(el('span', 'dock__label', app.label));
+        var label = el('span', 'dock__label', app.label);
+        /* Eight names have to fit side by side on a phone. */
+        label.setAttribute('data-short', app.brief || app.label);
+        item.appendChild(label);
 
         item.addEventListener('click', function () {
           openApp(app.id);
@@ -1699,7 +1992,6 @@
     /* Jarvis opens as a dialog, not a section. */
     if (appId === 'jarvis') {
       if (global.Jarvis) global.Jarvis.open();
-      setActiveApp('jarvis');
       return;
     }
 
@@ -1721,14 +2013,13 @@
       }
     }
 
+    if (appId !== 'terminal') { visit(app.section); setActiveApp(appId); return; }
     setActiveApp(appId);
     scrollToWorld(app.section);
 
     /* Focus the terminal input so it is immediately usable. */
-    if (appId === 'terminal') {
-      var ti = $('termInput');
-      if (ti) global.setTimeout(function () { ti.focus(); }, prefersReducedMotion() ? 0 : 340);
-    }
+    var ti = $('termInput');
+    if (ti) global.setTimeout(function () { ti.focus({ preventScroll: true }); }, prefersReducedMotion() ? 0 : 340);
   }
 
   /* ------------------------------------------------------------------ */
@@ -1796,9 +2087,6 @@
     measure();
   }
 
-  /* ------------------------------------------------------------------ */
-  /* WATCHING WHICH APP IS IN VIEW                                      */
-  /* ------------------------------------------------------------------ */
   /* ------------------------------------------------------------------ */
   /* WATCHING WHICH APP IS IN VIEW                                      */
   /* ------------------------------------------------------------------ */
@@ -1944,7 +2232,19 @@
   /* BOOT                                                                */
   /* ------------------------------------------------------------------ */
 
+  /* The drawings blink and breathe without end, which keeps the processor
+   * busy even while nobody can see them. */
+  function initRest() {
+    if (!global.IntersectionObserver) return;
+    var watcher = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle('is-away', !entry.isIntersecting); });
+    });
+    [$('robot'), $('den'), $('lastcall')].forEach(function (node) { if (node) watcher.observe(node); });
+  }
+
   function boot() {
+    /* Without these there is no opening, and its cover must not stay. */
+    if (!C || !global.Scenes) document.documentElement.classList.remove('is-opening');
     if (!C) {
       document.body.insertAdjacentHTML('afterbegin',
         '<p style="padding:2rem;font-family:monospace">' +
@@ -1976,9 +2276,21 @@
 
     if (global.Jarvis) global.Jarvis.init();
     if (global.Scenes) global.Scenes.init();
+    initKeepPlace();
+    initRest();
+
+    /* While his window is up, Jarvis is the app in front. Afterwards the menu
+     * bar and the dock name the section the visitor was in. */
+    var under = '';
+    document.addEventListener('jarvis:front', function (e) {
+      if (e.detail) under = activeApp;
+      setActiveApp(e.detail ? 'jarvis' : under);
+    });
 
     /* Global keyboard: "/" focuses the terminal, "?" opens the assistant. */
     document.addEventListener('keydown', function (e) {
+      /* An open Jarvis window has the keyboard to itself. */
+      if (document.body.classList.contains('is-held')) return;
       var tag = (e.target && e.target.tagName) || '';
       var typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
       if (typing) return;
@@ -2004,11 +2316,7 @@
       var target = document.querySelector(href);
       if (!target) return;
       e.preventDefault();
-      if (target.classList.contains('world')) {
-        scrollToWorld(href);
-      } else {
-        scrollToSection(href);
-      }
+      visit(href);
       if (global.history && global.history.replaceState) {
         global.history.replaceState(null, '', href);
       }
@@ -2026,6 +2334,7 @@
     Robot: Robot,
     openApp: openApp,
     goTo: scrollToWorld,
+    visit: visit,
     setActiveApp: setActiveApp,
     APPS: APPS
   };

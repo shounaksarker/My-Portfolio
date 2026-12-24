@@ -1,0 +1,232 @@
+/* =============================================================================
+   places.css — three sections that are each a place of their own: the
+   Workshop's bench, the Museum's gallery and Last Call's airfield. This is
+   their finished, still state; app.js builds them and scenes.js flies the plane.
+   ========================================================================== */
+:root {
+  --place-pad: clamp(1.1rem, 3vw, 2.6rem);   /* the same as .world__body */
+
+  /* the bench */
+  --peg-wall: radial-gradient(ellipse at 30% 0, #4d3d28, #2c251d 60%, #231f1a);
+  --peg-hole: rgba(8, 7, 6, .8);
+  --wood: linear-gradient(#6d4d2d, #3b2918);
+  --wood-edge: #8a643b;
+  --wood-line: rgba(0, 0, 0, .24);
+  --tag: linear-gradient(#3d352a, #2d271f);
+  --tag-edge: #6a5a42;
+  --tag-under: #15120e;
+  --tag-lit: linear-gradient(#edc173, #d59a3a);
+  --tag-lit-edge: #f3d292;
+  --tag-lit-under: #7d541a;
+  --tag-lit-ink: #1c1408;
+
+  /* the gallery */
+  --gallery-wall: linear-gradient(#141210, #38312a);
+  --gallery-floor: linear-gradient(#4a3422, #1d1510);
+  --gallery-skirt: #14100d;
+  --lamp: #080706;
+  --beam: rgba(255, 226, 163, .34);
+  --mat: linear-gradient(160deg, #efe8da, #d9d0bd);
+  --frame: #7a5527;
+  --label: #ddd6c7;
+  --label-ink: #1c1a17;
+  --label-soft: #4b463d;
+  --brass: linear-gradient(90deg, #8f5f1d, #e0a94f 45%, #8f5f1d);
+  --rope: #8d2f28;
+
+  /* the airfield */
+  --air: linear-gradient(#10121d, #2b2636 48%, #7d4a35 82%, #c78345);
+  --air-star: rgba(233, 227, 214, .6);
+  --air-hill: #17141a;
+  --air-ground: #0f0e10;
+  --air-lamp: #e0a94f;
+  --air-ink: #f2ece0;
+  --air-line: #e0a94f;
+  --air-window: #ffe2a3;
+}
+
+/* ---- 1. the workshop ---- */
+.world--workshop .world__body {
+  overflow: hidden;
+  background: var(--peg-wall);
+}
+.world--workshop .world__lede { max-width: none; margin-bottom: 1.2rem; }
+.ws, [data-theme] .ws {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  margin-inline: calc(-1 * var(--place-pad)); padding-inline: var(--place-pad);
+  border: 0; border-radius: 0; overflow: visible;
+  background: radial-gradient(circle at 50% 50%, var(--peg-hole) 2px, transparent 2.6px) 50% 0 / 26px 26px;
+}
+/* The tool that is open lies on the bench, half over its front edge. */
+.ws::before {
+  content: ""; grid-area: 2 / 1;
+  margin: 5.5rem calc(-1 * var(--place-pad)) calc(-1 * clamp(1.6rem, 3.6vw, 3rem));
+  border-top: 10px solid var(--wood-edge);
+  background: repeating-linear-gradient(transparent 0 66px, var(--wood-line) 66px 69px), var(--wood);
+}
+.ws__tabs, [data-theme] .ws__tabs {
+  display: flex; flex-wrap: nowrap; justify-content: center;
+  gap: clamp(.6rem, 2.4vw, 2rem);
+  padding: 2.6rem 0 2.2rem;
+  border: 0; background: none;
+}
+/* Each tool hangs from a peg, and looks like the button it is: it has an
+ * edge to press, and it says what pressing does. */
+.ws__tab, [data-theme] .ws__tab {
+  position: relative;
+  display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .8rem;
+  min-width: 0; padding: .75rem 1.15rem .75rem .9rem;
+  border: 1px solid var(--tag-edge); border-radius: 12px;
+  background: var(--tag); color: var(--bone);
+  box-shadow: 0 5px 0 var(--tag-under), 0 14px 20px rgba(0, 0, 0, .3);
+  font: 600 1rem/1.25 var(--sans); text-align: left;
+  transform-origin: 50% -26px;
+  transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+.ws__tab::before {
+  content: ""; position: absolute; left: 50%; bottom: 100%;
+  width: 34px; height: 26px; margin-left: -17px;
+  background:
+    radial-gradient(circle at 50% 5px, var(--tag-edge) 4.5px, transparent 5px),
+    linear-gradient(to top right, transparent 47%, var(--tag-edge) 47% 53%, transparent 53%) 0 5px / 17px 21px no-repeat,
+    linear-gradient(to top left, transparent 47%, var(--tag-edge) 47% 53%, transparent 53%) 17px 5px / 17px 21px no-repeat;
+}
+.ws__icon { grid-row: 1 / 3; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ws__hint { font-size: .82rem; font-weight: 400; color: var(--bone-soft); }
+.ws__tab:hover, [data-theme] .ws__tab:hover { background: var(--tag); color: var(--bone); border-color: var(--amber-lit); transform: translateY(-3px); box-shadow: 0 8px 0 var(--tag-under), 0 18px 24px rgba(0, 0, 0, .32); }
+.ws__tab:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--tag-under); }
+.ws__tab[aria-selected="true"], [data-theme] .ws__tab[aria-selected="true"] {
+  background: var(--tag-lit); color: var(--tag-lit-ink); border-color: var(--tag-lit-edge);
+  transform: translateY(5px); box-shadow: 0 2px 0 var(--tag-lit-under), 0 8px 14px rgba(0, 0, 0, .3);
+}
+.ws__tab[aria-selected="true"] .ws__hint { color: inherit; }
+.ws__panel {
+  grid-area: 2 / 1; position: relative; min-width: 0;
+  width: min(100%, 1040px); margin: 0 auto 2.4rem;
+  border: 1px solid var(--desk-line); border-radius: 14px;
+  background: var(--desk-deep);
+  box-shadow: 0 22px 40px rgba(0, 0, 0, .4);
+}
+.ws__kicker { font-family: var(--sans); font-size: .9rem; letter-spacing: 0; text-transform: none; }
+@media (max-width: 700px) {
+  .ws__tab, [data-theme] .ws__tab { flex: 1 1 0; grid-template-columns: 1fr; justify-items: center; align-content: start; row-gap: .25rem; padding: .7rem .3rem; font-size: .84rem; text-align: center; }
+  .ws__icon { grid-row: auto; width: 28px; height: 28px; }
+  .ws__hint { font-size: .75rem; }
+}
+
+/* ---- 2. the museum ---- */
+.world--museum .world__body { overflow: hidden; padding-bottom: 0; background: var(--gallery-wall); }
+.museum { gap: 0; grid-template-columns: minmax(0, 1fr); }
+.carousel, .carousel.is-still {
+  padding-block: 0 2.4rem; margin-bottom: 0;
+  background: linear-gradient(var(--lamp), var(--lamp)) 0 6px / 100% 5px no-repeat;
+}
+/* Every certificate brings its own lamp, so the light travels with it. */
+.exhibit { position: relative; padding-top: 5.4rem; }
+.exhibit::before, .exhibit::after { content: ""; position: absolute; pointer-events: none; }
+.exhibit::before {
+  inset: 26px -12% 0;
+  background: linear-gradient(var(--beam), transparent 92%);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+}
+.exhibit::after {
+  left: 50%; top: 4px; width: 38px; height: 28px; margin-left: -19px;
+  border-bottom: 4px solid var(--air-window); border-radius: 4px 4px 12px 12px;
+  background: var(--lamp);
+}
+.exhibit__frame, [data-theme] .exhibit__frame {
+  z-index: 1; padding: 1rem; border: 10px solid var(--frame); border-radius: 2px;
+  box-shadow: 0 20px 30px rgba(0, 0, 0, .42);
+}
+.exhibit__frame { background: var(--mat); }
+.exhibit__frame::after { content: none; }
+.exhibit__img { border: 0; }
+.exhibit__plaque {
+  position: relative; z-index: 1; justify-self: center; align-self: start;
+  width: 88%; margin-top: .7rem; padding: .8rem .9rem;
+  border: 0; border-radius: 2px;
+  background: var(--label); box-shadow: 0 5px 10px rgba(0, 0, 0, .28);
+}
+.exhibit__num { font-family: var(--sans); font-size: .8rem; letter-spacing: 0; text-transform: none; color: var(--label-soft); }
+.exhibit__title { font-size: .98rem; color: var(--label-ink); }
+.exhibit__meta { font-family: var(--sans); font-size: .82rem; color: var(--label-soft); }
+.exhibit__note, .exhibit__sep { color: var(--label-soft); }
+
+.gallery {
+  margin-inline: calc(-1 * var(--place-pad)); padding: 0 var(--place-pad) clamp(3rem, 5vw, 4.5rem);
+  border-top: 9px solid var(--gallery-skirt); background: var(--gallery-floor);
+}
+.ropes { display: flex; justify-content: center; height: 104px; margin: -44px calc(-1 * var(--place-pad)) 2.4rem; overflow: hidden; }
+.ropes span { position: relative; flex: 0 0 clamp(190px, 24vw, 330px); }
+.ropes span::before {
+  content: ""; position: absolute; z-index: 1; left: -5px; top: 0; width: 10px; bottom: 5px;
+  border-radius: 6px 6px 0 0; background: var(--brass);
+  box-shadow: 0 0 0 3px transparent;
+}
+.ropes span::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 74px;
+  border-bottom: 10px solid var(--rope); border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.gallery .museum__label { margin-top: 0; font-family: var(--sans); font-size: 1.15rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--bone); }
+.gallery .museum__label::first-letter { text-transform: uppercase; }
+.gallery .recog { border-top: 0; padding: 1.1rem 1.3rem; border-radius: 3px; background: var(--label); box-shadow: 0 10px 18px rgba(0, 0, 0, .28); }
+.gallery .recog + .recog { margin-top: 1rem; }
+.gallery .cert__title { color: var(--label-ink); }
+.gallery .cert__issuer, .gallery .cert__note { font-family: var(--sans); font-size: .88rem; color: var(--label-soft); }
+
+/* ---- 3. last call ---- */
+.world--lastcall .world__body {
+  position: relative; overflow: hidden;
+  padding-bottom: clamp(11rem, 17vw, 15rem);
+  background:
+    radial-gradient(circle at 12% 18%, var(--air-star) 1.4px, transparent 2px) 0 0 / 310px 230px,
+    radial-gradient(circle at 70% 52%, var(--air-star) 1px, transparent 1.6px) 0 0 / 230px 170px,
+    var(--air);
+}
+.route, .pass { position: relative; z-index: 1; }
+.route { max-width: 1060px; margin: 0 auto clamp(2rem, 5vw, 3.6rem); }
+.route__map { display: block; width: 100%; height: auto; overflow: visible; }
+.route__way { fill: none; stroke: var(--air-ink); stroke-width: 2.2; stroke-dasharray: .1 8; stroke-linecap: round; opacity: .6; }
+.route__flown { fill: none; stroke: var(--air-line); stroke-width: 3; stroke-linecap: round; }
+.route__from { fill: var(--air-line); }
+.route__to { fill: transparent; stroke: var(--air-ink); stroke-width: 3; transition: fill 300ms, stroke 300ms; }
+.route__ring { fill: none; stroke: var(--air-line); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.route__plane { fill: var(--air-line); }
+.route.is-landed .route__to { fill: var(--air-line); stroke: var(--air-line); }
+.route__names { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: .8rem; margin-top: -.4rem; color: var(--air-ink); }
+.route__names p { margin: 0; font-weight: 700; font-size: clamp(1.25rem, .8rem + 2.4vw, 2.9rem); line-height: 1.1; letter-spacing: -.02em; }
+.route__names .route__status { font-size: clamp(.95rem, .7rem + 1.1vw, 1.7rem); letter-spacing: 0; color: var(--air-line); }
+.route__names p:last-child { text-align: right; }
+
+.airfield { position: absolute; inset: auto 0 0; height: clamp(8rem, 14vw, 12rem); }
+.airfield svg { display: block; width: 100%; height: 100%; }
+.airfield__hill { fill: var(--air-hill); }
+.airfield__ground { fill: var(--air-ground); }
+.airfield__glass { fill: var(--air-window); }
+.airfield__lamps {
+  position: absolute; inset: auto 0 clamp(2.2rem, 4vw, 3.4rem); height: 12px; overflow: hidden;
+  background: radial-gradient(circle, var(--air-lamp) 3.4px, transparent 4.2px) 50% 0 / 58px 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws__tab.is-picked { animation: ws-swing 900ms var(--ease); }
+  .ws__panel.is-landing { animation: ws-land 420ms cubic-bezier(.2, 1.3, .4, 1); }
+  .route.is-landed .route__ring { animation: route-ring 1100ms ease-out; }
+  /* A dark gap runs down the lamps, which reads as the light running. */
+  .airfield__lamps::after {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 232px;
+    background: linear-gradient(90deg, transparent, var(--air-ground), transparent);
+    animation: lamps 5s linear infinite;
+  }
+}
+@keyframes ws-swing { 0% { rotate: 0deg; } 20% { rotate: 7deg; } 45% { rotate: -5deg; } 70% { rotate: 2.5deg; } 100% { rotate: 0deg; } }
+@keyframes ws-land { from { opacity: .2; translate: 0 -26px; } }
+@keyframes route-ring { from { opacity: 1; } to { opacity: 0; transform: scale(5); } }
+@keyframes lamps { from { transform: translateX(-232px); } to { transform: translateX(100vw); } }
+
+@media print {
+  .route, .airfield, .ropes, .exhibit::before, .exhibit::after { display: none !important; }
+  .world--museum .world__body, .world--lastcall .world__body, .gallery { background: none; border: 0; padding-bottom: 0; }
+  .exhibit { padding-top: 0; }
+  .gallery .museum__label { color: var(--ink); }
+}

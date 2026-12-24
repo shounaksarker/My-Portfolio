@@ -6,7 +6,7 @@
      3. windows     each section opens out of its own dock icon
      4. the road    the career as a drive, moved by the scroll
      5. projects    cards stack, and each screenshot turns to face you
-     6. last call   the board flips, the pass tears, the stamp lands
+     6. last call   the plane flies the route, the pass tears, the stamp lands
 
    Runs on GSAP, ScrollTrigger and Lenis, all served from vendor/. If they are
    missing, or the visitor asked for less motion, every section is shown in
@@ -44,13 +44,14 @@
   function willOpen() { return moving && root.classList.contains('is-opening'); }
 
   function opened(played) {
-    root.classList.remove('is-opening');
+    root.classList.remove('is-opening', 'is-set');
     root.setAttribute('data-opened', played ? 'played' : 'skipped');
     document.dispatchEvent(new CustomEvent('scene:opened', { detail: { played: played } }));
   }
 
   function playOpening() {
-    if (!willOpen()) { opened(false); return; }
+    /* On a slow line the cover has gone by itself and the page is being read. */
+    if (!willOpen() || global.performance.now() > 6000) { opened(false); return; }
 
     var robot = $('robot');
     var art = robot.querySelector('.robot__art');
@@ -94,6 +95,7 @@
     gsap.set(robot, { transformOrigin: '50% ' + (box.height * 0.35) + 'px' });
     var face = '.robot__eyes, .robot__mouth';
     var others = [$('todo'), document.querySelector('.dock')];
+    root.classList.add('is-set');
 
     var tl = gsap.timeline({ onComplete: finish });
     tl.set(face, { opacity: 0 }, 0)
@@ -117,7 +119,17 @@
     /* Any sign that the visitor wants to get on ends it at once. */
     var signs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
     var skipped = false;
-    function skip() { skipped = true; tl.progress(1); }
+    function skip(e) {
+      skipped = true;
+      /* Until the page has come into view, nobody can mean to press what is
+       * under their finger. */
+      if (tl.time() < 2 && /pointerdown|touchstart/.test(e.type)) {
+        var hold = function (click) { click.preventDefault(); click.stopPropagation(); };
+        document.addEventListener('click', hold, { capture: true, once: true });
+        global.setTimeout(function () { document.removeEventListener('click', hold, true); }, 600);
+      }
+      tl.progress(1);
+    }
     signs.forEach(function (name) { global.addEventListener(name, skip, { passive: true }); });
 
     function finish() {
@@ -190,6 +202,9 @@
   function initWindows() {
     if (!moving) return;
     all('section.world').forEach(function (world) {
+      /* Opened from a link to this very section: the browser is about to
+       * scroll to it, and would miss while it is still small. */
+      if ('#' + world.id === global.location.hash) return;
       gsap.set(world, { opacity: 0 });
       ScrollTrigger.create({
         trigger: world,
@@ -234,6 +249,7 @@
   var ROAD_WIDTH = 9200;
   var SCENE_HEIGHT = 820;   /* the height the scene is drawn at */
   var GROUND = 640;
+  var SIGN_WIDTH = 580;     /* with its milestone */
 
   /* The same town every visit, so nothing shifts between reloads. */
   function townMaker(seed) {
@@ -389,12 +405,16 @@
 
     function fit() {
       var narrow = stage.clientWidth < 700;
-      view.scale = stage.clientHeight / SCENE_HEIGHT * (narrow ? 0.76 : 1);
+      /* On a phone held sideways the sky is cut off instead, or nothing on
+       * the signs could be read. */
+      var low = stage.clientHeight < 420;
+      view.scale = stage.clientHeight / (low ? 560 : SCENE_HEIGHT) * (narrow ? 0.76 : 1);
       var width = stage.clientWidth / view.scale;
       parts.scene.style.width = width + 'px';
       parts.scene.style.transform = 'scale(' + view.scale + ')';
       /* The sign stops where all of it can be read. */
-      view.parked = narrow ? Math.max(16, (width - 420) / 2) : clamp(330, 620, width * 0.32);
+      view.parked = narrow ? Math.max(16, (width - 420) / 2)
+        : Math.min(clamp(330, 620, width * 0.32), Math.max(16, width - SIGN_WIDTH));
     }
 
     return { stage: stage, move: move, fit: fit, camAt: camAt, stops: stops.length };
@@ -482,38 +502,39 @@
   /* 6. LAST CALL                                                        */
   /* ================================================================== */
 
-  function flip(cell, delay) {
-    var letters = 'ABCDEFGHIJKLMNOPRSTUVWY';
-    var goal = cell.getAttribute('data-letter');
-    var face = cell.firstChild;
-    var turns = 4 + Math.floor(Math.random() * 5);
-    var tl = gsap.timeline({ delay: delay });
-    for (var i = 0; i < turns; i++) {
-      tl.to(face, { scaleY: 0.05, duration: 0.055, ease: 'power1.in' })
-        .call(function (left) {
-          face.textContent = left ? letters.charAt(Math.floor(Math.random() * letters.length)) : goal;
-        }, [turns - 1 - i])
-        .to(face, { scaleY: 1, duration: 0.055, ease: 'power1.out' });
-    }
+  /* The plane, and the line behind it, at `part` of the way (0 to 1). */
+  function fly(part) {
+    var way = $('routeWay');
+    var full = way.getTotalLength();
+    var at = way.getPointAtLength(full * part);
+    var a = way.getPointAtLength(Math.max(0, full * part - 1));
+    var b = way.getPointAtLength(Math.min(full, full * part + 1));
+    var turn = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    $('routePlane').setAttribute('transform',
+      'translate(' + at.x.toFixed(1) + ' ' + at.y.toFixed(1) + ') rotate(' + turn.toFixed(1) + ')');
+    $('routeFlown').style.strokeDasharray = (full * part).toFixed(1) + ' ' + Math.ceil(full + 9);
   }
 
   function initLastCall() {
-    if (!moving) return;
+    if (!moving) { fly(0.5); return; }
     var pass = $('pass');
-    all('#flap .flap__cell').forEach(function (cell) { cell.firstChild.textContent = ''; });
-    ScrollTrigger.create({
-      trigger: '#flap', start: 'top 80%', once: true,
-      onEnter: function () {
-        all('#flap .flap__row').forEach(function (row, r) {
-          all('.flap__cell', row).forEach(function (cell, i) { flip(cell, 0.35 + r * 0.4 + i * 0.045); });
-        });
-      }
+    var route = $('route');
+    var flight = { part: 0.04 };
+    fly(flight.part);
+    /* It stops just short of the dot, which lights as it arrives. */
+    gsap.to(flight, {
+      part: 0.95, ease: 'none',
+      onUpdate: function () {
+        fly(flight.part);
+        route.classList.toggle('is-landed', flight.part > 0.94);
+      },
+      scrollTrigger: { trigger: route, start: 'top 72%', end: 'top 26%', scrub: 1.1 }
     });
     pass.classList.add('is-whole');
     var stamp = $('passStamp');
     gsap.set(stamp, { opacity: 0 });
     ScrollTrigger.create({
-      trigger: pass, start: 'top 58%', once: true,
+      trigger: pass, start: 'top 70%', once: true,
       onEnter: function () {
         gsap.delayedCall(0.5, function () { pass.classList.remove('is-whole'); });
         gsap.fromTo(stamp, { opacity: 0, scale: 3.4 },

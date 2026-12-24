@@ -18,6 +18,10 @@
 
 var memory = new Map();
 var MOST = 2000;
+/* After Upstash fails to answer, it is left alone for a moment. One question
+ * needs it about five times, and waiting out each of them adds up. */
+var REST_MS = 10 * 1000;
+var restUntil = 0;
 
 function local(command, now) {
   var name = command[0];
@@ -42,7 +46,7 @@ function local(command, now) {
 async function run(commands) {
   var url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
   var token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  if (url && token) {
+  if (url && token && Date.now() >= restUntil) {
     try {
       var response = await fetch(url.replace(/\/$/, '') + '/pipeline', {
         method: 'POST',
@@ -59,6 +63,7 @@ async function run(commands) {
     } catch (e) {
       console.error('jarvis: the store did not answer');
     }
+    restUntil = Date.now() + REST_MS;
   }
   var now = Date.now();
   return commands.map(function (command) { return local(command, now); });
@@ -68,6 +73,9 @@ async function run(commands) {
  * clock, and the count is forgotten when `seconds` have passed. */
 async function count(key, seconds) {
   var results = await run([['SET', key, 0, 'EX', seconds, 'NX'], ['INCR', key]]);
+  /* The old count ran out between the two commands, so this one was started
+   * by INCR and has no clock. It would never be forgotten. */
+  if (results[0] !== 'OK' && Number(results[1]) === 1) await run([['EXPIRE', key, seconds]]);
   return Number(results[1]);
 }
 

@@ -117,8 +117,30 @@
   background: linear-gradient(160deg, rgba(62, 53, 79, .95), rgba(38, 33, 50, .95));
 }
 
-[data-theme="dusk"] .ws {
-  background: rgba(31, 27, 40, .72);
+/* The bench, the gallery and the airfield, by violet light. */
+[data-theme="dusk"] {
+  --peg-wall: radial-gradient(ellipse at 30% 0, #453a5c, #2b2538 60%, #231f2d);
+  --peg-hole: rgba(12, 10, 18, .75);
+  --wood: linear-gradient(#574a70, #2f283f);
+  --wood-edge: #75648f;
+  --tag: linear-gradient(#41384f, #302a3c);
+  --tag-edge: #74658c;
+  --tag-under: #17141f;
+  --tag-lit: linear-gradient(#ecd6f6, #cfaee6);
+  --tag-lit-edge: #f6eafb;
+  --tag-lit-under: #75598c;
+  --tag-lit-ink: #211a2b;
+  --gallery-wall: linear-gradient(#1a1722, #373045);
+  --gallery-floor: linear-gradient(#453a59, #1f1b29);
+  --gallery-skirt: #14111b;
+  --beam: rgba(236, 214, 246, .26);
+  --frame: #8d78a8;
+  --label: #e4dceb;
+  --brass: linear-gradient(90deg, #6b5a82, #d7b9ef 45%, #6b5a82);
+  --rope: #6d3a6b;
+  --air: linear-gradient(#120f1f, #2f2548 48%, #6d4676 82%, #b9779a);
+  --air-lamp: #e8c6ed;
+  --air-line: #e8c6ed;
 }
 
 /* ---------------------------------------------------------------------
@@ -129,7 +151,7 @@
   border-bottom-color: rgba(215, 185, 239, .12);
 }
 [data-theme="dusk"] .dock {
-  background: rgba(34, 30, 45, .78);
+  background: rgba(34, 30, 45, var(--dock-solid, .78));
   border-color: rgba(215, 185, 239, .16);
   box-shadow:
     0 1px 0 rgba(245, 236, 223, .07) inset,
@@ -145,8 +167,7 @@
 /* ---------------------------------------------------------------------
  * Cards, chips and other small surfaces that sat on charcoal
  * ------------------------------------------------------------------ */
-[data-theme="dusk"] .role__tags li,
-[data-theme="dusk"] .proj__status {
+[data-theme="dusk"] .role__tags li {
   background: rgba(46, 41, 60, .6);
   border-color: rgba(215, 185, 239, .18);
 }
@@ -159,9 +180,6 @@
 [data-theme="dusk"] .term__input {
   background: transparent;
   border-color: transparent;
-}
-[data-theme="dusk"] .exhibit__frame {
-  border-color: rgba(215, 185, 239, .2);
 }
 [data-theme="dusk"] .sticky {
   background: rgba(28, 25, 37, .96);

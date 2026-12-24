@@ -5,18 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rajanya Sarker Shounak — Software Engineer II at Pathao</title>
 <meta name="description" content="Portfolio of Rajanya Sarker Shounak, Software Engineer II at Pathao. Frontend architecture, SSR and BFF, frontend standards, workload views, and support tooling. Vanilla HTML, CSS and JavaScript.">
+<!-- What LinkedIn, WhatsApp and the like show for a shared link. The site is
+     served from two addresses; this is the one search engines should keep. -->
+<link rel="canonical" href="https://shounak.isfun.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shounak.isfun.xyz/">
+<meta property="og:title" content="Rajanya Sarker Shounak, Software Engineer II at Pathao">
+<meta property="og:description" content="Frontend for ride-hailing and driver onboarding at Pathao, Dhaka. A terminal to type in, and a robot to ask.">
+<meta property="og:image" content="https://shounak.isfun.xyz/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rajanya Sarker Shounak, Software Engineer II at Pathao, beside the robot from the site.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" id="themeColor" content="#1b1917">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="motion.css">
 <link rel="stylesheet" href="scenes.css">
 <link rel="stylesheet" href="sections.css">
+<link rel="stylesheet" href="places.css">
 <script>
   /* Set before the first paint, so the page is never seen for a moment
-   * before the opening scene covers it. scenes.js takes it off. */
-  if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.className += ' is-opening';
-  }
+   * before the opening scene covers it. scenes.js takes it off. A reload
+   * starts the site again from the top, whatever section it was at; the
+   * back button returns to the place the visitor left. */
+  (function () {
+    var lower = false;
+    try {
+      var how = performance.getEntriesByType('navigation')[0].type;
+      /* A browser puts a reloaded page back where it was, at a moment of its
+       * own choosing. app.js does that instead, and only for the back button. */
+      history.scrollRestoration = 'manual';
+      if (how === 'reload' && location.hash) history.replaceState(null, '', location.pathname + location.search);
+      lower = how === 'back_forward' &&
+        Number(sessionStorage.getItem('portfolio-place')) > innerHeight / 2;
+    } catch (e) { /* storage blocked: it opens as on a first visit */ }
+    if (!lower && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.className += ' is-opening';
+    }
+  })();
 </script>
 <link rel="stylesheet" href="theme-dusk.css">
 <link rel="stylesheet" href="theme-light.css">
@@ -42,6 +69,16 @@
 </script>
 </head>
 <body>
+
+<noscript>
+  <div class="noscript">
+    <p><strong>Rajanya Sarker Shounak</strong>, Software Engineer II at Pathao, Dhaka.</p>
+    <p>This page is drawn with JavaScript, which is off in this browser. The essentials:
+      <a href="assets/CV.pdf">résumé (PDF)</a>, <a href="mailto:shounaksarker@gmail.com">shounaksarker@gmail.com</a>,
+      <a href="https://github.com/shounaksarker">GitHub</a>.</p>
+  </div>
+  <style>.desktop, .dock-wrap, .is-opening body::before { display: none !important; }</style>
+</noscript>
 
 <a class="skip-link" href="#main">Skip to content</a>
 
@@ -114,9 +151,7 @@
       <div class="robot" id="robot">
         <button class="robot__btn" id="askBtn" type="button" aria-haspopup="dialog" aria-expanded="false">
           <span class="visually-hidden">Open Ask Shounak (Jarvis)</span>
-          <svg class="robot__art" viewBox="0 0 320 400" role="img" aria-labelledby="robotTitle robotDesc">
-            <title id="robotTitle">Jarvis, the CRT assistant</title>
-            <desc id="robotDesc">A dimensional retro CRT desk robot with a scanline face that answers questions about Rajanya Sarker Shounak.</desc>
+          <svg class="robot__art" viewBox="0 0 320 400" aria-hidden="true">
             <defs>
               <linearGradient id="shellGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#4a463f"/>
@@ -301,7 +336,7 @@
       <h2 class="sticky__title" id="todoHeading">todo.txt</h2>
       <p class="sticky__kicker" id="todoKicker"></p>
     </header>
-    <div class="sticky__file" id="todoFile" role="list" aria-label="todo.txt contents"></div>
+    <div class="sticky__file" id="todoFile" role="group" aria-label="todo.txt contents"></div>
     <form class="sticky__add" id="todoAddForm" autocomplete="off">
       <label class="visually-hidden" for="todoAdd">Add a task</label>
       <input class="sticky__input" id="todoAdd" type="text" placeholder="+ add a task" autocomplete="off">
@@ -503,7 +538,26 @@
       <span class="world__path">~/shounak_os/lastcall</span>
     </div>
     <div class="world__body">
-      <div class="flap" id="flap"></div>
+      <div class="route" id="route">
+        <svg class="route__map" viewBox="0 0 600 170" aria-hidden="true">
+          <path class="route__way" id="routeWay" d="M22 150Q300 -70 578 150"/>
+          <path class="route__flown" id="routeFlown" d="M22 150Q300 -70 578 150"/>
+          <circle class="route__from" cx="22" cy="150" r="6"/>
+          <circle class="route__ring" cx="578" cy="150" r="7"/>
+          <circle class="route__to" cx="578" cy="150" r="7"/>
+          <g class="route__plane" id="routePlane"><path d="M23 0c0 2-2.500 3-6 3H6L-4 17h-4.500L-3 3h-11l-4.500 5.500H-22L-19.500 0-22-8.500h3.500L-14-3h11L-8.500-17H-4L6-3h11c3.500 0 6 1 6 3Z"/></g>
+        </svg>
+        <div class="route__names"><p id="routeFrom"></p><p class="route__status" id="routeStatus"></p><p id="routeTo"></p></div>
+      </div>
+      <div class="airfield" aria-hidden="true">
+        <svg viewBox="0 0 1440 190" preserveAspectRatio="xMidYMax slice">
+          <path class="airfield__hill" d="M0 98l130-24 100 14 170-38 150 34 190-24 170 30 210-38 170 28 150-20v130H0Z"/>
+          <path class="airfield__hill" d="M1118 120V34h-12l-8-22h64l-8 22h-12v86Z"/>
+          <path class="airfield__glass" d="M1104 17h52l-4 11h-44Z"/>
+          <path class="airfield__ground" d="M0 104h1440v86H0Z"/>
+        </svg>
+        <div class="airfield__lamps"></div>
+      </div>
       <div class="pass" id="pass">
         <div class="pass__stub">
           <p class="pass__label">Boarding pass</p>
@@ -544,7 +598,7 @@
      ==================================================================== -->
 <div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>
   <div class="ask__backdrop" data-close-ask></div>
-  <div class="ask__panel">
+  <div class="ask__panel" tabindex="-1">
     <header class="ask__head">
       <div class="ask__head-left">
         <div class="lights">
