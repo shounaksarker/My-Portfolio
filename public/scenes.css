@@ -94,7 +94,6 @@ html.lenis, html.lenis body { height: auto; }
 .road__far .road__line { stroke: var(--road-far); }
 .road__lamp { fill: var(--honey); }
 .road__lamp.is-cool { fill: var(--cream); }
-.road__poles { fill: var(--road-pole); }
 .road__pole { stroke: var(--road-pole); stroke-width: 10; fill: none; }
 .road__wire { stroke: var(--road-pole); stroke-width: 2.5; fill: none; }
 .road__sun {
@@ -209,13 +208,34 @@ html.lenis, html.lenis body { height: auto; }
     var(--paper-deep);
 }
 .world--projects .world__body { overflow-x: clip; }
-.proj__img { aspect-ratio: 16 / 10; object-position: top; }
+.proj__view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; container-type: size; }
+.proj__img { height: 100%; aspect-ratio: auto; object-position: top; }
+/* A whole page in the frame: it runs down slowly, and comes back quickly. */
+.proj__img--long { height: auto; transition: transform .9s cubic-bezier(.3, .7, .2, 1); }
+.proj__view.is-down .proj__img--long { transform: translateY(calc(100cqh - 100%)); transition: transform 5s cubic-bezier(.45, .05, .4, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .proj__view:hover .proj__img--long { transform: translateY(calc(100cqh - 100%)); transition: transform 5s cubic-bezier(.45, .05, .4, 1); }
+  .proj__view:hover .proj__hint { opacity: 0; }
+}
+.proj__run {
+  position: absolute; inset: 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 0 .8rem; border: 0; background: none; cursor: default;
+}
+.proj__run:focus-visible { outline-offset: -3px; }
+.proj__hint {
+  padding: .35rem .8rem; border-radius: 8px;
+  background: var(--card-ink); color: var(--cream);
+  font: 600 .8rem/1.4 var(--sans);
+  transition: opacity .3s;
+}
+.proj__view.is-down .proj__hint { opacity: 0; }
 @media (min-width: 901px) and (min-height: 700px) {
   .proj { position: sticky; top: calc(var(--menubar-h) + 64px); min-height: min(72vh, 660px); }
   .proj:nth-child(2) { top: calc(var(--menubar-h) + 80px); }
   .proj:nth-child(3) { top: calc(var(--menubar-h) + 96px); }
   /* The next card would lie over a link reached with the keyboard. */
-  .casebook:has(a:focus-visible) .proj { position: relative; top: 0; }
+  .casebook:has(:focus-visible) .proj { position: relative; top: 0; }
 }
 @media (max-width: 900px) {
   .proj, [data-theme="dusk"] .proj { grid-template-columns: minmax(0, 1fr); border-radius: 20px; }

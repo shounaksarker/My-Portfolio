@@ -56,8 +56,6 @@
           "Liberation Mono", monospace;
   --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
           Arial, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
-           Georgia, "Times New Roman", serif;
 
   /* display faces — one personality per world. Each has a plain fallback so
      the page still reads correctly if the webfont never arrives. */
@@ -96,7 +94,6 @@
   --world-6: #141210;
   --world-7: #141210;
   --world-8: #141210;
-  --world-9: #141210;
 }
 
 /* ======================================================================
@@ -136,7 +133,6 @@
   --amber-lit:   #ecdcfb;
   --amber-deep:  #9d7ab9;
   --amber-wash:  rgba(215, 185, 239, .14);
-  --lilac:       #d7b9ef;
 
   --ink:         #221f1b;
   --ink-soft:    #4b463d;
@@ -144,10 +140,6 @@
 
   --paper:       #f2ece0;
   --paper-deep:  #e7dfcf;
-
-  /* the violet that drives the glow and the grid */
-  --glow:        81, 64, 92;
-  --glow-soft:   51, 43, 64;
 
   /* per-section drift for the deep theme — each world gets a slightly
      different violet so the change is felt but not loud. The values stay
@@ -749,12 +741,6 @@ button { font: inherit; color: inherit; }
   z-index: 1;
 }
 
-.window__bar--paper, .world__bar--paper {
-  background: linear-gradient(180deg, #efe8da, #e2d9c8);
-  border-bottom-color: rgba(0, 0, 0, .22);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .5);
-}
-
 .window__title, .world__title {
   margin: 0;
   flex: 1 1 auto;
@@ -768,7 +754,6 @@ button { font: inherit; color: inherit; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.world__bar--paper .world__title { color: var(--ink); }
 
 /* Every world's title bar is written in the same hand. The owner asked
  * for them all to match the Education section's title, which reads as a
@@ -787,6 +772,11 @@ button { font: inherit; color: inherit; }
 }
 
 .window__title-icon { color: var(--amber); margin-right: .35rem; }
+.window__full {
+  padding: .3rem .1rem; border: 0; background: none; color: var(--bone-soft);
+  font: inherit; cursor: pointer; outline-offset: -2px;
+}
+.window__full:hover { color: var(--amber-lit); text-decoration: underline; text-underline-offset: 3px; }
 
 .window__bar-right, .world__path {
   flex: 0 1 auto;
@@ -799,7 +789,6 @@ button { font: inherit; color: inherit; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.world__bar--paper .world__path { color: var(--ink-faint); }
 
 /* ---- traffic lights ---- */
 .lights { display: inline-flex; gap: .42rem; flex: 0 0 auto; }
@@ -899,7 +888,6 @@ button { font: inherit; color: inherit; }
 .term__screen .t-cmd { color: var(--amber); font-weight: 600; }
 .term__screen .t-out { color: var(--bone); }
 .term__screen .t-dim { color: var(--bone-ghost); }
-.term__screen .t-err { color: #e08070; }
 .term__screen .t-c   { color: var(--amber); }
 .term__screen .t-link {
   color: var(--amber);
@@ -908,6 +896,44 @@ button { font: inherit; color: inherit; }
   text-decoration-thickness: 1px;
 }
 .term__screen .t-link:hover { color: var(--amber-lit); }
+
+/* A command printed in an answer, ready to press. */
+.t-run, .help__cmd { padding: 0; border: 0; background: none; color: var(--amber); font: inherit; text-align: left; cursor: pointer; }
+.t-run { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.t-run:hover { color: var(--amber-lit); }
+.help { display: grid; grid-template-columns: 9ch minmax(0, 1fr); margin-bottom: .35rem; }
+.help__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2ch; }
+.help__cmd { display: grid; grid-template-columns: 15ch minmax(0, 1fr); }
+.help__cmd span { overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+.help__note { color: var(--bone-soft); }
+.help__cmd:hover, .help__cmd:hover span,
+.term__option:hover, .term__option[aria-selected="true"], .term__option[aria-selected="true"] span {
+  background: var(--bone); color: var(--desk-deep);
+}
+
+/* `match`: a mark, the skill, and where it was used. */
+.match { display: grid; grid-template-columns: 2ch 18ch minmax(0, 1fr); }
+.match__yes { color: var(--amber); }
+
+/* ---- the list under the prompt ---- */
+.term__menu {
+  font-family: var(--mono);
+  font-size: clamp(.7rem, .66rem + .14vw, .77rem);
+  line-height: 1.48;
+}
+.term__option { display: grid; grid-template-columns: 22ch minmax(0, 1fr); cursor: pointer; }
+.term__option span { overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+.term__option:hover span { color: inherit; }
+.term__option-name { color: var(--amber); }
+.term__option-note, .term__more { color: var(--bone-ghost); }
+
+@media (max-width: 700px) {
+  /* No room for a note beside each command, and a finger needs more height. */
+  .help__list { display: flex; flex-wrap: wrap; gap: 0 2ch; }
+  .help__name, .help__cmd { display: block; padding: .28rem 0; }
+  .help__note { display: none; }
+  .term__option { grid-template-columns: 19ch minmax(0, 1fr); padding: .35rem 0; }
+}
 
 /* ---- inline input row: sits inside the terminal plate after output ---- */
 .term__inputrow {
@@ -1849,8 +1875,6 @@ button { font: inherit; color: inherit; }
 
 .museum { display: grid; gap: clamp(1.6rem, 3.4vw, 2.8rem); }
 
-.museum__block { border-top: 1px solid var(--desk-line); padding-top: 1.3rem; }
-.museum__block:first-child { border-top: 0; padding-top: 0; }
 .museum__label {
   margin: 0 0 1rem;
   font-family: var(--mono);
@@ -1894,15 +1918,6 @@ button { font: inherit; color: inherit; }
   /* The motion is done in script, so there is no CSS animation to sync
    * with the wrap. */
   transform: translate3d(0, 0, 0);
-}
-
-.carousel__hint {
-  margin: .9rem 0 0;
-  font-family: var(--mono);
-  font-size: .64rem;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  color: var(--bone-ghost);
 }
 
 .exhibit {
@@ -2253,14 +2268,6 @@ button { font: inherit; color: inherit; }
   transform: translateX(-50%) translateY(0);
 }
 
-/* the separator between groups */
-.dock__sep {
-  width: 1px;
-  align-self: stretch;
-  margin: .2rem .25rem;
-  background: rgba(var(--bone-rgb), .13);
-}
-
 @media (max-width: 700px) {
   .dock__item { width: 46px; }
   .dock__icon { width: 38px; height: 38px; }
@@ -2284,6 +2291,29 @@ button { font: inherit; color: inherit; }
     white-space: nowrap;
   }
   .dock__item.is-active .dock__label { color: var(--amber-lit); }
+}
+
+/* ---- the tour's status line, as `less` has one ---- */
+.tour {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 79;   /* under the dock, which stands on it */
+  display: flex; justify-content: space-between; gap: .2rem 3ch;
+  padding: .5rem clamp(1rem, 4vw, 3.2rem) calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  background: var(--desk-deep); color: var(--bone);
+  border-top: 1px solid var(--desk-line);
+  font-family: var(--mono); font-size: .78rem; line-height: 1.5;
+}
+.tour[hidden] { display: none; }
+.tour p { margin: 0; padding-block: .2rem; }
+.tour__at { color: var(--amber); font-weight: 700; margin-right: 1ch; }
+.tour__keys { flex: 0 0 auto; display: flex; gap: 2.4ch; }
+.tour button { padding: .2rem 0; margin-block: -.2rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tour button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tour kbd { padding: 0 .6ch; background: var(--bone); color: var(--desk-deep); font: inherit; }
+@media (max-width: 900px) {
+  .tour { flex-direction: column; padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)); }
+  .tour button { padding: .6rem 0; }
 }
 
 /* ======================================================================
@@ -2794,10 +2824,11 @@ body.is-held { overflow: hidden; }
 .workspace #terminal.is-minimized { visibility: hidden; }
 .workspace #terminal.is-max {
   position: fixed; inset: calc(var(--menubar-h) + 10px) var(--gut) auto;
-  width: auto; max-height: calc(100dvh - var(--menubar-h) - 100px);
+  width: auto; height: calc(100dvh - var(--menubar-h) - 100px);
+  display: flex; flex-direction: column;
   overflow: auto; border-radius: 10px; z-index: 91;
 }
-.workspace #terminal.is-max .term { height: clamp(175px, 58dvh, 700px); }
+.workspace #terminal.is-max .term { flex: 1 1 auto; height: auto; min-height: 120px; }
 .workspace .hero__headline { font-weight: 750; }
 .workspace .hero__eyebrow #heroEyebrow { color: #cfbd9b; }
 
@@ -2809,6 +2840,8 @@ body.is-held { overflow: hidden; }
   .workspace #terminal:not(.is-max) .term { height: 100px; }
 }
 .workspace #terminal:not(.is-max) .term:has(.term__line:nth-child(7)) { height: clamp(200px, 28dvh, 275px); }
+/* The help is few lines in the log, but tall ones, and is there to be read whole. */
+.workspace #terminal:not(.is-max) .term:has(.term__line.help) { height: clamp(266px, 28dvh, 275px); }
 @media (min-width: 701px) {
   .dock { overflow: visible; }
 }
@@ -2852,7 +2885,7 @@ body.is-held { overflow: hidden; }
 
 /* ---- on paper ---- */
 @media print {
-  .menubar, .dock-wrap, .skip-link, .hero__stage, .hero__actions, .window--terminal, .sticky, .road, .ask, .exp__rail,
+  .menubar, .dock-wrap, .tour, .skip-link, .hero__stage, .hero__actions, .window--terminal, .sticky, .road, .ask, .exp__rail,
   .world--workshop, .world--cat, .world__path, .lights, .orbit__core, #orbitRings, .moon__face, .board__traces,
   .exhibit--repeat, .pass__stamp { display: none !important; }
   *, *::before, *::after { box-shadow: none !important; transition: none !important; }

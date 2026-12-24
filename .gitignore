@@ -16,3 +16,6 @@ dist/
 # Local settings, with the API key in them
 .env
 .env.*
+
+# Private notes, kept on this machine only
+LOCAL_CONTENT_REVIEW.md

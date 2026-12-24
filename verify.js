@@ -285,10 +285,10 @@ function check(name, pass, detail) {
   check('terminal rejects path-traversal target', /unknown target/i.test(badOpen), 'refused');
 
   const badCmd = await termOut('rm -rf /');
-  check('terminal rejects unknown command', /not recognised/i.test(badCmd), 'refused');
+  check('terminal rejects unknown command', /command not found: rm/i.test(badCmd), 'refused');
 
   const evalCmd = await termOut('eval("alert(1)")');
-  check('terminal refuses eval-style input', /not recognised/i.test(evalCmd), 'refused');
+  check('terminal refuses eval-style input', /command not found: eval/i.test(evalCmd), 'refused');
 
   const catBad = await termOut('cat /etc/passwd');
   check('terminal cat refuses non-readme file', /no such file/i.test(catBad), 'refused');
@@ -561,7 +561,7 @@ function check(name, pass, detail) {
   check('the terminal shows suggestion chips', chips.found === true,
     `${(chips.labels || []).length} chips`);
 
-  const wantedChips = ['help', 'work', 'projects', 'ls', 'pwd', 'tree',
+  const wantedChips = ['help', 'work', 'projects', 'ls', 'pwd', 'tree', 'match', 'tour',
                        'whoami --verbose', 'open museum', 'cv', 'theme', 'clear'];
   for (const want of wantedChips) {
     check(`the "${want}" chip is offered`,
@@ -745,7 +745,7 @@ function check(name, pass, detail) {
     JSON.stringify(helpScroll));
   const helpText = await evalJS('document.getElementById("termScreen").innerText');
   check('help output does not repeat "available commands" header',
-    !/available commands/i.test(helpText) && /List every command/i.test(helpText),
+    !/available commands/i.test(helpText) && /this list, or one command/i.test(helpText),
     helpText.slice(0, 70).replace(/\n/g, ' '));
 
   /* Matched commands show the response directly without repeating the command word on the next line. */
@@ -812,6 +812,158 @@ function check(name, pass, detail) {
   check('the terminal suggests the rest of the line and the right arrow takes it',
     ghostText === 'seum' && ghostTaken === 'open museum', `"${ghostText}" → "${ghostTaken}"`);
   await evalJS(`document.getElementById('termInput').value=''; 1`);
+
+  /* ---------------- 3c-bis. the list, the way back from a mistake, help -- */
+  const lineIs = () => evalJS(`document.getElementById('termInput').value`);
+  const listed = () => evalJS(`JSON.stringify({open:!document.getElementById('termMenu').hidden,
+    rows:Array.from(document.querySelectorAll('.term__option')).map(function(r){return r.firstChild.textContent.trim();}),
+    on:(document.querySelector('.term__option[aria-selected="true"] span')||{}).textContent||''})`).then(JSON.parse);
+  const strike = async (key, code) => {
+    for (const type of ['keyDown', 'keyUp']) {
+      await ws.call('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code,
+        text: key === 'Enter' && type === 'keyDown' ? '\r' : undefined });
+    }
+  };
+  const typeFresh = async (text) => {
+    await evalJS(`(function(){var i=document.getElementById('termInput');i.value='';i.focus({preventScroll:true});return 1;})()`);
+    await ws.call('Input.insertText', { text });
+  };
+  await evalJS('window.terminal.cmdClear(); 1');
+  await typeFresh('pro');
+  const listPro = await listed();
+  await typeFresh('mus');
+  const listMus = await listed();
+  check('typing lists the commands that fit, and places too',
+    listPro.open && listPro.rows.join() === 'projects,open projects' && listMus.rows.join() === 'open museum',
+    `${listPro.rows.join()} | ${listMus.rows.join()}`);
+  const listSeen = await evalJS(`(function(){var m=document.getElementById('termMenu').getBoundingClientRect(),
+    t=document.querySelector('#terminal .term').getBoundingClientRect(); return m.top>=t.top-1 && m.bottom<=t.bottom+1;})()`);
+  check('the list is in view under the prompt', listSeen === true);
+
+  await typeFresh('theme ');
+  await strike('ArrowDown', 40);
+  const firstOn = (await listed()).on;
+  await strike('Escape', 27);
+  const escaped = await listed();
+  check('the arrows choose from the list, and Escape closes it and leaves the line',
+    firstOn === 'theme charcoal' && !escaped.open && (await lineIs()) === 'theme ', `${firstOn}, open=${escaped.open}`);
+  await typeFresh('cat ');
+  await strike('Tab', 9);
+  await strike('ArrowDown', 40);
+  await strike('Enter', 13);
+  await sleep(150);
+  const ranFromList = await evalJS('document.getElementById("termScreen").innerText');
+  check('Tab goes into the list and Enter runs the chosen line',
+    /cat todo\.txt/.test(ranFromList) && (await lineIs()) === '' && !(await listed()).open, ranFromList.trim().split('\n')[0]);
+
+  const wrong = {};
+  for (const [typed, want] of [['projcts', 'projects'], ['cd museam', 'open museum'], ['sl', 'ls'], ['theme lihgt', 'theme light'],
+    ['open skils', 'open skills'], ['work devfrm', 'work devfirm'], ['help opn', 'help open'], ['vim readme.txt', 'cat readme.txt'],
+    ['is shounak good at react?', 'ask is shounak good at react?'], ['shounak ki react pare', 'ask shounak ki react pare'], ['hi', 'help'], ['qwerty', 'help']]) {
+    await termOutFresh(typed);
+    const offered = await evalJS(`(document.querySelector('#termScreen .t-run')||{}).textContent || ''`);
+    if (offered !== want) wrong[typed] = offered;
+  }
+  check('a slip, a habit from another shell or a question gets the right line to press',
+    Object.keys(wrong).length === 0, JSON.stringify(wrong));
+  check('a question is only offered to Jarvis, never sent by itself', await evalJS(`document.getElementById('ask').hidden === true`));
+  await termOutFresh('projcts');
+  await evalJS(`document.querySelector('#termScreen .t-run').click(); 1`);
+  await sleep(150);
+  check('pressing the suggestion runs it', /FinTracker/.test(await evalJS('document.getElementById("termScreen").innerText')));
+
+  await termOutFresh('help');
+  const helpFit = JSON.parse(await evalJS(`(function(){
+    var t=document.querySelector('#terminal .term'), rows=Array.from(document.querySelectorAll('.help__cmd'));
+    return JSON.stringify({needs:document.getElementById('termScreen').offsetHeight, has:t.clientHeight, lines:rows.length,
+      cut:rows.filter(function(r){return Array.from(r.children).some(function(c){return c.scrollWidth>c.clientWidth+1;});}).length});})()`));
+  check('help fits the terminal without scrolling, with every line whole',
+    helpFit.needs <= helpFit.has && helpFit.lines === 18 && helpFit.cut === 0, JSON.stringify(helpFit));
+  await evalJS(`document.querySelector('.help__cmd[data-run="open "]').click(); 1`);
+  const helpOpen = await listed();
+  check('a help line that needs a target puts it on the prompt and lists them',
+    (await lineIs()) === 'open ' && helpOpen.rows.length === 6 && helpOpen.rows[0] === 'open fintracker', helpOpen.rows.join());
+  check('"help open" explains that one command', /project or a section of this page/.test(await termOutFresh('help open')));
+
+  await evalJS(`document.getElementById('termFull').click(); 1`);
+  await sleep(100);
+  const full = JSON.parse(await evalJS(`(function(){var r=document.getElementById('terminal').getBoundingClientRect(), d=document.querySelector('.dock').getBoundingClientRect();
+    return JSON.stringify({tall:Math.round(r.height), clear:r.bottom<=d.top, says:document.getElementById('termFull').textContent});})()`));
+  await evalJS(`document.getElementById('termFull').click(); 1`);
+  check('"full screen" fills the window above the dock, and gives it back',
+    full.tall > 600 && full.clear && full.says === 'exit full screen' &&
+    await evalJS(`!document.getElementById('terminal').classList.contains('is-max') && document.getElementById('termFull').textContent === 'full screen'`),
+    JSON.stringify(full));
+  await evalJS(`document.getElementById('termInput').value=''; 1`);
+
+  /* ---------------- 3c-ter. match and tour ---------------- */
+  const matched = async (line) => {
+    await termOutFresh(line);
+    return JSON.parse(await evalJS(`JSON.stringify(Array.from(document.querySelectorAll('.match')).map(function(r){
+      return Array.from(r.children).map(function(c){return c.textContent;}).join('|');}))`));
+  };
+  const asList = await matched('match react 19, nextjs, ts, sql, kubernetes');
+  check('match knows a skill by its other names, and says where it was used',
+    asList.length === 5 && /^✓\|React\|Pathao, Devfirm/.test(asList[0]) && /^✓\|Next\.js\|/.test(asList[1]) &&
+    /^✓\|TypeScript\|Pathao/.test(asList[2]) && /^✓\|MySQL\|FinTracker/.test(asList[3]), asList.join(' / ').slice(0, 160));
+  check('match is plain about a skill that is not on the site', /^–\|kubernetes\|not on this site/.test(asList[4]), asList[4]);
+  const asPost = await matched('match We need 3+ years of React and TypeScript, strong SQL, experience with CI/CD and AWS');
+  check('match reads the line of a job post',
+    asPost.map((r) => r.split('|').slice(0, 2).join('')).join() === '✓React,✓TypeScript,✓MySQL,✓CI/CD,–AWS', asPost.map((r) => r.split('|')[1]).join());
+  const unsaid = JSON.parse(await evalJS(`(function(){
+    var known=window.terminal.knownSkills(), page=JSON.stringify([PUBLIC_CONTENT.skills,PUBLIC_CONTENT.experience,PUBLIC_CONTENT.projects,PUBLIC_CONTENT.orbit]);
+    return JSON.stringify(Object.keys(known).filter(function(k){
+      return page.indexOf('"'+known[k].name+'"')===-1 || !window.terminal.whereUsed(known[k]);}));})()`));
+  check('match claims no skill the page does not name, and has a place or a note for each', unsaid.length === 0 , unsaid.join());
+  await typeFresh('match react, ty');
+  const nextSkill = await listed();
+  await strike('Tab', 9);
+  check('the list goes on after a comma in match',
+    nextSkill.rows.join() === 'TypeScript' && (await lineIs()) === 'match react, TypeScript', `${nextSkill.rows.join()} -> ${await lineIs()}`);
+  await evalJS(`document.getElementById('termInput').value=''; 1`);
+
+  const tourIs = () => evalJS(`(function(){var t=document.getElementById('tour'), d=document.querySelector('.dock').getBoundingClientRect();
+    return JSON.stringify({on:!t.hidden, says:t.innerText.replace(/\\s+/g,' ').trim(), at:document.activeElement.id,
+      clear:document.querySelector('.tour__keys').getBoundingClientRect().bottom<=d.top+1,
+      lands:Math.round((document.getElementById(document.activeElement.id)||document.body).getBoundingClientRect().top)});})()`).then(JSON.parse);
+  const scrollRests = async () => {
+    for (let last = -1, n = 0; n < 30; n++) {
+      const y = await evalJS('Math.round(scrollY)');
+      if (y === last) return;
+      last = y;
+      await sleep(150);
+    }
+  };
+  await evalJS(`Array.from(document.querySelectorAll('#termSuggest button')).find(function(b){return b.textContent==='tour';}).click(); 1`);
+  await sleep(200); await scrollRests();
+  const stop1 = await tourIs();
+  check('tour goes to the first stop and says which keys there are',
+    stop1.on && stop1.at === 'experience' && Math.abs(stop1.lands) < 120 && stop1.clear && /tour 1\/7 experience.*n next: projects.*q quit/.test(stop1.says),
+    JSON.stringify(stop1).slice(0, 220));
+  await strike('n', 78); await sleep(200); await scrollRests();
+  const stop2 = await tourIs();
+  await strike('b', 66); await sleep(200); await scrollRests();
+  const stopBack = await tourIs();
+  check('n goes on and b goes back', stop2.at === 'projects' && /2\/7/.test(stop2.says) && stopBack.at === 'experience' && /1\/7/.test(stopBack.says),
+    `${stop2.at}, ${stopBack.at}`);
+  await strike('q', 81);
+  check('q ends the tour where the reader is', !(await tourIs()).on && (await tourIs()).at === 'experience');
+  const tourWalk = [];
+  await evalJS('App.tour(); 1');
+  for (let n = 0; n < 7; n++) {
+    tourWalk.push((await tourIs()).at);
+    await evalJS(`document.getElementById('tourNext').click(); 1`);
+  }
+  await sleep(200); await scrollRests();
+  check('the tour visits all seven sections and ends at the terminal',
+    tourWalk.join() === 'experience,projects,skills,education,workshop,museum,lastcall' && !(await tourIs()).on && (await tourIs()).at === 'termInput',
+    tourWalk.join());
+  await evalJS('App.tour(); 1');
+  await evalJS(`document.getElementById('termInput').focus({preventScroll:true}); 1`);
+  await strike('n', 78);
+  check('the tour leaves the letters alone while the visitor types', /1\/7/.test((await tourIs()).says));
+  await evalJS(`document.getElementById('tourQuit').click(); document.getElementById('termInput').value=''; window.scrollTo({top:0,behavior:'instant'}); 1`);
+  await scrollRests();
 
   /* ---------------- 3d. the Lab is gone ---------------- */
   check('the Lab and its commands are gone',
@@ -1501,6 +1653,10 @@ function check(name, pass, detail) {
   let looseLimit = 0;
   for (let n = 1; n <= 14 && !looseLimit; n++) if ((await post({ question: `with no store, question ${n} about his job` })).json.error === 'limit') looseLimit = n;
   check('server: with the store down, Jarvis still answers and still has a limit', looseLimit === 11, `stopped at question ${looseLimit}`);
+  /* The server counts by the clock's minute, so a burst sent as one minute
+   * turns into the next is two half bursts. Let it start in a fresh one. */
+  const leftInMinute = 60000 - Date.now() % 60000;
+  if (leftInMinute < 5000) await sleep(leftInMinute + 50);
   let floodedAt = 0;
   const callsBefore = upstreamSaw.length;
   for (let n = 1; n <= 40 && !floodedAt; n++) if ((await post({ question: 'who is he' }, { 'X-Real-IP': '203.0.113.10' })).status === 429) floodedAt = n;
@@ -1520,6 +1676,9 @@ function check(name, pass, detail) {
     await sleep(900);
   };
   const press = async (id) => {
+    /* The window travels when it changes size. On a busy machine it can still
+     * be on its way, and a press on where a light was would miss it. */
+    for (let n = 0; n < 20 && await evalJS(`document.querySelector('.ask__panel').getAnimations().length > 0`); n++) await sleep(100);
     const at = JSON.parse(await evalJS(`(function(){var b=document.getElementById('${id}').getBoundingClientRect();
       return JSON.stringify([b.left+b.width/2,b.top+b.height/2]);})()`));
     for (const type of ['mousePressed', 'mouseReleased']) await ws.call('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
@@ -1567,8 +1726,9 @@ function check(name, pass, detail) {
   await press('askLightClose');
   const shut = await jarvisWin();
   await wheelAt(300, 400, 300);
+  const scrolled = (await jarvisWin()).page;
   check('the red button closes Jarvis and the page scrolls again',
-    !shut.open && (await jarvisWin()).page !== shut.page);
+    !shut.open && scrolled !== shut.page, `open=${shut.open}, page ${shut.page} -> ${scrolled}`);
   await evalJS('window.Jarvis.open(); 1');
   await sleep(300);
 
@@ -2435,6 +2595,35 @@ function check(name, pass, detail) {
     Array.isArray(projImgs) && projImgs.length > 0 &&
     projImgs.every((p) => p.ok && !!p.alt && p.alt.length > 10),
     Array.isArray(projImgs) ? JSON.stringify(projImgs.map((p) => p.ok)) : 'none');
+
+  /* A whole page in a frame has to be reachable to its last row. */
+  const longShot = () => evalJS(`(function(){
+    var v=document.querySelector('.proj__img--long').parentNode, i=v.firstChild, f=v.getBoundingClientRect(), r=i.getBoundingClientRect();
+    return JSON.stringify({top:Math.round(r.top-f.top), end:Math.round(r.bottom-f.bottom), tall:r.height/f.height,
+      wide:Math.abs(r.width-f.width)<2, x:f.left+f.width/2, y:f.top+f.height/2, down:v.classList.contains('is-down'), hint:getComputedStyle(v.querySelector('.proj__hint')).opacity});})()`).then(JSON.parse);
+  /* The cards are sticky: seen from below, the first one is in place but under
+   * the others. The page's own way of going there knows that. */
+  await evalJS(`App.visit('#' + document.querySelector('.proj__img--long').closest('.proj').id); 1`);
+  await sleep(2600);
+  await ws.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+  await sleep(1000);
+  const shotRest = await longShot();
+  await ws.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: shotRest.x, y: shotRest.y });
+  await sleep(5400);
+  const shotOver = await longShot();
+  await ws.call('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+  await sleep(1200);
+  const shotBack = await longShot();
+  check('the FinTracker picture starts at the top of the page and runs to its end under the mouse',
+    shotRest.wide && shotRest.tall > 2 && shotRest.top === 0 && shotRest.hint === '1' &&
+    Math.abs(shotOver.end) <= 1 && shotOver.hint === '0' && shotBack.top === 0, JSON.stringify([shotRest.top, shotOver.end, shotBack.top]));
+  await evalJS(`document.querySelector('.proj__run').click(); 1`);
+  await sleep(5400);
+  const shotKey = await longShot();
+  await evalJS(`document.querySelector('.proj__run').click(); 1`);
+  await sleep(1100);
+  check('pressing it without a mouse does the same, and pressing again goes back',
+    shotKey.down && Math.abs(shotKey.end) <= 1 && (await longShot()).top === 0, JSON.stringify([shotKey.end, shotKey.down]));
 
   /* The image must sit to the right of the text on a wide screen. */
   const projSide = await evalJS(
@@ -4479,9 +4668,9 @@ function check(name, pass, detail) {
 
   /* ---------------- 12. private files are not served ---------------- */
   const privatePaths = [
-    '/LOCAL_CONTENT_REVIEW.md', '/README.md', '/serve.js', '/verify.js', '/api/ask.js', '/api/_store.js', '/api/ask', '/.env', '/%2eenv', '/.gitignore',
-    '/public-content.js/../LOCAL_CONTENT_REVIEW.md',
-    '/../LOCAL_CONTENT_REVIEW.md'
+    '/AGENTS.md', '/README.md', '/serve.js', '/verify.js', '/api/ask.js', '/api/_store.js', '/api/ask', '/.env', '/%2eenv', '/.gitignore',
+    '/public-content.js/../AGENTS.md',
+    '/../AGENTS.md'
   ];
   const served = [];
   for (const p of privatePaths) {

@@ -9,8 +9,8 @@
         the .env file next to this one.
 
    Only the exact files listed below are ever served. A plain static server
-   would hand out everything in the folder, including .env and the private
-   notes in LOCAL_CONTENT_REVIEW.md. A new file in public/ must be added here.
+   would hand out everything in the folder, including .env. A new file in
+   public/ must be added here.
 
    Options: --port 5500  --host 127.0.0.1  (this machine only, by default)
    ========================================================================== */
@@ -44,8 +44,6 @@ var ALLOWED_FILES = [
   /* Project cards: screenshots of the live apps, and the illustrations. */
   '/assets/shot-fintracker.jpg',
   '/assets/shot-prizebond.jpg',
-  '/assets/project-fintracker.svg',
-  '/assets/project-prizebond.svg',
   '/assets/project-eseba.svg',
   /* The picture shown with a shared link. */
   '/assets/share.jpg',

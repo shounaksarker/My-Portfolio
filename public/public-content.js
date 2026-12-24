@@ -4,8 +4,8 @@
  * THE SINGLE SOURCE OF TRUTH for this site.
  *
  * Every piece of site copy, every link, every piece of public data, and every
- * Jarvis answer lives here. Nothing below is fetched from a network API and
- * nothing requires a paid service or an API key.
+ * hand-written Jarvis answer lives here. Jarvis's AI answers, in api/ask.js,
+ * take their facts from this file too.
  *
  * EDITING THIS FILE IS THE ONLY THING YOU NEED TO DO to update the site.
  *   - change a string  -> it changes on the page
@@ -16,8 +16,7 @@
  * only renders what it finds here. If a value is missing, the page shows an
  * honest placeholder instead of inventing content.
  *
- * See README.md section "Editing the content" and LOCAL_CONTENT_REVIEW.md for
- * items that still need a human decision.
+ * See README.md section "Editing the content".
  * ---------------------------------------------------------------------------
  */
 
@@ -233,7 +232,7 @@ window.PUBLIC_CONTENT = {
         {
           label: 'BNPL & Pathao Points',
           detail:
-            'Redesigned the BNPL and Pathao Points UI for clarity and ' +
+            'Redesigned the Buy Now Pay Later (BNPL) and Pathao Points UI for clarity and ' +
             'accessibility on high-traffic modules.',
         },
       ],
@@ -380,9 +379,14 @@ window.PUBLIC_CONTENT = {
         'same build that passes the checks is the one that gets deployed.',
       stack: ['Next.js', 'Express', 'MySQL', 'Charts', 'Docker', 'CI/CD'],
       image: 'assets/shot-fintracker.jpg',
+      /* The whole dashboard in one tall picture. `imageLong` lets it run
+       * through its frame, from the balance down to the yearly chart. The
+       * account in it is a test account. */
+      imageLong: true,
       imageAlt:
-        'The FinTracker sign-in page, with a Try Demo button for exploring ' +
-        'the app without an account.',
+        'The FinTracker dashboard for a test account: the available balance, ' +
+        'wallets, recent transactions, budgets, an expense chart, and Advanced ' +
+        'Analytics with income and expense for every month of the year.',
       /* No repository link. The public GitHub profile was checked and this
        * project has no public repository of its own, so pointing a
        * "Repository" link at the profile would misrepresent it. The live
@@ -521,9 +525,8 @@ window.PUBLIC_CONTENT = {
   /* =======================================================================
    * 7. EDUCATION
    * ---------------------------------------------------------------------
-   * NOTE: The CV says 2023. The older public portfolio says 2018–2021.
-   * The inconsistency is recorded in LOCAL_CONTENT_REVIEW.md and is NOT
-   * silently resolved here. `sourceNote` states it honestly on the page.
+   * The course ended in 2021 and the degree was awarded in 2023, after the
+   * pandemic delayed the final exams. `sourceNote` tells Jarvis why.
    * ===================================================================== */
   education: {
     /* `degree` is the short form that gets the big display type, and
@@ -656,7 +659,6 @@ window.PUBLIC_CONTENT = {
    * Edits live in the browser tab only.
    * ===================================================================== */
   todo: {
-    fileName: 'todo.txt',
     kicker: 'A plain file, kept in plain sight.',
     description:
       'The todo.txt format: one task per line, an optional A/B/C priority key, ' +
@@ -830,6 +832,8 @@ window.PUBLIC_CONTENT = {
       'ls',
       'pwd',
       'tree',
+      'match',
+      'tour',
       'whoami --verbose',
       'open museum',
       'cv',
@@ -904,96 +908,195 @@ window.PUBLIC_CONTENT = {
     commands: [
       {
         name: 'help',
-        args: '',
-        description: 'List every command this terminal accepts.',
+        short: 'this list, or one command',
+        args: '[command]',
+        description: 'List every command this terminal accepts. With a command, explain that one.',
       },
       {
         name: 'whoami',
+        short: 'who this is',
         args: '[--verbose]',
         description: 'Who this workstation belongs to. --verbose adds the full profile.',
       },
       {
         name: 'ls',
+        short: 'what is on this site',
         args: '',
         description: 'List what is on this site.',
       },
       {
         name: 'pwd',
+        short: 'where you are',
         args: '',
         description: 'Print the working directory.',
       },
       {
         name: 'tree',
+        short: 'the site, drawn as a tree',
         args: '',
         description: 'Show the site as a tree.',
       },
       {
         name: 'experience',
+        short: 'every role, in detail',
         args: '',
         description: 'Roles, dates and what was actually built in each.',
       },
       {
         name: 'work',
+        short: 'the roles, in short',
         args: '[role]',
         description: 'Show the roles. With a role id, open that one.',
       },
       {
         name: 'projects',
+        short: 'what Shounak has built',
         args: '',
         description: 'Selected projects with stack and links.',
       },
       {
         name: 'open',
+        short: 'go to part of the site',
         args: '<target>',
         description: 'Open a project or a section of this page.',
       },
       {
         name: 'skills',
+        short: 'the tools, by area',
         args: '',
         description: 'Skills by area, with a note on what each area is for.',
       },
       {
+        name: 'match',
+        short: 'check skills for a job',
+        args: '<skills>',
+        description:
+          'Check the skills a job needs against this site: which ones Shounak has used, and ' +
+          'where. Put commas between them, or paste the line from the job post.',
+      },
+      {
+        name: 'tour',
+        short: 'be shown around the site',
+        args: '',
+        description: 'Go through the site one section at a time. n goes on, b goes back, q quits.',
+      },
+      {
         name: 'contact',
+        short: 'email, GitHub, LinkedIn',
         args: '',
         description: 'Email, GitHub and LinkedIn.',
       },
       {
         name: 'cv',
+        short: 'the résumé, as a PDF',
         args: '',
         description: 'Open the résumé (PDF) in a new tab.',
       },
       {
         name: 'resume',
+        short: 'the same as cv',
         args: '',
         description: 'Alias for cv — open the résumé (PDF) in a new tab.',
       },
       {
         name: 'cat',
+        short: 'read a file',
         args: '<file>',
         description: 'Read readme.txt, todo.txt or cv.txt.',
       },
       {
         name: 'theme',
+        short: 'change the colours',
         args: '[name]',
         description: 'Switch the desk theme: charcoal, deep or light.',
       },
       {
         name: 'ask',
+        short: 'ask Jarvis, the assistant',
         args: '[question]',
         description: 'Ask Shounak a question, in English, Bangla or Banglish.',
       },
       {
         name: 'clear',
+        short: 'empty the screen',
         args: '',
         description: 'Clear the terminal.',
       },
     ],
-    unknownCommand:
-      'command not recognised: {input}\n\nthis shell accepts a fixed list only. ' +
-      'type "help" to see it. nothing is executed — this terminal never runs ' +
-      'shell code.',
-    catUnknown:
-      'cat: {input}: no such file\n\nthe files here are readme.txt, todo.txt and cv.txt.',
+    /* `help` prints these, and leaves `resume` out as it is only an alias. */
+    helpGroups: [
+      { name: 'shounak', commands: ['whoami', 'work', 'experience', 'projects', 'skills', 'match', 'contact', 'cv'] },
+      { name: 'site', commands: ['tour', 'open', 'cat', 'ls', 'tree', 'pwd'] },
+      { name: 'shell', commands: ['ask', 'theme', 'help', 'clear'] },
+    ],
+    helpNote: 'click a line to run it, or type it. nothing typed here runs as shell code.',
+    /* What a line that is no command gets back. */
+    unknown: {
+      notFound: 'zsh: command not found: {input}',
+      meant: 'did you mean ',
+      question: 'that reads like a question. try ',
+      help: ' lists what works here.',
+      sudo: 'visitor is not in the sudoers file.',
+      hello: 'hello. ',
+    },
+    greetings: ['hi', 'hello', 'hey', 'salam', 'yo'],
+    /* First words that open a question, in English and in Banglish. */
+    questionWords: ['who', 'what', 'where', 'when', 'why', 'how', 'is', 'are', 'does', 'do', 'did', 'can',
+                    'could', 'has', 'have', 'will', 'would', 'should', 'tell', 'explain', 'shounak',
+                    'ki', 'kothay', 'keno', 'kobe', 'kivabe', 'kemon', 'apni', 'tumi'],
+    /* `match`: what it says, and the other names a skill goes by. The skills
+     * and where they were used come from the roles, the projects and the
+     * orbit above, so nothing is claimed here that is not on the page. */
+    match: {
+      usage: 'match: give it the skills a job needs. for example:',
+      example: 'match react, typescript, mysql',
+      all: 'all of these are on this site.',
+      some: 'found on this site: {n} of {all}.',
+      none: 'none of these are on this site.',
+      loose: 'skills from that text which are on this site:',
+      missing: 'not on this site. worth asking about.',
+      nothing: 'no skill recognised in that. put commas between them.',
+      aliases: {
+        js: 'javascript', es: 'javascript', ts: 'typescript', node: 'node.js', express: 'express.js',
+        'react.js': 'react', vue: 'vue.js', next: 'next.js', tailwind: 'tailwind css', tailwindcss: 'tailwind css', sql: 'mysql',
+        rest: 'rest apis', 'rest api': 'rest apis', restful: 'rest apis', api: 'rest apis', apis: 'rest apis',
+        ci: 'ci/cd', cicd: 'ci/cd', 'ci cd': 'ci/cd', 'html5 apis': 'html',
+        responsive: 'responsive design', 'responsive css': 'responsive design', gps: 'gps interpolation',
+        'android bridge': 'android js bridge', 'firebase auth': 'firebase', 'chart': 'charts',
+        'server side rendering': 'ssr', 'server-side rendering': 'ssr', 'backend for frontend': 'bff',
+      },
+      /* Words of a job post that are no skill. */
+      filler: ['a', 'an', 'the', 'and', 'or', 'with', 'in', 'of', 'to', 'for', 'on', 'we', 'need', 'needs', 'must', 'have',
+               'is', 'are', 'years', 'year', 'strong', 'good', 'solid', 'experience', 'experienced', 'knowledge', 'skills',
+               'skill', 'using', 'plus', 'etc', 'like', 'such', 'as', 'developer', 'engineer', 'senior', 'junior'],
+    },
+    /* `tour`: the stops, in the order of the page. */
+    tour: {
+      start: 'seven stops, one at a time. n goes on, b goes back, q quits.',
+      keys: { next: 'next: ', back: 'back', quit: 'quit', done: 'back to the terminal' },
+      stops: [
+        { anchor: '#experience', name: 'experience', says: 'At Pathao since December 2023, now as Software Engineer II. Scroll to drive past every role.' },
+        { anchor: '#projects', name: 'projects', says: 'Three full-stack projects, two of them live.' },
+        { anchor: '#skills', name: 'skills', says: 'Twenty-five tools. Press one to see where it was used.' },
+        { anchor: '#education', name: 'education', says: 'SSC, HSC, and a B.Sc. in electronics and communication engineering.' },
+        { anchor: '#workshop', name: 'workshop', says: 'Three small tools that work: Base64, JSON and regex.' },
+        { anchor: '#museum', name: 'museum', says: 'Five certificates and one recognition.' },
+        { anchor: '#lastcall', name: 'contact', says: 'Email, GitHub, LinkedIn and the résumé. Email is the fastest.' },
+      ],
+    },
+    /* Habits from other shells, and the words a visitor tries first. */
+    habits: {
+      cd: 'open', man: 'help', ll: 'ls', la: 'ls', sl: 'ls', dir: 'ls', cls: 'clear', reset: 'clear',
+      vim: 'cat', vi: 'cat', nano: 'cat', less: 'cat', more: 'cat', head: 'cat', tail: 'cat',
+      about: 'whoami', bio: 'whoami', who: 'whoami', me: 'whoami',
+      jobs: 'work', career: 'experience', roles: 'work', stack: 'skills', tech: 'skills', tools: 'skills',
+      hire: 'contact', email: 'contact', mail: 'contact', github: 'contact', linkedin: 'contact',
+      pdf: 'cv', download: 'cv', apps: 'projects', portfolio: 'projects',
+      certificates: 'open museum', certs: 'open museum',
+      fit: 'match', requirements: 'match', start: 'tour', guide: 'tour', demo: 'tour',
+      jarvis: 'ask', ai: 'ask', chat: 'ask', dark: 'theme deep', color: 'theme', colors: 'theme',
+    },
+    catUnknown: 'cat: {input}: no such file',
   },
 
   /* =======================================================================

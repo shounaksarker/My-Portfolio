@@ -100,13 +100,73 @@
     target.focus({ preventScroll: true });
   }
 
+  /* ---- tour ---- */
+  /* Typing `tour` walks the visitor through the page, one section at a time.
+   * It never moves on by itself: the reader says when, with a key or a press. */
+  var tourAt = -1;
+
+  function goOnTour(at) {
+    var T = C.terminal.tour;
+    if (at >= T.stops.length) { endTour(); openApp('terminal'); return; }
+    tourAt = Math.max(0, at);
+    var stop = T.stops[tourAt];
+    var after = T.stops[tourAt + 1];
+    $('tour').hidden = false;
+    setText('tourAt', 'tour ' + (tourAt + 1) + '/' + T.stops.length + ' ' + stop.name);
+    setText('tourSays', stop.says);
+    labelKey('tourNext', 'n', after ? T.keys.next + after.name : T.keys.done);
+    $('tourBack').hidden = tourAt === 0;
+    visit(stop.anchor);
+  }
+
+  function labelKey(id, key, label) {
+    clear($(id));
+    $(id).appendChild(el('kbd', '', key));
+    $(id).appendChild(document.createTextNode(' ' + label));
+  }
+
+  function endTour() {
+    if (tourAt === -1) return;
+    /* A reader who quit with the button keeps their place in the page. */
+    var section = document.querySelector(C.terminal.tour.stops[tourAt].anchor);
+    if ($('tour').contains(document.activeElement)) section.focus({ preventScroll: true });
+    tourAt = -1;
+    $('tour').hidden = true;
+  }
+
+  function initTour() {
+    var keys = C.terminal.tour.keys;
+    labelKey('tourNext', 'n', keys.done);
+    labelKey('tourBack', 'b', keys.back);
+    labelKey('tourQuit', 'q', keys.quit);
+    $('tourNext').addEventListener('click', function () { goOnTour(tourAt + 1); });
+    $('tourBack').addEventListener('click', function () { goOnTour(tourAt - 1); });
+    $('tourQuit').addEventListener('click', endTour);
+  }
+
+  /* True when the key was one of the tour's. */
+  function tourKey(key) {
+    if (tourAt === -1) return false;
+    if (key === 'n') goOnTour(tourAt + 1);
+    else if (key === 'b') goOnTour(tourAt - 1);
+    else if (key === 'q' || key === 'Escape') endTour();
+    else return false;
+    return true;
+  }
+
   /* A terminal over the whole screen would hide whatever was just opened. */
   function restoreTerminal() {
     var win = $('terminal');
     if (!win || !win.classList.contains('is-max')) return false;
-    win.classList.remove('is-max');
-    $('termMax').setAttribute('aria-label', 'Maximize Terminal');
+    maximizeTerminal(false);
     return true;
+  }
+
+  /* The green light does this too, but only those who know a Mac try it. */
+  function maximizeTerminal(on) {
+    $('terminal').classList.toggle('is-max', on);
+    $('termMax').setAttribute('aria-label', on ? 'Restore Terminal' : 'Maximize Terminal');
+    $('termFull').textContent = on ? 'exit full screen' : 'full screen';
   }
 
   /* Jump to a world so that its own title bar lands exactly where it
@@ -662,12 +722,33 @@
         img.loading = 'lazy';
         img.width = 320;
         img.height = 240;
-        fig.appendChild(img);
+        var view = el('div', 'proj__view');
+        view.appendChild(img);
+        if (p.imageLong) view.appendChild(runButton(view, img, p.title));
+        fig.appendChild(view);
         card.appendChild(fig);
       }
 
       list.appendChild(card);
     }
+  }
+
+  /* A picture taller than its frame runs down to its end under the mouse. A
+   * finger, the keyboard and reduced motion get there by pressing it. */
+  function runButton(view, img, title) {
+    var byMouse = global.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)');
+    img.classList.add('proj__img--long');
+    var button = el('button', 'proj__run');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Show the rest of the ' + title + ' page');
+    button.setAttribute('aria-pressed', 'false');
+    button.appendChild(el('span', 'proj__hint', 'See the whole page'));
+    button.addEventListener('click', function (e) {
+      /* The mouse is already there; its click would pin the picture down. */
+      if (byMouse.matches && e.detail) return;
+      button.setAttribute('aria-pressed', String(view.classList.toggle('is-down')));
+    });
+    return button;
   }
 
   /* ================================================================== */
@@ -1741,7 +1822,7 @@
      * text selection alone. */
     win.addEventListener('click', function (e) {
       if (isClosed() || isMinimized()) return;
-      if (e.target && e.target.closest && e.target.closest('a, button')) return;
+      if (e.target && e.target.closest && e.target.closest('a, button, .term__menu')) return;
       var sel = global.getSelection ? global.getSelection() : null;
       if (sel && String(sel)) return;
       if (document.activeElement !== input) {
@@ -1753,15 +1834,99 @@
       e.preventDefault();
       var value = input.value;
       input.value = '';
+      closeMenu();
       term.pushHistory(value);
       term.run(value);
+    });
+
+    /* ---- the list under the prompt ---- */
+    /* Like zsh's own: plain lines, the chosen one in reverse. Typing opens
+     * it; the arrows, Tab or the mouse choose from it. */
+    var menu = $('termMenu');
+    var MENU_ROWS = 6;
+    var offers = [];
+    var chosen = -1;
+
+    function closeMenu() {
+      offers = [];
+      choose(-1);
+      clear(menu);
+      menu.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+    }
+    function choose(at) {
+      chosen = at;
+      Array.prototype.forEach.call(menu.querySelectorAll('.term__option'), function (row, i) {
+        row.setAttribute('aria-selected', i === at ? 'true' : 'false');
+      });
+      if (at === -1) input.removeAttribute('aria-activedescendant');
+      else input.setAttribute('aria-activedescendant', 'termOption' + at);
+    }
+    function openMenu() {
+      var all = term.matches(input.value);
+      closeMenu();
+      if (!all.length) return;
+      offers = all.slice(0, MENU_ROWS);
+      offers.forEach(function (offer, i) {
+        var row = el('div', 'term__option');
+        row.id = 'termOption' + i;
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', 'false');
+        row.appendChild(el('span', 'term__option-name', offer.label || offer.text));
+        row.appendChild(el('span', 'term__option-note', offer.note));
+        row.addEventListener('click', function () { take(offer.text, true); });
+        menu.appendChild(row);
+      });
+      if (all.length > offers.length) {
+        var more = el('div', 'term__more', '… ' + (all.length - offers.length) + ' more, keep typing');
+        more.setAttribute('role', 'presentation');
+        menu.appendChild(more);
+      }
+      menu.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+      term.scroll();
+    }
+    /* Puts a line on the prompt, and runs it unless it is still missing its
+     * argument, in which case the list goes on to those. */
+    function take(line, run) {
+      input.value = line;
+      if (!run || /\s$/.test(line)) { openMenu(); showGhost(); return; }
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+    input.addEventListener('input', openMenu);
+    input.addEventListener('blur', closeMenu);
+    /* Pressing a line must not take the caret out of the prompt. */
+    menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
+
+    /* The commands printed in an answer: help's lines, "did you mean". */
+    screen.addEventListener('click', function (e) {
+      var button = e.target.closest('.t-run, .help__cmd');
+      if (!button) return;
+      var line = button.getAttribute('data-run');
+      if (/\s$/.test(line) || global.matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
+      take(line, true);
     });
 
     /* Arrow-key history and Tab completion on the input; Cmd/Ctrl+K clears
      * anywhere inside the terminal window without opening browser search. */
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowUp') {
+      if (e.isComposing) return;
+      if (e.key === 'Escape' && offers.length) {
+        /* Only the list closes, not the full screen behind it. */
+        e.stopPropagation();
+        closeMenu();
+      } else if (e.key === 'Enter' && chosen !== -1) {
         e.preventDefault();
+        take(offers[chosen].text, true);
+      } else if (e.key === 'ArrowDown' && offers.length) {
+        e.preventDefault();
+        choose((chosen + 1) % offers.length);
+      } else if (e.key === 'ArrowUp' && chosen !== -1) {
+        e.preventDefault();
+        choose(chosen - 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        closeMenu();
         var v = term.recall('up');
         if (v !== null) input.value = v;
       } else if (e.key === 'ArrowDown') {
@@ -1771,10 +1936,18 @@
       } else if (e.key === 'Tab' && !e.shiftKey) {
         /* With nothing to complete, Tab goes on to the next control. Always
          * holding it here would lock keyboard visitors in. */
-        var completed = term.complete(input.value);
-        if (!completed || completed === input.value) return;
-        e.preventDefault();
-        input.value = completed;
+        var completed = chosen !== -1 ? offers[chosen].text : term.complete(input.value);
+        if (completed && completed !== input.value) {
+          e.preventDefault();
+          take(completed, false);
+        } else if (offers.length === 1) {
+          e.preventDefault();
+          take(offers[0].text, false);
+        } else if (offers.length) {
+          /* Several fit equally well: go into the list, as zsh does. */
+          e.preventDefault();
+          choose(0);
+        }
       }
     });
 
@@ -1814,8 +1987,7 @@
       if (e.key !== 'ArrowRight' || !ghost.textContent) return;
       if (input.selectionStart !== input.value.length) return;
       e.preventDefault();
-      input.value += ghost.textContent;
-      showGhost();
+      take(input.value + ghost.textContent, false);
     });
 
     /* Suggested command buttons. */
@@ -1877,9 +2049,12 @@
 
     if (maxBtn) {
       maxBtn.addEventListener('click', function () {
-        win.classList.toggle('is-max');
-        maxBtn.setAttribute('aria-label', isMaximized() ? 'Restore Terminal' : 'Maximize Terminal');
+        maximizeTerminal(!isMaximized());
         setActiveApp('terminal');
+      });
+      $('termFull').addEventListener('click', function () {
+        maxBtn.click();
+        if (global.matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
       });
     }
 
@@ -2278,6 +2453,7 @@
     if (global.Scenes) global.Scenes.init();
     initKeepPlace();
     initRest();
+    initTour();
 
     /* While his window is up, Jarvis is the app in front. Afterwards the menu
      * bar and the dock name the section the visitor was in. */
@@ -2293,8 +2469,10 @@
       if (document.body.classList.contains('is-held')) return;
       var tag = (e.target && e.target.tagName) || '';
       var typing = tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable);
-      if (typing) return;
-      if (e.key === '/') {
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (tourKey(e.key)) {
+        e.preventDefault();
+      } else if (e.key === '/') {
         e.preventDefault();
         openApp('terminal');
       } else if (e.key === '?') {
@@ -2335,6 +2513,7 @@
     openApp: openApp,
     goTo: scrollToWorld,
     visit: visit,
+    tour: function () { goOnTour(0); },
     setActiveApp: setActiveApp,
     APPS: APPS
   };

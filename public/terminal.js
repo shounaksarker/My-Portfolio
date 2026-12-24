@@ -37,14 +37,6 @@
     return node;
   }
 
-  /** Escape for safe inclusion in the terminal log. */
-  function esc(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
   /* ------------------------------------------------------------------ */
   /* Terminal                                                             */
   /* ------------------------------------------------------------------ */
@@ -135,19 +127,85 @@
   /* Command rendering — one function per allowlisted command.            */
   /* ------------------------------------------------------------------ */
 
-  Terminal.prototype.cmdHelp = function () {
-    var cmds = this.content.terminal.commands;
-    for (var i = 0; i < cmds.length; i++) {
-      var c = cmds[i];
-      var usage = c.name + (c.args ? ' ' + c.args : '');
-      this.writeRich([
-        ['  ' + usage, 't-cmd'],
-        [c.description ? '  — ' + c.description : '', 't-dim']
-      ]);
+  /* The whole list has to fit the window, so it is in groups and each line
+   * is short. `help open` has the long version. */
+  Terminal.prototype.cmdHelp = function (arg) {
+    var T = this.content.terminal;
+    var wanted = String(arg || '').trim().toLowerCase();
+    if (wanted) return this.explain(wanted);
+
+    T.helpGroups.forEach(function (group) {
+      var row = el('div', 'term__line help');
+      row.appendChild(el('span', 'help__name t-dim', group.name));
+      var list = el('div', 'help__list');
+      group.commands.forEach(function (name) {
+        var c = this.commandNamed(name);
+        var line = this.runner(this.needsArgument(name) ? name + ' ' : name, '');
+        line.className = 'help__cmd';
+        var usage = name + (c.args ? ' ' + c.args : '');
+        /* The column is this wide; `help whoami` still tells the rest. */
+        line.appendChild(el('span', 't-cmd', usage.length > 14 ? name : usage));
+        line.appendChild(document.createTextNode(' '));
+        line.appendChild(el('span', 'help__note', c.short));
+        list.appendChild(line);
+      }, this);
+      row.appendChild(list);
+      this.screen.appendChild(row);
+    }, this);
+    this.write(T.helpNote, 'dim');
+  };
+
+  /* `help <command>` */
+  Terminal.prototype.explain = function (name) {
+    var c = this.commandNamed(name);
+    if (!c) {
+      this.write('help: no command called "' + name + '".', 'err');
+      this.offer(this.closest(name, this.commandNames()), 'help ');
+      return;
     }
-    this.blank();
-    this.write('this is a fixed list. unknown commands are refused, and nothing', 'dim');
-    this.write('typed here is ever executed as shell code.', 'dim');
+    this.writeRich([[c.name + (c.args ? ' ' + c.args : ''), 't-cmd']]);
+    this.write(c.description, 'out');
+    if (name !== 'help' && this.argumentTargets(name).length) this.writeChoices(name);
+  };
+
+  Terminal.prototype.commandNames = function () {
+    return this.content.terminal.commands.map(function (c) { return c.name; });
+  };
+  Terminal.prototype.commandNamed = function (name) {
+    return this.content.terminal.commands.filter(function (c) { return c.name === name; })[0];
+  };
+  /* <target> has to be there; [role] may be left out. */
+  Terminal.prototype.needsArgument = function (name) {
+    var c = this.commandNamed(name);
+    return !!c && c.args.charAt(0) === '<';
+  };
+
+  /* A command to press. app.js runs what is in data-run; one that ends in a
+   * space still needs its argument, and is put on the command line instead. */
+  Terminal.prototype.runner = function (command, label) {
+    var b = el('button', 't-run', label === undefined ? command : label);
+    b.type = 'button';
+    b.setAttribute('data-run', command);
+    return b;
+  };
+
+  /* Everything a command can be given, each one ready to press. */
+  Terminal.prototype.writeChoices = function (name) {
+    var line = el('span', 'term__line');
+    this.argumentTargets(name).forEach(function (arg, i) {
+      if (i) line.appendChild(document.createTextNode('  '));
+      line.appendChild(this.runner(name + ' ' + arg, arg));
+    }, this);
+    this.screen.appendChild(line);
+  };
+
+  /* did you mean "…"? */
+  Terminal.prototype.offer = function (word, before) {
+    if (!word) return false;
+    var line = this.write(this.content.terminal.unknown.meant, 'out');
+    line.appendChild(this.runner((before || '') + word));
+    line.appendChild(document.createTextNode('?'));
+    return true;
   };
 
   Terminal.prototype.cmdWhoami = function () {
@@ -229,11 +287,13 @@
     var target = String(arg || '').trim().toLowerCase();
     var allowed = this.content.terminal.openTargets;
     if (!target) {
-      this.write('open: needs a target. one of: ' + allowed.join(', '), 'err');
+      this.write('open: needs a target. one of:', 'err');
+      this.writeChoices('open');
       return;
     }
     if (allowed.indexOf(target) === -1) {
-      this.write('open: unknown target "' + target + '". one of: ' + allowed.join(', '), 'err');
+      this.write('open: unknown target "' + target + '".', 'err');
+      if (!this.offer(this.closest(target, allowed), 'open ')) this.writeChoices('open');
       return;
     }
 
@@ -378,7 +438,7 @@
     }
     if (!match) {
       this.write('work: no role called "' + wanted + '".', 'err');
-      this.write('roles: ' + roles.map(function (x) { return x.id; }).join(', '), 'err');
+      if (!this.offer(this.closest(wanted, this.argumentTargets('work')), 'work ')) this.writeChoices('work');
       return;
     }
     this.write(match.position + ' — ' + match.company, 'out');
@@ -437,7 +497,7 @@
     }
     if (!match) {
       this.write('theme: no theme called "' + wanted + '".', 'err');
-      this.write('available: ' + themes.map(function (x) { return x.name; }).join(', ') + '.', 'err');
+      if (!this.offer(this.closest(wanted, this.argumentTargets('theme')), 'theme ')) this.writeChoices('theme');
       return;
     }
 
@@ -478,7 +538,8 @@
   Terminal.prototype.cmdCat = function (arg) {
     var file = String(arg || '').trim().toLowerCase();
     if (!file) {
-      this.write('cat: needs a file. one of: ' + this.argumentTargets('cat').join(', '), 'err');
+      this.write('cat: needs a file. one of:', 'err');
+      this.writeChoices('cat');
       return;
     }
     if (file === 'todo.txt') {
@@ -497,6 +558,7 @@
     }
     if (file !== 'readme.txt') {
       this.write(fill(this.content.terminal.catUnknown, String(arg || '')), 'err');
+      if (!this.offer(this.closest(file, this.argumentTargets('cat')), 'cat ')) this.writeChoices('cat');
       return;
     }
     var lines = this.content.readme.body;
@@ -509,6 +571,133 @@
     }
     this.blank();
     this.write(this.content.readme.catIntro, 'dim');
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* match — the skills of a job, checked against the page               */
+  /* ------------------------------------------------------------------ */
+
+  /* Every skill the page names, by its lower-case name: { name, where }.
+   * `where` lists the companies and projects that say they used it; for a
+   * skill none of them lists, the orbit's own note stands in. */
+  Terminal.prototype.knownSkills = function () {
+    if (this.skillIndex) return this.skillIndex;
+    var C = this.content;
+    var self = this;
+    var index = this.skillIndex = {};
+    function add(name, place) {
+      var key = self.skillKey(name);
+      var entry = index[key] = index[key] || { name: name, where: [], note: '' };
+      if (place && entry.where.indexOf(place) === -1) entry.where.push(place);
+      return entry;
+    }
+    C.skills.forEach(function (group) { group.items.forEach(function (item) { add(item); }); });
+    C.experience.forEach(function (role) {
+      (role.tech || []).forEach(function (t) { add(t, role.companyFull.replace(/ Ltd\.?$/, '')); });
+    });
+    C.projects.forEach(function (project) { project.stack.forEach(function (t) { add(t, project.title); }); });
+    C.orbit.rings.forEach(function (ring) { ring.forEach(function (item) { add(item.name).note = item.note; }); });
+    return index;
+  };
+
+  /* "Next.js 15", "nextjs" and "Next" are one skill. */
+  Terminal.prototype.skillKey = function (name) {
+    var aliases = this.content.terminal.match.aliases;
+    var key = String(name).trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?]+$/, '');
+    function alias(k) { return Object.prototype.hasOwnProperty.call(aliases, k) ? aliases[k] : k; }
+    key = alias(key);
+    var plain = key.replace(/\s*v?\d+(\.\d+)*$/, '');
+    if (plain) key = alias(plain);
+    return /[a-z]js$/.test(key) ? alias(key.replace(/js$/, '')) : key;
+  };
+
+  /* Finds the skills in a list, or in a sentence from a job post. */
+  Terminal.prototype.readSkills = function (text) {
+    var known = this.knownSkills();
+    var filler = this.content.terminal.match.filler;
+    var self = this;
+    var out = { skills: [], loose: false };
+    function has(key) { return Object.prototype.hasOwnProperty.call(known, key); }
+    function add(typed) {
+      var key = self.skillKey(typed);
+      if (!out.skills.some(function (s) { return s.key === key; })) {
+        out.skills.push({ key: key, typed: typed, found: has(key) ? known[key] : null });
+      }
+    }
+    var chunks = text.split(/[,;|\n]+|\s(?:and|or|&)\s/i).map(function (c) { return c.trim(); }).filter(Boolean);
+    chunks.forEach(function (chunk) {
+      if (has(self.skillKey(chunk))) { add(chunk); return; }
+      var words = chunk.split(/\s+/);
+      var spare = [];
+      var hits = 0;
+      for (var i = 0; i < words.length; i++) {
+        for (var size = 3; size > 0; size--) {
+          var phrase = words.slice(i, i + size).join(' ');
+          if (i + size <= words.length && has(self.skillKey(phrase))) break;
+        }
+        if (size) { add(phrase); hits++; i += size - 1; }
+        else if (filler.indexOf(words[i].toLowerCase()) === -1 && !/^[\d+.\-]+$/.test(words[i])) spare.push(words[i]);
+      }
+      if (!spare.length) return;
+      /* "react kubernetes": each word is a skill. "graph databases" between
+       * commas: one skill. Anything longer is prose, and is left alone. */
+      if (chunks.length === 1 && words.length <= 8) spare.forEach(add);
+      else if (!hits && spare.length <= 3) add(spare.join(' '));
+      else out.loose = true;
+    });
+    return out;
+  };
+
+  Terminal.prototype.cmdMatch = function (arg) {
+    var says = this.content.terminal.match;
+    var MOST = 12;
+    if (!arg) {
+      this.write(says.usage, 'out');
+      this.write('', 'out').appendChild(this.runner(says.example));
+      return;
+    }
+    var read = this.readSkills(arg);
+    var hits = read.skills.filter(function (s) { return s.found; }).length;
+    if (!read.skills.length) { this.write(says.nothing, 'err'); return; }
+
+    var line = !hits ? says.none : read.loose ? says.loose : hits === read.skills.length ? says.all : says.some;
+    this.write(line.replace('{n}', hits).replace('{all}', read.skills.length), 'out');
+    read.skills.slice(0, MOST).forEach(function (skill) {
+      var row = el('div', 'term__line match');
+      row.appendChild(el('span', skill.found ? 'match__yes' : 't-dim', skill.found ? '✓' : '–'));
+      row.appendChild(el('span', 't-out', skill.found ? skill.found.name : skill.typed));
+      row.appendChild(this.matchNote(skill));
+      this.screen.appendChild(row);
+    }, this);
+    if (read.skills.length > MOST) this.write('… ' + (read.skills.length - MOST) + ' more', 'dim');
+  };
+
+  Terminal.prototype.matchNote = function (skill) {
+    if (skill.found) return el('span', 't-out', this.whereUsed(skill.found));
+    /* A slip in a long name is offered; short names are too alike for that. */
+    var near = skill.key.length < 8 ? '' : Object.keys(this.knownSkills()).filter(function (key) {
+      return distance(key, skill.key) === 1;
+    })[0];
+    if (!near) return el('span', 't-dim', this.content.terminal.match.missing);
+    var note = el('span', 't-out', this.content.terminal.unknown.meant);
+    note.appendChild(this.runner('match ' + near, near));
+    note.appendChild(document.createTextNode('?'));
+    return note;
+  };
+
+  Terminal.prototype.whereUsed = function (skill) {
+    return skill.where.length ? skill.where.join(', ') : skill.note;
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* tour — the page, one section at a time. app.js leads it.            */
+  /* ------------------------------------------------------------------ */
+
+  Terminal.prototype.cmdTour = function () {
+    this.write(this.content.terminal.tour.start, 'out');
+    /* Pressing the chip puts the focus on the prompt after this returns. The
+     * tour's keys need it on the page, so the tour goes last. */
+    if (global.App) global.setTimeout(global.App.tour, 0);
   };
 
   Terminal.prototype.cmdClear = function () {
@@ -552,7 +741,7 @@
   Terminal.prototype.dispatch = function (parsed) {
     switch (parsed.command) {
       case 'help':
-        return this.cmdHelp();
+        return this.cmdHelp(parsed.args);
       case 'whoami':
         return (parsed.args === '--verbose')
           ? this.cmdWhoamiVerbose()
@@ -573,6 +762,10 @@
         return this.cmdOpen(parsed.args);
       case 'skills':
         return this.cmdSkills();
+      case 'match':
+        return this.cmdMatch(parsed.args);
+      case 'tour':
+        return this.cmdTour();
       case 'contact':
         return this.cmdContact();
       case 'cv':
@@ -587,12 +780,89 @@
       case 'ask':
         return this.cmdAsk(parsed.args);
       default:
-        this.write(
-          fill(this.content.terminal.unknownCommand, parsed.raw),
-          'err'
-        );
+        return this.unknown(parsed);
     }
   };
+
+  /* ------------------------------------------------------------------ */
+  /* A line that is no command                                           */
+  /* ------------------------------------------------------------------ */
+
+  /* Says what went wrong the way zsh does, and then what to type instead.
+   * It only ever offers: nothing runs, and Jarvis is asked nothing, until
+   * the visitor presses the suggestion. */
+  Terminal.prototype.unknown = function (parsed) {
+    var T = this.content.terminal;
+    var says = T.unknown;
+    if (parsed.command === 'sudo') { this.write(says.sudo, 'err'); return; }
+
+    var hello = !parsed.args && T.greetings.indexOf(parsed.command.replace(/[!.,]+$/, '')) !== -1;
+    if (!hello) this.write(fill(says.notFound, parsed.command), 'err');
+    if (!hello && this.isQuestion(parsed)) {
+      this.write(says.question, 'out').appendChild(this.runner('ask ' + parsed.raw));
+      return;
+    }
+    if (!hello && this.offer(this.meant(parsed))) return;
+    var line = this.write(hello ? says.hello : '', 'out');
+    line.appendChild(this.runner('help'));
+    line.appendChild(document.createTextNode(says.help));
+  };
+
+  Terminal.prototype.isQuestion = function (parsed) {
+    if (/\?\s*$/.test(parsed.raw) || /[\u0980-\u09FF]/.test(parsed.raw)) return true;
+    return !!parsed.args && parsed.raw.replace(/\s+/g, '').toLowerCase() !== 'whoami' &&
+      this.content.terminal.questionWords.indexOf(parsed.command) !== -1;
+  };
+
+  /* The whole line the visitor probably wanted, or ''. */
+  Terminal.prototype.meant = function (parsed) {
+    var T = this.content.terminal;
+    var word = parsed.command;
+    if (parsed.raw.replace(/\s+/g, '').toLowerCase() === 'whoami') return 'whoami';
+    var habit = Object.prototype.hasOwnProperty.call(T.habits, word) ? T.habits[word] : '';
+    if (habit.indexOf(' ') !== -1) return habit;
+    /* A place on its own: "museum" for "open museum". */
+    if (!habit && T.openTargets.indexOf(word) !== -1) return 'open ' + word;
+    var command = habit || this.closest(word, this.commandNames());
+    if (!command) {
+      var place = this.closest(word, T.openTargets);
+      return place ? 'open ' + place : '';
+    }
+    var targets = this.argumentTargets(command);
+    var given = parsed.args.toLowerCase().replace(/^[~./]+|\/+$/g, '');
+    var arg = targets.length && given ? this.closest(given, targets) : '';
+    return arg ? command + ' ' + arg : command;
+  };
+
+  /* The word in the list that was probably meant, or ''. A start is enough,
+   * and so is one slip in a short word or two in a longer one. */
+  Terminal.prototype.closest = function (typed, words) {
+    var best = '';
+    var least = typed.length < 5 ? 2 : 3;
+    if (typed.length < 3) return '';
+    for (var i = 0; i < words.length; i++) {
+      if (words[i].indexOf(typed) === 0) return words[i];
+      var slips = distance(typed, words[i]);
+      if (slips < least) { least = slips; best = words[i]; }
+    }
+    return best;
+  };
+
+  /* How many letters have to be added, dropped, changed or swapped. */
+  function distance(a, b) {
+    var rows = [];
+    for (var i = 0; i <= a.length; i++) {
+      rows.push([i]);
+      for (var j = 1; j <= b.length; j++) {
+        rows[i][j] = !i ? j : Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1,
+          rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+        }
+      }
+    }
+    return rows[a.length][b.length];
+  }
 
   /* ------------------------------------------------------------------ */
   /* Public run method                                                   */
@@ -638,7 +908,7 @@
     var commands = this.content.terminal.commands;
     for (var i = 0; i < commands.length; i++) {
       pool.push(commands[i].name);
-      if (!commands[i].args) continue;
+      if (!commands[i].args || (commands[i].name === 'help' && typed.indexOf(' ') === -1)) continue;
       var args = this.argumentTargets(commands[i].name);
       for (var a = 0; a < args.length; a++) pool.push(commands[i].name + ' ' + args[a]);
     }
@@ -648,6 +918,74 @@
       }
     }
     return '';
+  };
+
+  /**
+   * The lines that fit what has been typed so far, for the list under the
+   * prompt: [{ text, note }]. Commands come first, then places and files, so
+   * "mus" finds "open museum" without knowing `open`.
+   */
+  Terminal.prototype.matches = function (value) {
+    var typed = String(value || '').replace(/^\s+/, '').toLowerCase();
+    var self = this;
+    var found = [];
+    if (!typed) return found;
+
+    function add(text, note) {
+      if (!found.some(function (f) { return f.text === text; })) found.push({ text: text, note: note });
+    }
+    function addArguments(name, start) {
+      self.argumentTargets(name).forEach(function (arg) {
+        if (arg.toLowerCase().indexOf(start) === 0) add(name + ' ' + arg, self.noteFor(name, arg));
+      });
+    }
+
+    var space = typed.indexOf(' ');
+    if (typed.slice(0, space) === 'match') return this.skillMatches(String(value).replace(/^\s+/, ''));
+    if (space !== -1) {
+      var rest = typed.slice(space + 1).replace(/^\s+/, '');
+      addArguments(typed.slice(0, space), rest);
+      /* Nothing left to choose once the line is complete. */
+      return found.length === 1 && found[0].text.toLowerCase() === typed.trim() ? [] : found;
+    }
+    this.content.terminal.commands.forEach(function (c) {
+      if (c.name === typed && c.name !== 'help') addArguments(c.name, '');
+      else if (c.name !== typed && c.name.indexOf(typed) === 0) {
+        add(c.name + (self.needsArgument(c.name) ? ' ' : ''), c.short);
+      }
+    });
+    if (typed.length > 1) ['open', 'cat', 'theme', 'work'].forEach(function (name) { addArguments(name, typed); });
+    return found;
+  };
+
+  /* For `match` the list goes on after every comma. */
+  Terminal.prototype.skillMatches = function (line) {
+    var known = this.knownSkills();
+    var cut = Math.max(line.indexOf(' '), line.lastIndexOf(',')) + 1;
+    var before = line.slice(0, cut);
+    var start = line.slice(cut).trim().toLowerCase();
+    var taken = before.slice(before.indexOf(' ') + 1).split(',').map(this.skillKey, this);
+    if (Object.prototype.hasOwnProperty.call(known, this.skillKey(start))) return [];
+    return Object.keys(known).filter(function (key) {
+      return taken.indexOf(key) === -1 && known[key].name.toLowerCase().indexOf(start) === 0;
+    }).map(function (key) {
+      return { text: before.replace(/\s*$/, ' ') + known[key].name, label: known[key].name, note: this.whereUsed(known[key]) };
+    }, this);
+  };
+
+  /* A few words on what an argument leads to. */
+  Terminal.prototype.noteFor = function (name, arg) {
+    var T = this.content.terminal;
+    function by(list, key, field) {
+      var hit = list.filter(function (item) { return item[key] === arg; })[0];
+      return hit ? hit[field] : '';
+    }
+    if (name === 'open') return by(T.openSections, 'id', 'name') || by(this.content.projects, 'terminalTarget', 'title');
+    if (name === 'theme') return by(T.themes, 'name', 'note');
+    if (name === 'cat') return by(T.listing, 'name', 'note');
+    if (name === 'help') return by(T.commands, 'name', 'short');
+    if (name === 'work') return by(T.workRoles, 'id', 'position') + ', ' + by(T.workRoles, 'id', 'company');
+    return name === 'whoami' ? 'the full profile' : '';
   };
 
   /* ------------------------------------------------------------------ */
@@ -757,6 +1095,7 @@
     if (command === 'work') return (T.workRoles || []).map(function (r) { return r.id; });
     if (command === 'cat') return ['readme.txt', 'todo.txt', 'cv.txt'];
     if (command === 'whoami') return ['--verbose'];
+    if (command === 'help') return this.commandNames();
     return [];
   };
 

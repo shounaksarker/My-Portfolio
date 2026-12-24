@@ -308,7 +308,7 @@
         shounak — -zsh
       </h2>
       <div class="window__bar-right">
-        <span class="window__path">~</span>
+        <button class="window__full" id="termFull" type="button">full screen</button>
       </div>
     </div>
 
@@ -319,8 +319,10 @@
         <label class="term__prompt" for="termInput" id="termPrompt">visitor@shounak ~ %</label>
         <input class="term__input" id="termInput" name="command" type="text" spellcheck="false"
                autocapitalize="off" autocorrect="off" aria-describedby="termHint"
-               placeholder="try help">
+               placeholder="try help" role="combobox" aria-autocomplete="list"
+               aria-expanded="false" aria-controls="termMenu">
       </form>
+      <div class="term__menu" id="termMenu" role="listbox" aria-label="Matching commands" hidden></div>
     </div>
 
     <div class="term__foot">
@@ -589,6 +591,16 @@
 <!-- ====================================================================
      DOCK — one icon per app
      ==================================================================== -->
+<!-- The status line of the terminal's `tour`, over the dock while it runs. -->
+<div class="tour" id="tour" role="region" aria-label="Tour of the site" hidden>
+  <p class="tour__says" aria-live="polite"><span class="tour__at" id="tourAt"></span> <span id="tourSays"></span></p>
+  <p class="tour__keys">
+    <button type="button" id="tourNext" aria-keyshortcuts="n"></button>
+    <button type="button" id="tourBack" aria-keyshortcuts="b"></button>
+    <button type="button" id="tourQuit" aria-keyshortcuts="q"></button>
+  </p>
+</div>
+
 <nav class="dock-wrap" id="dockWrap" aria-label="Applications">
   <div class="dock" id="dock"></div>
 </nav>

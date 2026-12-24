@@ -25,10 +25,9 @@ a key the site still works, and Jarvis uses its hand-written answers.
 
 ## What it is
 
-An ink-and-paper workstation: charcoal and warm off-white, one muted sage
-accent, crisp borders, restrained typography, asymmetrical editorial spacing.
-No saturated colour, no neon, no gradients, no glow, no frosted glass, no
-placeholder images, no generic card grid.
+A desk that starts up like a small operating system: a menu bar, a dock, a
+working terminal, and one window for each part of the story. Each section has
+its own scene, and each theme has one accent colour.
 
 **Layout, top to bottom**
 
@@ -174,7 +173,6 @@ repeat is not a second certificate. Only the five real exhibits are
 announced, numbered and counted.
 
 ---
----
 
 ## Scenes and motion
 
@@ -268,13 +266,14 @@ Reload the browser after saving. No build, no install.
 
 A **read-only** command terminal. It never touches a shell.
 
-**Allowlist** — `help`, `whoami [--verbose]`, `ls`, `pwd`, `tree`, `experience`,
-`work [role]`, `projects`, `open <target>`, `skills`, `contact`, `cv`,
+**Allowlist** — `help [command]`, `whoami [--verbose]`, `ls`, `pwd`, `tree`, `experience`,
+`work [role]`, `projects`, `open <target>`, `skills`, `match <skills>`, `tour`, `contact`, `cv`,
 `cat <file>` (`readme.txt`, `todo.txt`, `cv.txt`), `theme [name]`, `ask`, `clear`.
 
 The parser does exactly two things: split the typed line into a command word
 and an argument, then look the command word up in a hard-coded `switch` over
-literal strings. Anything else is refused with a helpful message.
+literal strings. Anything else gets zsh's own `command not found`, and then the
+line that was probably meant.
 
 **No `eval`, no `new Function`, no `setTimeout(string)`, no dynamic import, no
 arbitrary fetch.** `verify.js` scans the public source for all of these and
@@ -283,7 +282,7 @@ other file are each verified to be refused.
 
 ### The shell reads like a shell
 
-Three things make the terminal behave like a terminal rather than like a form.
+These make the terminal behave like a terminal rather than like a form.
 
 **The echoed command has its own colour.** The line you typed is never the
 same colour as the answer it produced. The prompt is drawn in the quiet note
@@ -300,9 +299,37 @@ line is yours and which line is the site's.
 **The rest of the line is offered in grey.** It comes from the visitor's own
 history first, then the command list. The right arrow takes it.
 
-**The suggestion chips.** Eleven buttons sit under the input row, and each one
+**A list opens under the prompt while typing.** It holds up to six lines that
+fit, each with a few words on what it does, and it finds places and files too:
+`mus` lists `open museum`. The arrows, Tab or the mouse choose, Enter runs,
+Escape closes.
+
+**A mistake is answered with the way out.** `projcts` gets *did you mean
+projects?*, habits from other shells are understood (`cd museum` offers
+`open museum`, `vim readme.txt` offers `cat readme.txt`), and a question is
+offered as `ask …`. Nothing runs, and Jarvis is asked nothing, until the visitor
+presses the suggestion. The words are in `terminal.unknown`, `terminal.habits`
+and `terminal.questionWords`.
+
+**`help` fits the window.** The commands are in three groups and each line can be
+pressed. `help open` explains one command. "full screen" in the title bar does
+what the green light does.
+
+**`match` checks a job against the page.** `match react, node, kubernetes`, or a
+line pasted from a job post, answers with each skill, a mark, and the companies
+and projects that used it. The skills are read from the roles, the projects and
+the orbit in `public-content.js`, so a skill added there is known here too, and
+one that is not on the page is said to be missing. Other names for a skill
+(`nextjs`, `ts`, `sql`) are in `terminal.match.aliases`. Nothing is sent anywhere.
+
+**`tour` walks through the page.** Seven stops, with a status line over the dock
+like the one in `less`: `n` goes on, `b` goes back, `q` or Escape quits, and each
+can be pressed. It never moves on by itself. The stops are in
+`terminal.tour.stops`.
+
+**The suggestion chips.** Thirteen buttons sit under the input row, and each one
 runs its command when clicked: `help`, `work`, `projects`, `ls`, `pwd`, `tree`,
-`whoami --verbose`, `open museum`, `cv`, `theme`, `clear`.
+`match`, `tour`, `whoami --verbose`, `open museum`, `cv`, `theme`, `clear`.
 
 **Tab completes arguments, not just commands.** The first word completes
 against the command names. The second word completes against that command's
@@ -429,7 +456,7 @@ goes to that section and minimizes Jarvis.
   `/sections.css`, `/places.css`, `/motion.css`, the three files in `/vendor/`, and the images
   and the CV in `/assets/`. Everything else — including
   this README's siblings — returns **404**.
-- **Private files stay out of `public/`.** `LOCAL_CONTENT_REVIEW.md`,
+- **Private files stay out of `public/`.** `.env`,
   `verify.js` and `.verify-shots/` live in the repository root and are
   unreachable over HTTP.
 
@@ -440,7 +467,7 @@ goes to that section and minimizes Jarvis.
 Measured by `verify.js` driving headless Chrome over CDP against the running
 local server.
 
-**516 checks passed. 0 failed.**
+**541 checks passed. 0 failed.**
 
 | Area | Result |
 |---|---|
@@ -457,7 +484,13 @@ local server.
 | Terminal — the echoed command is a different colour from the output | ✅ distance 192.6 |
 | Terminal — the echo wears the theme accent, the prompt and command are told apart | ✅ |
 | Terminal — the deep theme gives the echo its own colour too | ✅ lilac on bone |
-| Terminal — all eleven suggestion chips are offered, and clicking one runs it | ✅ 11/11 |
+| Terminal — all thirteen suggestion chips are offered, and clicking one runs it | ✅ 13/13 |
+| Terminal — typing lists the commands that fit, chosen with the arrows, Tab or the mouse | ✅ |
+| Terminal — a slip, a habit from another shell or a question gets the right line to press | ✅ 12 lines |
+| Terminal — help fits without scrolling, and every line can be pressed | ✅ 18 commands |
+| Terminal — `match` reads a list or a line of a job post, and claims nothing the page does not name | ✅ |
+| Terminal — `tour` visits all seven sections with n, b and q, and ends at the terminal | ✅ 7 stops |
+| Terminal — "full screen" fills the window above the dock | ✅ |
 | Terminal — Tab completes command names and arguments | ✅ `open mu`, `theme dee`, `work dev`, `cat read` |
 | Terminal — an ambiguous prefix stops at the common prefix instead of guessing | ✅ |
 | Keyboard — Tab goes through the whole page, and never to something out of sight | ✅ at 1366×768 |
@@ -591,26 +624,26 @@ compress, so the gzip column is what a compressing host would deliver.
 
 | File | Raw | gzip | ratio |
 |---|---:|---:|---:|
-| `index.html` | 34,806 | 8,951 | 26% |
-| `styles.css` | 86,712 | 20,275 | 23% |
+| `index.html` | 35,589 | 9,185 | 26% |
+| `styles.css` | 89,214 | 20,760 | 23% |
 | `theme-light.css` | 7,827 | 2,622 | 33% |
 | `theme-dusk.css` | 7,294 | 2,357 | 32% |
 | `motion.css` | 3,819 | 1,541 | 40% |
-| `scenes.css` | 14,589 | 4,253 | 29% |
+| `scenes.css` | 15,679 | 4,563 | 29% |
 | `sections.css` | 12,799 | 3,841 | 30% |
 | `places.css` | 12,065 | 3,772 | 31% |
-| `public-content.js` | 92,819 | 25,802 | 28% |
-| `app.js` | 90,524 | 25,178 | 28% |
-| `terminal.js` | 28,375 | 7,041 | 25% |
+| `public-content.js` | 98,993 | 27,708 | 28% |
+| `app.js` | 97,795 | 27,159 | 28% |
+| `terminal.js` | 44,157 | 11,282 | 26% |
 | `jarvis.js` | 45,841 | 14,186 | 31% |
 | `scenes.js` | 25,952 | 8,477 | 33% |
 | `sections.js` | 20,800 | 7,057 | 34% |
 | `vendor/*.js` (3 files) | 142,639 | 53,342 | 37% |
 | `assets/cert-*.jpg` (5 files) | 229,141 | 178,984 | 78% |
-| `assets/shot-*.jpg` (2 files) | 140,623 | 113,246 | 81% |
+| `assets/shot-*.jpg` (2 files) | 344,898 | 262,054 | 76% |
 | `assets/project-eseba.svg` | 2,575 | 768 | 30% |
 | `assets/CV.pdf` | 72,535 | 72,535 | 100% |
-| **Total** | **1,071,735 (1046.6 KB)** | **554,228 (541.2 KB)** | **52%** |
+| **Total** | **1,309,612 (1278.9 KB)** | **712,193 (695.5 KB)** | **54%** |
 
 Two projects show screenshots of the live apps and the third a hand-written
 SVG. The five certificates are the
@@ -634,7 +667,7 @@ from this server.
 ```
 Terminal_portfolio/
 ├── README.md                 ← this file (not served)
-├── LOCAL_CONTENT_REVIEW.md   ← private review notes (not served)
+├── AGENTS.md                 ← working rules for this repository
 ├── api/ask.js                ← the server function behind Jarvis's AI
 ├── api/_facts.js             ← what Jarvis may say, and the checks on it
 ├── api/_store.js             ← limits and kept answers, at Upstash
@@ -660,11 +693,11 @@ Terminal_portfolio/
     ├── sections.js
     ├── vendor/                ← gsap, ScrollTrigger, lenis
     └── assets/                ← images
-        ├── shot-fintracker.jpg      ← screenshot of the live app
+        ├── shot-fintracker.jpg      ← the whole dashboard, from a test account
         ├── shot-prizebond.jpg       ← screenshot of the live app
-        ├── project-fintracker.svg   ← earlier SVG plate, no longer used
-        ├── project-prizebond.svg    ← earlier SVG plate, no longer used
         ├── project-eseba.svg        ← original SVG plate
+        ├── CV.pdf                   ← the résumé
+        ├── share.jpg                ← the picture shown when the site is shared
         ├── cert-javascript.jpg      ← the real certificate
         ├── cert-react.jpg           ← the real certificate
         ├── cert-frontend.jpg        ← the real certificate
@@ -674,35 +707,11 @@ Terminal_portfolio/
 
 ---
 
-## Open questions
-
-`LOCAL_CONTENT_REVIEW.md` is the private record of everything that could not be
-verified, including removed draft claims, dead links and unresolved source
-conflicts. The headline items:
-
-- **Education year** — resolved. The course finished in 2021; the final
-  examinations were delayed by the pandemic, so the degree was awarded in 2023.
-  The page says so, and the old 2018–2021 listing is explained rather than
-  presented as a conflict.
-- **Job title** — the old public portfolio still lists Software Engineer-I as
-  current.
-- **E-sheba deployment URL** — the recorded one returns 404 and points at a
-  different domain, so no live link is shown.
-- **FinTracker** — no public repository; the page links the live app at
-  `fintrackerio-stage.vercel.app` and nothing else. The owner confirmed the
-  deployment is live, so the card reads **Live** rather than staging.
-- **LinkedIn** — returns HTTP 999 to automated probes (bot wall); plausibly
-  fine for a human, but unconfirmed.
-- **Facebook and support links** — supplied by the owner, both confirmed
-  reachable.
-
----
-
 ## Try it
 
 Run `help`, `ls`, `pwd`, `tree`, `whoami --verbose`, `work`, `projects`,
 `open museum`, `cv`, `theme deep`, `skills`, `contact`, `cat readme.txt` and
-`clear` in the built-in terminal — or just click the eleven chips under the
+`clear` in the built-in terminal — or just click the thirteen chips under the
 input row. Open **Ask Shounak** from the robot and try the suggested buttons
 in English, Bangla and Banglish. Work the three Workshop tools. Resize to a
 phone width and check the dock, the terminal and `todo.txt`.
